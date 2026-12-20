@@ -1636,7 +1636,7 @@ const S={
 
 /* ---------- preferences, language, theme ---------- */
 const THEMES={green:['#ebecd0','#779556'],brown:['#f0d9b5','#b58863'],blue:['#dee3e6','#8ca2ad'],grey:['#d9d9d9','#8a8a8a']};
-let prefs=Object.assign({lang:/^tr/i.test(navigator.language||'')?'tr':'en',theme:'green',sound:true,chat:true},S.get('cs_prefs',{}));
+let prefs=Object.assign({lang:'en',theme:'green',sound:true,chat:true},S.get('cs_prefs',{}));
 const savePrefs=()=>S.set('cs_prefs',prefs);
 const t=(k,v)=>{let s=(D[prefs.lang]&&D[prefs.lang][k]);if(s==null)s=D.en[k];if(s==null)s=k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 function applyTheme(){const th=THEMES[prefs.theme]||THEMES.green;document.documentElement.style.setProperty('--light',th[0]);document.documentElement.style.setProperty('--dark',th[1])}
