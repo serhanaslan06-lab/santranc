@@ -15,6 +15,33 @@ service cloud.firestore {
           && request.resource.data.games == resource.data.games + 1;
     }
 
+    // ---- moderation ----
+    // moderators are listed in /mods/{uid}; those documents can only be created in the Firebase console
+    function isMod() {
+      return request.auth != null && exists(/databases/$(database)/documents/mods/$(request.auth.uid));
+    }
+    // a ban is /bans/{uid} with until = ms timestamp (0 = permanent)
+    function notBanned() {
+      return !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
+          || (get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.until != 0
+              && get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.until < request.time.toMillis());
+    }
+    // ---- messaging ----
+    function other(pid) {
+      return pid.split('_')[0] == request.auth.uid ? pid.split('_')[1] : pid.split('_')[0];
+    }
+    function isIn(pid) {
+      return request.auth != null && request.auth.uid in pid.split('_');
+    }
+    function canMsg(pid) {
+      let p = get(/databases/$(database)/documents/users/$(other(pid))).data.get('msgPriv', 'all');
+      return p == 'all'
+          || (p == 'friends'
+              && exists(/databases/$(database)/documents/friendships/$(pid))
+              && get(/databases/$(database)/documents/friendships/$(pid)).data.status == 'accepted')
+          || isMod();
+    }
+
     // username -> uid claim (keeps usernames unique)
     match /usernames/{name} {
       allow get: if true;
@@ -42,12 +69,24 @@ service cloud.firestore {
                     && request.resource.data.losses == 0
                     && request.resource.data.draws == 0;
       allow update: if request.auth != null
-                    && request.auth.uid == uid
                     && (
-                      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','bio','lastSeen'])
-                        && request.resource.data.bio.size() <= 120)
-                      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws','lastGame'])
+                      (request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar','bio','lastSeen','photo','country','msgPriv'])
+                        && request.resource.data.bio.size() <= 120
+                        && request.resource.data.get('photo', '').size() <= 24000
+                        && (request.resource.data.get('photo', '') == '' || request.resource.data.photo.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+                        && request.resource.data.get('country', 'xx').matches('^[a-z]{2}$')
+                        && request.resource.data.get('msgPriv', 'all') in ['all', 'friends', 'none'])
+                      || (request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws','lastGame'])
                         && ratingUpdateOk(uid))
+                      // moderators can change another player's rating
+                      || (isMod()
+                        && request.auth.uid != uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating'])
+                        && request.resource.data.rating is int
+                        && request.resource.data.rating >= 0
+                        && request.resource.data.rating <= 4000)
                     );
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
@@ -74,7 +113,8 @@ service cloud.firestore {
     // matchmaking queue: one seek per player
     match /seeks/{uid} {
       allow read: if request.auth != null;
-      allow create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && notBanned();
       // the matching player may claim an unmatched seek (only the 'matched' field)
       allow update: if request.auth != null
                     && resource.data.matched == null
@@ -86,6 +126,7 @@ service cloud.firestore {
       allow read: if request.auth != null
                   && (request.auth.uid in resource.data.users || request.auth.uid in resource.data.live);
       allow create: if request.auth != null
+                    && notBanned()
                     && request.auth.uid in request.resource.data.users
                     && request.resource.data.creator == request.auth.uid
                     && request.resource.data.users.size() == 2
@@ -133,6 +174,78 @@ service cloud.firestore {
       return request.resource.data.status != 'done'
           || (request.resource.data.delta.w + request.resource.data.delta.b == 0
               && request.resource.data.delta.w >= -40 && request.resource.data.delta.w <= 40);
+    }
+
+    // moderator list (read by signed-in users so badges can be shown; written only from the Firebase console)
+    match /mods/{uid} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // bans: a moderator writes them, the banned player can read their own
+    match /bans/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isMod());
+      allow create, update: if isMod()
+                            && request.auth.uid != uid
+                            && !exists(/databases/$(database)/documents/mods/$(uid))
+                            && request.resource.data.keys().hasOnly(['until','by','at'])
+                            && request.resource.data.by == request.auth.uid
+                            && request.resource.data.until is int
+                            && request.resource.data.until >= 0;
+      allow delete: if isMod();
+    }
+
+    // direct messages between two players. Document id = smaller uid + "_" + larger uid
+    match /chats/{pid} {
+      allow get: if request.auth != null && (resource == null || request.auth.uid in resource.data.users);
+      allow list: if request.auth != null && request.auth.uid in resource.data.users;
+      allow create: if isIn(pid)
+                    && notBanned()
+                    && request.resource.data.users.size() == 2
+                    && pid == request.resource.data.users[0] + '_' + request.resource.data.users[1]
+                    && request.resource.data.users[0] < request.resource.data.users[1]
+                    && canMsg(pid);
+      allow update: if isIn(pid)
+                    && request.auth.uid in resource.data.users
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText','lastFrom','lastAt','s0','s1','names']);
+      // either player may remove the conversation once its last message is older than 24 hours
+      allow delete: if isIn(pid) && resource.data.lastAt < request.time.toMillis() - 86400000;
+
+      // messages expire after 24 hours (the app also removes them; you can add a Firestore TTL policy on "exp" too)
+      match /msgs/{mid} {
+        allow read: if isIn(pid);
+        allow create: if isIn(pid)
+                      && notBanned()
+                      && request.resource.data.keys().hasOnly(['from','text','ts','exp'])
+                      && request.resource.data.from == request.auth.uid
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() >= 1
+                      && request.resource.data.text.size() <= 500
+                      && request.resource.data.ts is int
+                      && request.resource.data.ts > request.time.toMillis() - 120000
+                      && request.resource.data.ts < request.time.toMillis() + 120000
+                      && request.resource.data.exp == request.resource.data.ts + 86400000
+                      && canMsg(pid);
+        allow delete: if isIn(pid)
+                      && (resource.data.from == request.auth.uid || resource.data.exp < request.time.toMillis());
+      }
+    }
+
+    // in-game chat: only the two players, only while the game is active, erased when it ends
+    match /games/{gid}/chat/{mid} {
+      allow read: if request.auth != null
+                  && request.auth.uid in get(/databases/$(database)/documents/games/$(gid)).data.users;
+      allow create: if request.auth != null
+                    && notBanned()
+                    && get(/databases/$(database)/documents/games/$(gid)).data.status == 'active'
+                    && request.auth.uid in get(/databases/$(database)/documents/games/$(gid)).data.users
+                    && request.resource.data.keys().hasOnly(['from','text','ts'])
+                    && request.resource.data.from == request.auth.uid
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() >= 1
+                    && request.resource.data.text.size() <= 200;
+      allow delete: if request.auth != null
+                    && request.auth.uid in get(/databases/$(database)/documents/games/$(gid)).data.users;
     }
 
     match /{document=**} { allow read, write: if false; }
