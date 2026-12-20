@@ -219,8 +219,176 @@ h4{margin:6px 0 0;color:#fff;font-size:14px}.small{font-size:12px;color:#989795;
 @supports(height:100dvh){@media(min-width:600px) and (max-width:900px) and (orientation:portrait){#app{--bs:max(300px,min(calc(100vw - 12px),calc(100dvh - 88px - 74px - 300px - 24px),760px))}}}
 html{-webkit-tap-highlight-color:transparent;background:#302e2b}
 
+
+/* ================= Site shell (header, pages, account) ================= */
+:root{--hh:60px;--sxg:#81b64c;--sxg2:#5d8a35}
+#sxh{position:sticky;top:0;z-index:80;height:var(--hh);background:linear-gradient(#7fae52,#6c9845);border-bottom:3px solid #4f7a2c;color:#fff;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+#sxh .sx-in{height:100%;max-width:1400px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:22px}
+.sx-logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:800 22px/1 "Segoe UI",system-ui,sans-serif;flex:none;padding:6px 10px;border-radius:8px}
+.sx-logo:hover{background:rgba(255,255,255,.14)}
+.sx-logo img{height:calc(var(--hh) - 22px);width:auto;display:block}
+.sx-mark{font-size:30px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+#sxpanel{display:flex;align-items:center;flex:1;min-width:0}
+#sxnav{display:flex;align-items:center;gap:4px}
+.sx-nl{position:relative;display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;background:none;border:0;font:700 17px/1 "Segoe UI",system-ui,sans-serif;padding:10px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.sx-nl:hover,.sx-nl:focus-visible{background:rgba(255,255,255,.18);outline:none}
+.sx-nl[aria-current=page]{background:rgba(0,0,0,.2);box-shadow:inset 0 -3px 0 #fff}
+.sx-set{margin-left:auto}
+.sx-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e8452c;color:#fff;font:800 11px/1 "Segoe UI",sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sx-dd{position:relative}
+.sx-dd>.sx-nl::after{content:"";border:5px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:2px}
+.sx-dm{position:absolute;left:0;top:calc(100% + 6px);min-width:210px;background:#262421;border-radius:10px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);display:none;z-index:90}
+.sx-dd.open .sx-dm{display:block;animation:fade .12s}
+.sx-dm a{display:flex;gap:10px;align-items:center;padding:10px 12px;color:#e8e8e8;text-decoration:none;font:600 15px/1.2 "Segoe UI",system-ui,sans-serif;border-radius:7px}
+.sx-dm a:hover,.sx-dm a:focus-visible{background:#3a3835;color:#fff;outline:none}
+#sxBurger{display:none;margin-left:auto;background:rgba(0,0,0,.18);border:0;color:#fff;width:42px;height:38px;border-radius:8px;font-size:22px;cursor:pointer;position:relative}
+#sxBurger .sx-badge{position:absolute;top:-5px;right:-5px}
+
+#pages{position:fixed;left:0;right:0;top:var(--hh);bottom:0;overflow-y:auto;overflow-x:hidden;z-index:5;-webkit-overflow-scrolling:touch}
+.sx-wrap{max-width:1040px;margin:0 auto;padding:28px 18px 70px}
+.sx-page h1,.sx-page h2,.sx-page h3{color:#fff;margin:0}
+.sx-page h2{font-size:22px;margin:34px 0 14px}
+.sx-page p{line-height:1.55}
+.sx-hero{padding:44px 26px;border-radius:16px;background:radial-gradient(900px 300px at 85% -10%,rgba(129,182,76,.35),transparent 60%),linear-gradient(135deg,#2b2926,#262421);border:1px solid rgba(255,255,255,.07);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.sx-hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;letter-spacing:-.02em}
+.sx-hero p{font-size:clamp(16px,2.4vw,19px);max-width:640px;margin:14px 0 24px;color:#cfcecd}
+.sx-cta{display:flex;gap:10px;flex-wrap:wrap}
+.sx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--sxg);color:#fff;border:0;border-bottom:4px solid var(--sxg2);font:800 16px/1.1 "Segoe UI",system-ui,sans-serif;padding:13px 22px;border-radius:9px;cursor:pointer;text-decoration:none;min-height:46px;transition:transform .08s,filter .15s}
+.sx-btn:hover{filter:brightness(1.1)}.sx-btn:active{transform:translateY(2px);border-bottom-width:2px}
+.sx-btn.g{background:#3c3a37;border-bottom-color:#2b2a27;color:#eee}
+.sx-btn.r{background:#c0392b;border-bottom-color:#8e2a20}
+.sx-btn.s{padding:9px 14px;min-height:38px;font-size:14px}
+.sx-btn:disabled{opacity:.5;cursor:not-allowed}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sx-card{background:#262421;border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.sx-card h3{font-size:18px;margin:8px 0 6px}.sx-card p{margin:0;color:#b9b8b6;font-size:15px}
+.sx-ico{font-size:30px;line-height:1}
+.sx-tag{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:12px;background:rgba(129,182,76,.2);color:#9fd36a;font:800 11px/1.2 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.05em;vertical-align:2px}
+.sx-soon{border-color:rgba(129,182,76,.35);background:linear-gradient(135deg,#262f20,#262421)}
+
+/* forms */
+.sx-narrow{max-width:480px;margin:0 auto}
+.sx-tabs{display:flex;background:#21201d;border-radius:10px 10px 0 0;overflow:hidden}
+.sx-tabs a{flex:1;text-align:center;padding:15px 6px;color:#989795;font:800 15px/1 "Segoe UI",sans-serif;text-decoration:none;border-bottom:3px solid transparent}
+.sx-tabs a.on{color:#fff;background:#262421;border-color:var(--sxg)}
+.sx-form{background:#262421;padding:22px;border-radius:0 0 13px 13px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sx-demo{background:#3a3220;border:1px solid #6b5a2a;color:#f0d98c;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:12px}
+.sx-f label{display:block;font:700 13px/1.2 "Segoe UI",sans-serif;color:#cfcecd;margin-bottom:6px}
+.sx-page .sx-f input[type=text],.sx-page .sx-f input[type=email],.sx-page .sx-f input[type=password],.sx-page .sx-f textarea{width:100%;min-width:0;background:#3c3a37;color:#fff;border:1px solid #4a4845;border-radius:8px;padding:12px;font:16px "Segoe UI",system-ui,sans-serif;outline:none}
+.sx-page .sx-f textarea{resize:vertical;min-height:80px}
+.sx-page .sx-f input:focus,.sx-page .sx-f textarea:focus{border-color:var(--sxg);background:#45433f}
+.sx-f.bad input{border-color:#e0594a}
+.sx-e{color:#ff9d92;font-size:13px;margin-top:5px;min-height:0}.sx-e:empty{display:none}
+.sx-h{color:#989795;font-size:12px;margin-top:5px}
+.sx-pw{position:relative}.sx-pw button{position:absolute;right:6px;top:6px;background:none;border:0;color:#bdbcbb;cursor:pointer;font-size:18px;padding:6px 8px;border-radius:6px}
+.sx-str{display:flex;gap:4px;margin-top:8px}.sx-str i{flex:1;height:5px;border-radius:3px;background:#3c3a37;transition:background .2s}
+.sx-str[data-s="1"] i:nth-child(-n+1){background:#e0594a}.sx-str[data-s="2"] i:nth-child(-n+2){background:#e8a23a}.sx-str[data-s="3"] i:nth-child(-n+3){background:#b6c94a}.sx-str[data-s="4"] i{background:var(--sxg)}
+.sx-chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;color:#cfcecd;cursor:pointer}
+.sx-chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--sxg);flex:none}
+.sx-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.sx-cap{background:#21201d;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sx-capr{display:flex;gap:10px;align-items:center}
+.sx-cap canvas{border-radius:8px;display:block;max-width:100%;height:auto;flex:none;touch-action:manipulation}
+.sx-cap .sx-ref{background:#3c3a37;color:#fff;border:0;border-radius:8px;width:44px;height:44px;font-size:20px;cursor:pointer}
+.sx-cap .sx-ref:hover{background:#4b4946}
+.sx-note{font-size:13px;color:#989795}
+.sx-or{text-align:center;color:#989795;font-size:14px;margin-top:4px}.sx-or a{color:#9fd36a;font-weight:700}
+
+/* profile */
+.sx-prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sx-avatar{width:84px;height:84px;border-radius:16px;background:#3c3a37;display:flex;align-items:center;justify-content:center;font-size:48px;flex:none}
+.sx-prof h1{font-size:28px;word-break:break-all}.sx-prof small{color:#989795;display:block;margin-top:4px}
+.sx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.sx-stat{background:#21201d;border-radius:10px;padding:14px;text-align:center}.sx-stat b{display:block;font-size:26px;color:#fff}.sx-stat span{font-size:12px;color:#989795;text-transform:uppercase;letter-spacing:.04em}
+.sx-av-pick{display:flex;flex-wrap:wrap;gap:8px}.sx-av-pick button{width:46px;height:46px;border-radius:10px;background:#3c3a37;border:2px solid transparent;font-size:24px;cursor:pointer}
+.sx-av-pick button.on{border-color:var(--sxg);background:#4b4946}
+.sx-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* lists, info, settings */
+.sx-note-item{display:flex;gap:14px;background:#262421;border-radius:12px;padding:15px 16px;margin-bottom:10px;border:1px solid rgba(255,255,255,.06)}
+.sx-note-item.un{border-color:rgba(129,182,76,.5);background:#27301f}
+.sx-note-item h3{font-size:16px}.sx-note-item p{margin:4px 0 0;color:#b9b8b6;font-size:14px}.sx-note-item time{font-size:12px;color:#7d7c7a;display:block;margin-top:6px}
+.sx-dot{width:10px;height:10px;border-radius:50%;background:#e8452c;margin-top:6px;flex:none}.sx-note-item:not(.un) .sx-dot{background:#4a4845}
+.sx-empty{text-align:center;color:#989795;padding:40px 10px}
+details.sx-d{background:#262421;border:1px solid rgba(255,255,255,.07);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.sx-d summary{cursor:pointer;padding:16px 18px;font:800 16px/1.3 "Segoe UI",sans-serif;color:#fff;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.sx-d summary::-webkit-details-marker{display:none}
+details.sx-d summary::after{content:"+";font-size:22px;color:var(--sxg);flex:none}details.sx-d[open] summary::after{content:"–"}
+details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height:1.6}
+.sx-db ul{margin:8px 0;padding-left:20px}.sx-db li{margin:4px 0}.sx-db a{color:#9fd36a}
+.sx-set-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.sx-set-row:last-child{border-bottom:0}.sx-set-row>span{font-weight:700;color:#fff}
+.sx-seg{display:flex;gap:6px;flex-wrap:wrap}
+.sx-seg button{background:#3c3a37;color:#ddd;border:2px solid transparent;border-radius:9px;padding:9px 14px;font:700 14px "Segoe UI",sans-serif;cursor:pointer;min-height:40px}
+.sx-seg button.on{border-color:var(--sxg);color:#fff;background:#4b4946}
+.sx-sw{display:flex;gap:2px;margin-right:8px;vertical-align:middle}.sx-sw i{width:12px;height:12px;display:inline-block}
+.sx-tog{width:46px;height:26px;appearance:none;-webkit-appearance:none;background:#4a4845;border-radius:13px;position:relative;cursor:pointer;transition:background .15s;border:0;flex:none}
+.sx-tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sx-tog:checked{background:var(--sxg)}.sx-tog:checked::after{left:23px}
+#sxToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#fff;color:#262421;padding:12px 18px;border-radius:10px;font:700 14px "Segoe UI",sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:400;max-width:calc(100vw - 30px);text-align:center}
+#sxToast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- mobile header ---- */
+@media(max-width:820px){
+ :root{--hh:54px}
+ #sxh .sx-in{padding:0 10px;gap:8px}
+ .sx-logo{font-size:19px;padding:4px 6px}
+ #sxBurger{display:block}
+ #sxpanel{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;background:#262421;padding:8px;border-bottom:3px solid #4f7a2c;box-shadow:0 16px 30px rgba(0,0,0,.5);max-height:calc(100vh - var(--hh));overflow-y:auto}
+ #sxh.open #sxpanel{display:flex}
+ #sxnav{flex-direction:column;align-items:stretch;gap:2px}
+ .sx-nl{padding:14px 12px;font-size:17px;justify-content:flex-start}
+ .sx-set{margin-left:0}
+ .sx-dd>.sx-nl::after{margin-left:auto}
+ .sx-dm{position:static;box-shadow:none;border:0;background:#1f1e1c;margin:2px 0 6px;min-width:0}
+ .sx-nl[aria-current=page]{box-shadow:inset 3px 0 0 #fff}
+ .sx-hero{padding:30px 18px}
+}
+
+/* ---- keep the game fitting under the header ---- */
+#app{--bs:max(300px,min(calc(100vh - 120px - var(--hh)),calc(100vw - 480px),760px))}
+@media(max-width:900px){
+ #app{height:calc(100vh - var(--hh));--bs:max(200px,min(calc(100vw - 12px),calc(100vh - 88px - 74px - 170px - 24px - var(--hh))))}
+}
+@supports(height:100dvh){@media(max-width:900px){#app{height:calc(100dvh - var(--hh));--bs:max(200px,min(calc(100vw - 12px),calc(100dvh - 88px - 74px - 170px - 24px - var(--hh))))}}}
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+ #app{--bs:max(300px,min(calc(100vw - 12px),calc(100vh - 88px - 74px - 300px - 24px - var(--hh)),760px))}
+}
+@supports(height:100dvh){@media(min-width:600px) and (max-width:900px) and (orientation:portrait){#app{--bs:max(300px,min(calc(100vw - 12px),calc(100dvh - 88px - 74px - 300px - 24px - var(--hh)),760px))}}}
+@media(orientation:landscape) and (max-height:520px){
+ :root{--hh:42px}
+ .sx-nl{font-size:15px;padding:8px 10px}.sx-logo{font-size:17px}.sx-mark{font-size:22px}
+ #app{height:calc(100vh - var(--hh));--bs:max(170px,calc(100vh - 100px - var(--hh)))}
+ #panel{height:calc(100vh - 12px - var(--hh))}
+ #sxpanel{max-height:calc(100vh - var(--hh))}
+}
+@supports(height:100dvh){@media(orientation:landscape) and (max-height:520px){#app{height:calc(100dvh - var(--hh));--bs:max(170px,calc(100dvh - 100px - var(--hh)))}#panel{height:calc(100dvh - 12px - var(--hh))}}}
+@media(prefers-reduced-motion:reduce){#sxToast,.sx-btn,.sx-tog,.sx-tog::after{transition:none}}
 </style></head><body><div id="glow"><i></i><i></i><i></i></div><canvas id="confetti" hidden></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f1efea"/><stop offset="1" stop-color="#cfcdc8"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#78736f"/><stop offset="0.6" stop-color="#4a4745"/><stop offset="1" stop-color="#2c2a28"/></linearGradient></defs></svg>
+<header id="sxh"><div class="sx-in">
+ <a class="sx-logo" href="#/home" id="sxLogo" aria-label="Home"><span class="sx-mark">♞</span><span id="sxLogoText">Chess</span></a>
+ <div id="sxpanel">
+  <nav id="sxnav" aria-label="Main">
+   <div class="sx-dd" id="sxdd">
+    <button class="sx-nl" id="sxMenuBtn" aria-haspopup="true" aria-expanded="false" data-i18n="menu">Menu</button>
+    <div class="sx-dm" id="sxMenu" role="menu">
+     <a href="#/home" role="menuitem">🏠 <span data-i18n="home">Home</span></a>
+     <a href="#/play" data-tab="play" role="menuitem">♟ <span data-i18n="m_play">Play vs bot</span></a>
+     <a href="#/play" data-tab="puzzle" role="menuitem">🧩 <span data-i18n="m_puzzles">Puzzles</span></a>
+     <a href="#/play" data-tab="analysis" role="menuitem">📊 <span data-i18n="m_analysis">Analysis</span></a>
+     <a href="#/play" data-tab="setup" role="menuitem">🎯 <span data-i18n="m_setup">Set up a position</span></a>
+     <a href="#/play" data-tab="pieces" role="menuitem">✨ <span data-i18n="m_pieces">Custom pieces</span></a>
+    </div>
+   </div>
+   <a class="sx-nl" href="#/profile" data-r="profile" id="sxProfile"><span id="sxProfileTxt" data-i18n="profile">Profile</span></a>
+   <a class="sx-nl" href="#/notifications" data-r="notifications"><span data-i18n="notifications">Notifications</span><b class="sx-badge" id="sxBadge" hidden>0</b></a>
+   <a class="sx-nl" href="#/info" data-r="info"><span data-i18n="info">Info</span></a>
+  </nav>
+  <a class="sx-nl sx-set" href="#/settings" data-r="settings"><span aria-hidden="true">⚙</span><span data-i18n="settings">Settings</span></a>
+ </div>
+ <button id="sxBurger" aria-label="Menu" aria-expanded="false" data-i18n-aria="menu">☰<b class="sx-badge" id="sxBadge2" hidden>0</b></button>
+</div></header>
 <div id="app">
  <div id="left" style="position:relative"><div id="pockT" class="pocket" hidden></div><div id="pockB" class="pocket" hidden></div><div id="evv" hidden><div class="evw"></div><span></span></div>
   <div class="bar" id="topbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
@@ -311,6 +479,16 @@ html{-webkit-tap-highlight-color:transparent;background:#302e2b}
  </div>
 </div>
 <div id="promo" hidden></div>
+<div id="pages" hidden>
+ <section class="sx-page" id="pg-home" hidden></section>
+ <section class="sx-page" id="pg-profile" hidden></section>
+ <section class="sx-page" id="pg-notifications" hidden></section>
+ <section class="sx-page" id="pg-info" hidden></section>
+ <section class="sx-page" id="pg-settings" hidden></section>
+ <section class="sx-page" id="pg-account" hidden></section>
+</div>
+<div id="sxToast" role="status" aria-live="polite"></div>
+
 <script>
 const FILES='abcdefgh';
 const DEFS={P:{n:'Pawn',v:100},N:{n:'Knight',v:320,kn:1},B:{n:'Bishop',v:330,diag:8},R:{n:'Rook',v:500,orth:8},Q:{n:'Queen',v:900,orth:8,diag:8},K:{n:'King',v:0,king:1}};
@@ -1312,4 +1490,421 @@ $('drawb').onclick=()=>{if(game.over||game.idle||game.human=='bots')return;const
  pre=[];sel=null;game.over={w:null,t:'Draw',s:'by agreement'};render();setTimeout(endFx,100)};
 $('blind').addEventListener('change',engUI);$('who').addEventListener('change',engUI);$('live').onchange=()=>{liveLast=null;if(liveOn()){liveRate()}else{$('evv').hidden=true}render()};
 buildSquares();palette();uiMode();tcUI();engUI();newGame();game.idle=true;game.started=false;render();
-</script></body></html>
+</script><script>/* ===== SITE SETTINGS (edit these) =====
+   siteName   : text shown next to the logo
+   logoImage  : URL of your logo image (leave '' to use the ♞ icon)
+   backend    : 'demo'  = accounts are saved only in the visitor's own browser (for testing)
+                (a real online backend such as Firebase can be plugged in later)
+   captcha    : provider 'local'     = built-in picture captcha (no setup)
+                provider 'turnstile' = Cloudflare Turnstile, put your site key in siteKey
+*/
+window.SITE_CONFIG={
+  siteName:'Chess',
+  logoImage:'',
+  backend:'demo',
+  captcha:{provider:'local',siteKey:''}
+};
+</script>
+<script>window.SITE_I18N={
+en:{
+ menu:'Menu',home:'Home',profile:'Profile',notifications:'Notifications',info:'Info',settings:'Settings',
+ m_play:'Play vs bot',m_puzzles:'Puzzles',m_analysis:'Analysis',m_setup:'Set up a position',m_pieces:'Custom pieces',
+ signin:'Sign in',
+ hero_title:'Play chess. Anywhere.',
+ hero_sub:'Challenge a bot from beginner to grandmaster level, solve puzzles, analyse your games and even invent your own pieces. Works on phones, tablets and computers.',
+ cta_play:'Play now',cta_signup:'Create account',features:'What you can do',
+ f1_t:'Bots from 400 to 3200 Elo',f1_d:'Choose your opponent\'s strength and the time control, from 1-minute bullet to no time limit.',
+ f2_t:'7 game variants',f2_d:'Standard, Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess and Fog of War.',
+ f3_t:'Puzzles',f3_d:'Checkmate a defending bot in 1, 2 or 3 moves.',
+ f4_t:'Game analysis',f4_d:'Every move is rated by the built-in engine, with an accuracy score for each side.',
+ f5_t:'Custom pieces',f5_d:'Design a piece with its own movement rules, then play with it.',
+ f6_t:'Online play',f6_d:'Matchmaking, ratings and friend challenges are on the way. Create your account now so you are ready.',
+ soon:'Coming soon',
+ // account
+ acc_signup:'Create account',acc_login:'Log in',
+ demo_note:'Demo mode: accounts are saved only in this browser on this device, so you can not log in from another device yet.',
+ username:'Username',email:'Email',password:'Password',password2:'Repeat password',id_label:'Username or email',
+ user_h:'3–16 letters, numbers or underscore.',pw_h:'At least 8 characters. Mix letters, numbers and symbols for a stronger password.',
+ str_1:'Weak',str_2:'Fair',str_3:'Good',str_4:'Strong',
+ agree:'I am at least 13 years old and agree to the <a href="#/info/priv">terms and privacy notice</a>.',
+ captcha_l:'Type the characters you see',captcha_r:'New image',captcha_ph:'Characters',
+ btn_signup:'Create account',btn_login:'Log in',
+ have_acc:'Already have an account?',no_acc:'No account yet?',
+ e_user:'Username must be 3–16 characters: letters, numbers or underscore.',e_email:'Enter a valid email address.',
+ e_pw:'Password must be at least 8 characters and not too simple.',e_pw2:'Passwords do not match.',e_terms:'You need to accept this to continue.',
+ e_captcha:'The characters do not match. Try again.',e_bot:'Please wait a moment and try again.',
+ e_taken:'That username is already taken.',e_mail_taken:'That email is already registered.',e_login:'Wrong username/email or password.',
+ e_locked:'Too many attempts. Try again in {s} seconds.',e_gen:'Something went wrong. Please try again.',
+ e_required:'This field is required.',
+ sign_first:'Please sign in to see your profile.',
+ toast_welcome:'Welcome, {n}! Your account is ready.',toast_bye:'You have been logged out.',toast_saved:'Saved.',toast_deleted:'Your account was deleted.',
+ // profile
+ member_since:'Member since {d}',rating:'Rating',rating_prov:'Provisional',online_games:'Online games',stat_since:'Joined',
+ avatar:'Avatar',bio:'About you',bio_ph:'Write a short bio (optional)',save:'Save',account:'Account',logout:'Log out',
+ delete_acc:'Delete account',sure:'Are you sure? This can not be undone.',yes_delete:'Yes, delete',cancel:'Cancel',
+ rating_note:'Ratings start counting when online play launches.',
+ // notifications
+ notes_title:'Notifications',mark_read:'Mark all as read',no_notes:'You have no notifications.',
+ n_welcome_guest_t:'Welcome!',n_welcome_guest_b:'You can play against the bot right now without an account. Create an account to get ready for online play.',
+ n_welcome_acc_t:'Welcome, {n}!',n_welcome_acc_b:'Your account has been created. Pick an avatar and write a short bio in your profile.',
+ n_soon_t:'Online play is coming',n_soon_b:'Matchmaking, ratings and friend challenges are in the works. We will let you know here.',
+ // info
+ info_title:'Information',
+ i_about_t:'About this site',i_about_b:'<p>A free chess website you can use on any phone, tablet or computer. Play against bots, solve puzzles, analyse your games and try unusual variants. Everything runs in your browser.</p>',
+ i_how_t:'How to play',i_how_b:'<ul><li>Open <b>Play vs bot</b> and press <b>Play</b>.</li><li>Pick your side, the bot\'s Elo rating, the time control and a variant.</li><li>Click a piece and then a square, or drag the piece.</li><li>Use <b>Undo</b>, <b>Flip</b>, <b>Draw</b> or <b>Resign</b> at any time from the buttons under the panel.</li></ul>',
+ i_modes_t:'Game modes and variants',i_modes_b:'<ul><li><b>Modes:</b> human vs bot (as White or Black), human vs human on one screen, and bot vs bot.</li><li><b>Variants:</b> Standard, Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess and Fog of War.</li><li><b>Blind mode:</b> hide all pieces, or only your opponent\'s.</li><li><b>Puzzles:</b> mate in 1, 2 or 3.</li><li><b>Setup:</b> build any position and start a game from it.</li><li><b>Custom pieces:</b> design your own piece and use it in games.</li></ul>',
+ i_ctrl_t:'Controls and tips',i_ctrl_b:'<ul><li><b>Premoves:</b> while the bot is thinking, click or drag a piece to queue a move. Right-click or Esc clears them.</li><li><b>Arrows:</b> right-drag on the board to draw arrows (Shift = red, Ctrl = green, Alt = blue).</li><li><b>Live evaluation:</b> turn it on in the Play tab to see an evaluation bar and rate your moves.</li></ul>',
+ i_faq_t:'Frequently asked questions',
+ i_faq_b:'<p><b>Do I need an account?</b><br>No. Games against the bot work without one. An account will be needed for online play and ratings.</p><p><b>Where are accounts stored?</b><br>{backend}</p><p><b>Which devices work?</b><br>Any modern phone, tablet or computer with an up-to-date browser. The layout adapts to the screen.</p><p><b>Why is the game panel in English?</b><br>The menus around the board are translated; the game panel itself is English for now.</p>',
+ be_demo:'Right now the site is in demo mode: accounts are saved only in your own browser on your own device. Nothing is sent to a server.',
+ i_priv_t:'Terms and privacy',i_priv_b:'<p>You must be at least 13 years old to create an account. We keep only what is needed for your account: username, email, avatar and bio. We do not sell your data. You can delete your account at any time from your profile page.</p><p>Be kind to other players. Accounts used for abuse may be removed once online play is available.</p>',
+ i_contact_t:'Contact',i_contact_b:'<p>Contact details will be added here.</p>',
+ // settings
+ set_title:'Settings',lang:'Language',theme:'Board colours',sound:'Sound',botchat:'Bot chat messages',
+ th_green:'Green',th_brown:'Brown',th_blue:'Blue',th_grey:'Grey',
+ reset_t:'Reset this site\'s saved data',reset_b:'Clears accounts, notifications and settings stored in this browser.',reset_sure:'Delete everything stored here?',reset_yes:'Yes, reset',
+ set_note:'Settings are saved in this browser.'
+},
+tr:{
+ menu:'Menü',home:'Ana sayfa',profile:'Profil',notifications:'Bildirimler',info:'Bilgi',settings:'Ayarlar',
+ m_play:'Bota karşı oyna',m_puzzles:'Bulmacalar',m_analysis:'Analiz',m_setup:'Konum kur',m_pieces:'Özel taşlar',
+ signin:'Giriş yap',
+ hero_title:'Satranç oyna. Her yerde.',
+ hero_sub:'Acemiden üstada kadar botlara meydan oku, bulmacalar çöz, oyunlarını analiz et, hatta kendi taşlarını tasarla. Telefonda, tablette ve bilgisayarda çalışır.',
+ cta_play:'Hemen oyna',cta_signup:'Hesap oluştur',features:'Neler yapabilirsin',
+ f1_t:'400\'den 3200\'e Elo botlar',f1_d:'Rakibinin gücünü ve süreyi seç; 1 dakikalık bullet\'ten süresiz oyuna kadar.',
+ f2_t:'7 oyun çeşidi',f2_d:'Standart, Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess ve Fog of War.',
+ f3_t:'Bulmacalar',f3_d:'Savunan bota karşı 1, 2 veya 3 hamlede mat et.',
+ f4_t:'Oyun analizi',f4_d:'Her hamle yerleşik motorla değerlendirilir, iki taraf için doğruluk puanı gösterilir.',
+ f5_t:'Özel taşlar',f5_d:'Kendi hareket kuralları olan bir taş tasarla ve onunla oyna.',
+ f6_t:'Çevrimiçi oyun',f6_d:'Eşleştirme, puanlama ve arkadaş davetleri yolda. Hazır olmak için hesabını şimdi oluştur.',
+ soon:'Yakında',
+ acc_signup:'Hesap oluştur',acc_login:'Giriş yap',
+ demo_note:'Demo modu: hesaplar yalnızca bu cihazdaki bu tarayıcıda saklanır, bu yüzden henüz başka bir cihazdan giriş yapamazsın.',
+ username:'Kullanıcı adı',email:'E-posta',password:'Şifre',password2:'Şifre tekrar',id_label:'Kullanıcı adı veya e-posta',
+ user_h:'3–16 harf, rakam veya alt çizgi.',pw_h:'En az 8 karakter. Daha güçlü şifre için harf, rakam ve simge karıştır.',
+ str_1:'Zayıf',str_2:'Orta',str_3:'İyi',str_4:'Güçlü',
+ agree:'En az 13 yaşındayım ve <a href="#/info/priv">kullanım koşullarını ve gizlilik bildirimini</a> kabul ediyorum.',
+ captcha_l:'Gördüğün karakterleri yaz',captcha_r:'Yeni görsel',captcha_ph:'Karakterler',
+ btn_signup:'Hesap oluştur',btn_login:'Giriş yap',
+ have_acc:'Zaten hesabın var mı?',no_acc:'Henüz hesabın yok mu?',
+ e_user:'Kullanıcı adı 3–16 karakter olmalı: harf, rakam veya alt çizgi.',e_email:'Geçerli bir e-posta adresi gir.',
+ e_pw:'Şifre en az 8 karakter olmalı ve çok basit olmamalı.',e_pw2:'Şifreler eşleşmiyor.',e_terms:'Devam etmek için bunu kabul etmelisin.',
+ e_captcha:'Karakterler eşleşmiyor. Tekrar dene.',e_bot:'Lütfen biraz bekleyip tekrar dene.',
+ e_taken:'Bu kullanıcı adı zaten alınmış.',e_mail_taken:'Bu e-posta zaten kayıtlı.',e_login:'Kullanıcı adı/e-posta veya şifre hatalı.',
+ e_locked:'Çok fazla deneme. {s} saniye sonra tekrar dene.',e_gen:'Bir şeyler ters gitti. Lütfen tekrar dene.',
+ e_required:'Bu alan zorunlu.',
+ sign_first:'Profilini görmek için lütfen giriş yap.',
+ toast_welcome:'Hoş geldin, {n}! Hesabın hazır.',toast_bye:'Çıkış yaptın.',toast_saved:'Kaydedildi.',toast_deleted:'Hesabın silindi.',
+ member_since:'Üyelik: {d}',rating:'Puan',rating_prov:'Geçici',online_games:'Çevrimiçi oyun',stat_since:'Katılım',
+ avatar:'Avatar',bio:'Hakkında',bio_ph:'Kısa bir tanıtım yaz (isteğe bağlı)',save:'Kaydet',account:'Hesap',logout:'Çıkış yap',
+ delete_acc:'Hesabı sil',sure:'Emin misin? Bu geri alınamaz.',yes_delete:'Evet, sil',cancel:'Vazgeç',
+ rating_note:'Puanlar, çevrimiçi oyun başlayınca hesaplanmaya başlar.',
+ notes_title:'Bildirimler',mark_read:'Tümünü okundu yap',no_notes:'Hiç bildiriminiz yok.',
+ n_welcome_guest_t:'Hoş geldin!',n_welcome_guest_b:'Hesap açmadan hemen bota karşı oynayabilirsin. Çevrimiçi oyuna hazır olmak için hesap oluştur.',
+ n_welcome_acc_t:'Hoş geldin, {n}!',n_welcome_acc_b:'Hesabın oluşturuldu. Profilinden bir avatar seç ve kısa bir tanıtım yaz.',
+ n_soon_t:'Çevrimiçi oyun geliyor',n_soon_b:'Eşleştirme, puanlama ve arkadaş davetleri hazırlanıyor. Gelişmeleri buradan duyuracağız.',
+ info_title:'Bilgi',
+ i_about_t:'Bu site hakkında',i_about_b:'<p>Telefon, tablet veya bilgisayarda kullanabileceğin ücretsiz bir satranç sitesi. Botlara karşı oyna, bulmacalar çöz, oyunlarını analiz et ve alışılmadık çeşitleri dene. Her şey tarayıcında çalışır.</p>',
+ i_how_t:'Nasıl oynanır',i_how_b:'<ul><li><b>Bota karşı oyna</b> bölümünü aç ve <b>Play</b>\'e bas.</li><li>Rengini, botun Elo puanını, süreyi ve oyun çeşidini seç.</li><li>Bir taşa, sonra bir kareye tıkla ya da taşı sürükle.</li><li>Panelin altındaki düğmelerle istediğin zaman <b>Undo</b>, <b>Flip</b>, <b>Draw</b> veya <b>Resign</b> yapabilirsin.</li></ul>',
+ i_modes_t:'Oyun modları ve çeşitleri',i_modes_b:'<ul><li><b>Modlar:</b> insan - bot (Beyaz veya Siyah), aynı ekranda insan - insan ve bot - bot.</li><li><b>Çeşitler:</b> Standart, Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess ve Fog of War.</li><li><b>Kör mod:</b> tüm taşları ya da yalnızca rakibin taşlarını gizle.</li><li><b>Bulmacalar:</b> 1, 2 veya 3 hamlede mat.</li><li><b>Konum kur:</b> istediğin konumu kur ve oyunu oradan başlat.</li><li><b>Özel taşlar:</b> kendi taşını tasarla ve oyunlarda kullan.</li></ul>',
+ i_ctrl_t:'Kontroller ve ipuçları',i_ctrl_b:'<ul><li><b>Ön hamle:</b> bot düşünürken bir taşa tıklayıp ya da sürükleyip hamle sıraya alabilirsin. Sağ tık veya Esc hepsini siler.</li><li><b>Oklar:</b> tahtada sağ tuşla sürükleyerek ok çiz (Shift = kırmızı, Ctrl = yeşil, Alt = mavi).</li><li><b>Canlı değerlendirme:</b> Play sekmesinden aç; değerlendirme çubuğunu görür ve hamlelerini puanlarsın.</li></ul>',
+ i_faq_t:'Sık sorulan sorular',
+ i_faq_b:'<p><b>Hesap gerekli mi?</b><br>Hayır. Bota karşı oyunlar hesapsız çalışır. Çevrimiçi oyun ve puanlama için hesap gerekecek.</p><p><b>Hesaplar nerede saklanıyor?</b><br>{backend}</p><p><b>Hangi cihazlarda çalışır?</b><br>Güncel tarayıcısı olan her modern telefon, tablet ve bilgisayarda. Yerleşim ekrana uyum sağlar.</p><p><b>Oyun paneli neden İngilizce?</b><br>Tahtanın çevresindeki menüler çevrildi; oyun paneli şimdilik İngilizce.</p>',
+ be_demo:'Şu an site demo modunda: hesaplar yalnızca kendi cihazındaki kendi tarayıcında saklanır. Hiçbir şey bir sunucuya gönderilmez.',
+ i_priv_t:'Koşullar ve gizlilik',i_priv_b:'<p>Hesap oluşturmak için en az 13 yaşında olmalısın. Yalnızca hesabın için gerekeni saklarız: kullanıcı adı, e-posta, avatar ve tanıtım. Verilerini satmayız. Hesabını istediğin zaman profil sayfandan silebilirsin.</p><p>Diğer oyunculara saygılı ol. Çevrimiçi oyun başladığında kötüye kullanılan hesaplar kaldırılabilir.</p>',
+ i_contact_t:'İletişim',i_contact_b:'<p>İletişim bilgileri buraya eklenecek.</p>',
+ set_title:'Ayarlar',lang:'Dil',theme:'Tahta renkleri',sound:'Ses',botchat:'Bot sohbet mesajları',
+ th_green:'Yeşil',th_brown:'Kahverengi',th_blue:'Mavi',th_grey:'Gri',
+ reset_t:'Bu sitenin kayıtlı verilerini sıfırla',reset_b:'Bu tarayıcıda saklanan hesapları, bildirimleri ve ayarları siler.',reset_sure:'Burada saklanan her şey silinsin mi?',reset_yes:'Evet, sıfırla',
+ set_note:'Ayarlar bu tarayıcıda saklanır.'
+}};
+</script>
+<script>(()=>{'use strict';
+const CFG=window.SITE_CONFIG||{},D=window.SITE_I18N;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- storage (falls back to memory if the browser blocks it) ---------- */
+const mem={};
+const S={
+ get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]},
+ wipe(){try{Object.keys(localStorage).filter(k=>k.indexOf('cs_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).forEach(k=>delete mem[k])}
+};
+
+/* ---------- preferences, language, theme ---------- */
+const THEMES={green:['#ebecd0','#779556'],brown:['#f0d9b5','#b58863'],blue:['#dee3e6','#8ca2ad'],grey:['#d9d9d9','#8a8a8a']};
+let prefs=Object.assign({lang:/^tr/i.test(navigator.language||'')?'tr':'en',theme:'green',sound:true,chat:true},S.get('cs_prefs',{}));
+const savePrefs=()=>S.set('cs_prefs',prefs);
+const t=(k,v)=>{let s=(D[prefs.lang]&&D[prefs.lang][k]);if(s==null)s=D.en[k];if(s==null)s=k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+function applyTheme(){const th=THEMES[prefs.theme]||THEMES.green;document.documentElement.style.setProperty('--light',th[0]);document.documentElement.style.setProperty('--dark',th[1])}
+function applyGameToggles(){const a=$('#snd'),b=$('#chat');if(a)a.checked=!!prefs.sound;if(b)b.checked=!!prefs.chat}
+function applyI18n(){
+ document.documentElement.lang=prefs.lang;
+ $$('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});
+ $$('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.i18nAria)));
+ const lt=$('#sxLogoText');
+ if(CFG.logoImage){$('#sxLogo').innerHTML='<img alt="'+esc(CFG.siteName||'')+'" src="'+esc(CFG.logoImage)+'">'}
+ else if(lt)lt.textContent=CFG.siteName||'Chess';
+}
+function toast(msg){const e=$('#sxToast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+
+/* ---------- accounts: demo backend (browser-only). A real backend can replace this object. ---------- */
+const enc=s=>new TextEncoder().encode(s);
+const hex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+const rnd=n=>{const a=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<n;i++)a[i]=Math.random()*256|0;return hex(a)};
+async function hashPw(pw,salt){
+ if(window.crypto&&crypto.subtle&&window.TextEncoder){
+  const k=await crypto.subtle.importKey('raw',enc(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(salt),iterations:100000,hash:'SHA-256'},k,256));
+ }
+ let h=5381;const s=salt+pw;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'x'+h;
+}
+const pub=u=>({username:u.username,email:u.email,avatar:u.avatar,bio:u.bio,created:u.created,rating:u.rating,games:u.games});
+const Demo={
+ name:'demo',
+ users(){return S.get('cs_users',{})},
+ current(){const n=S.get('cs_session',null);if(!n)return null;const u=this.users()[String(n).toLowerCase()];return u?pub(u):null},
+ async signUp(o){
+  const us=this.users(),key=o.username.toLowerCase();
+  if(us[key])throw{code:'taken'};
+  if(Object.keys(us).some(k=>us[k].email.toLowerCase()===o.email.toLowerCase()))throw{code:'mail_taken'};
+  const salt=rnd(16);
+  us[key]={username:o.username,email:o.email,salt:salt,h:await hashPw(o.password,salt),avatar:'🙂',bio:'',created:Date.now(),rating:1500,games:0};
+  S.set('cs_users',us);S.set('cs_session',o.username);return pub(us[key]);
+ },
+ async logIn(o){
+  const us=this.users(),id=o.id.toLowerCase();
+  const u=us[id]||Object.keys(us).map(k=>us[k]).find(x=>x.email.toLowerCase()===id);
+  if(!u||await hashPw(o.password,u.salt)!==u.h)throw{code:'bad_login'};
+  S.set('cs_session',u.username);return pub(u);
+ },
+ async logOut(){S.del('cs_session')},
+ async update(p){const n=String(S.get('cs_session','')).toLowerCase(),us=this.users();if(!us[n])throw{code:'gen'};Object.assign(us[n],p);S.set('cs_users',us);return pub(us[n])},
+ async remove(){const n=String(S.get('cs_session','')).toLowerCase(),us=this.users();delete us[n];S.set('cs_users',us);S.del('cs_session');S.del('cs_notes_'+n)}
+};
+const Auth=Demo;
+
+/* ---------- notifications ---------- */
+const noteKey=()=>{const u=Auth.current();return 'cs_notes_'+(u?u.username.toLowerCase():'guest')};
+function notes(){return S.get(noteKey(),[])}
+function addNote(key,k){const l=S.get(key,[]);if(l.some(x=>x.k===k))return;l.unshift({k:k,time:Date.now(),read:false});S.set(key,l)}
+function seedGuest(){if(!Auth.current()&&!S.get('cs_guest_seeded',false)){addNote('cs_notes_guest','welcome_guest');addNote('cs_notes_guest','soon');S.set('cs_guest_seeded',true)}}
+const unread=()=>notes().filter(n=>!n.read).length;
+function updateHeader(){
+ const u=Auth.current(),p=$('#sxProfileTxt');
+ if(u){p.removeAttribute('data-i18n');p.textContent=u.avatar+' '+u.username}else{p.setAttribute('data-i18n','profile');p.textContent=t('profile')}
+ const c=unread();['#sxBadge','#sxBadge2'].forEach(s=>{const b=$(s);b.hidden=!c;b.textContent=c>9?'9+':c});
+}
+
+/* ---------- captcha ---------- */
+const CAPCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function makeCaptcha(box){
+ const cp=CFG.captcha||{};
+ let token='',code='',cv,inp;
+ function local(){
+  box.innerHTML='<label for="sxCapIn">'+esc(t('captcha_l'))+'</label><div class="sx-capr"><canvas width="190" height="62" aria-label="captcha"></canvas><button type="button" class="sx-ref" title="'+esc(t('captcha_r'))+'" aria-label="'+esc(t('captcha_r'))+'">⟳</button></div><input id="sxCapIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" placeholder="'+esc(t('captcha_ph'))+'">';
+  cv=$('canvas',box);inp=$('input',box);
+  const draw=()=>{
+   code='';for(let i=0;i<5;i++)code+=CAPCH[Math.random()*CAPCH.length|0];
+   const dpr=Math.min(2,window.devicePixelRatio||1),W=190,H=62;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+   const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#3b4a2c');gr.addColorStop(1,'#2d3b4a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+   for(let i=0;i<7;i++){g.strokeStyle='rgba('+(120+Math.random()*135|0)+','+(120+Math.random()*135|0)+','+(120+Math.random()*135|0)+',.55)';g.lineWidth=1+Math.random()*2;g.beginPath();g.moveTo(Math.random()*W,Math.random()*H);g.bezierCurveTo(Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H);g.stroke()}
+   for(let i=0;i<90;i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.35)+')';g.fillRect(Math.random()*W,Math.random()*H,2,2)}
+   for(let i=0;i<5;i++){
+    g.save();g.translate(22+i*34+(Math.random()*6-3),H/2+(Math.random()*10-5));g.rotate((Math.random()-.5)*.7);
+    g.font='800 '+(30+Math.random()*8|0)+'px "Segoe UI",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='hsl('+(Math.random()*360|0)+',70%,82%)';g.fillText(code[i],0,0);g.restore();
+   }
+   for(let i=0;i<3;i++){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,Math.random()*H);g.lineTo(W,Math.random()*H);g.stroke()}
+   inp.value='';
+  };
+  $('.sx-ref',box).onclick=draw;draw();
+  return{verify:()=>inp.value.trim().toUpperCase()===code,reset:draw};
+ }
+ if(cp.provider==='turnstile'&&cp.siteKey){
+  box.innerHTML='<div class="sx-ts"></div>';let ok=false,failed=false,loc=null;
+  const start=()=>{try{window.turnstile.render($('.sx-ts',box),{sitekey:cp.siteKey,theme:'dark',callback:tk=>{token=tk}})}catch(e){failed=true;loc=local()}};
+  if(window.turnstile)start();else{
+   const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=start;s.onerror=()=>{failed=true;loc=local()};document.head.appendChild(s);
+   setTimeout(()=>{if(!window.turnstile&&!failed){failed=true;loc=local()}},7000);
+  }
+  return{verify:()=>loc?loc.verify():!!token,reset:()=>{if(loc)loc.reset();else{token='';try{window.turnstile.reset()}catch(e){}}}};
+ }
+ return local();
+}
+
+/* ---------- pages ---------- */
+const PAGES=['home','play','profile','notifications','info','settings','account'];
+const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
+const R={};
+const dateStr=ts=>new Date(ts).toLocaleDateString(prefs.lang==='tr'?'tr-TR':'en-GB',{year:'numeric',month:'long',day:'numeric'});
+
+R.home=()=>{
+ const u=Auth.current(),icons=['🤖','🎲','🧩','📊','✨','🌐'];
+ let cards='';for(let i=1;i<=6;i++)cards+='<div class="sx-card'+(i===6?' sx-soon':'')+'"><div class="sx-ico">'+icons[i-1]+'</div><h3>'+t('f'+i+'_t')+(i===6?'<span class="sx-tag">'+t('soon')+'</span>':'')+'</h3><p>'+t('f'+i+'_d')+'</p></div>';
+ $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/play">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+esc(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
+};
+
+R.info=(sub)=>{
+ const be=CFG.backend==='demo'?t('be_demo'):'';
+ const secs=[['about'],['how'],['modes'],['ctrl'],['faq'],['priv'],['contact']];
+ $('#pg-info').innerHTML='<div class="sx-wrap"><h1>'+t('info_title')+'</h1><div style="height:14px"></div>'+secs.map((s,i)=>{
+  let b=t('i_'+s[0]+'_b').split('{backend}').join(esc(be));
+  return '<details class="sx-d" id="sxd-'+s[0]+'"'+((sub?sub===s[0]:i===0)?' open':'')+'><summary>'+t('i_'+s[0]+'_t')+'</summary><div class="sx-db">'+b+'</div></details>';
+ }).join('')+'</div>';
+ if(sub){const d=$('#sxd-'+sub);if(d)setTimeout(()=>d.scrollIntoView({block:'start'}),30)}
+};
+
+R.notifications=()=>{
+ const l=notes();
+ const u=Auth.current();
+ $('#pg-notifications').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-row" style="justify-content:space-between;margin-bottom:16px"><h1>'+t('notes_title')+'</h1>'+(l.some(n=>!n.read)?'<button class="sx-btn g s" id="sxReadAll">'+t('mark_read')+'</button>':'')+'</div>'+
+  (l.length?l.map(n=>'<div class="sx-note-item'+(n.read?'':' un')+'"><span class="sx-dot"></span><div><h3>'+esc(t('n_'+n.k+'_t',{n:u?u.username:''}))+'</h3><p>'+esc(t('n_'+n.k+'_b',{n:u?u.username:''}))+'</p><time>'+dateStr(n.time)+'</time></div></div>').join(''):'<div class="sx-empty">🔔<br>'+t('no_notes')+'</div>')+'</div>';
+ const b=$('#sxReadAll');if(b)b.onclick=()=>{const k=noteKey(),x=S.get(k,[]);x.forEach(n=>n.read=true);S.set(k,x);updateHeader();R.notifications()};
+};
+
+R.settings=()=>{
+ const th=Object.keys(THEMES);
+ $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card">'+
+  '<div class="sx-set-row"><span>'+t('lang')+'</span><div class="sx-seg" id="sxLang"><button data-v="en" class="'+(prefs.lang==='en'?'on':'')+'">English</button><button data-v="tr" class="'+(prefs.lang==='tr'?'on':'')+'">Türkçe</button></div></div>'+
+  '<div class="sx-set-row"><span>'+t('theme')+'</span><div class="sx-seg" id="sxTheme">'+th.map(k=>'<button data-v="'+k+'" class="'+(prefs.theme===k?'on':'')+'"><span class="sx-sw"><i style="background:'+THEMES[k][0]+'"></i><i style="background:'+THEMES[k][1]+'"></i></span>'+t('th_'+k)+'</button>').join('')+'</div></div>'+
+  '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
+  '<div class="sx-set-row"><span>'+t('botchat')+'</span><input type="checkbox" class="sx-tog" id="sxChat" '+(prefs.chat?'checked':'')+'></div>'+
+  '</div><div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
+ $$('#sxLang button').forEach(b=>b.onclick=()=>{prefs.lang=b.dataset.v;savePrefs();applyI18n();updateHeader();R.settings()});
+ $$('#sxTheme button').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.v;savePrefs();applyTheme();R.settings()});
+ $('#sxSnd').onchange=e=>{prefs.sound=e.target.checked;savePrefs();applyGameToggles()};
+ $('#sxChat').onchange=e=>{prefs.chat=e.target.checked;savePrefs();applyGameToggles()};
+ $('#sxReset').onclick=()=>{$('#sxResetBox').innerHTML='<p style="margin:0 0 10px">'+t('reset_sure')+'</p><div class="sx-row"><button class="sx-btn r s" id="sxRY">'+t('reset_yes')+'</button><button class="sx-btn g s" id="sxRN">'+t('cancel')+'</button></div>';
+  $('#sxRY').onclick=()=>{S.wipe();location.hash='#/home';location.reload()};$('#sxRN').onclick=()=>R.settings()};
+};
+
+R.profile=()=>{
+ const u=Auth.current();if(!u)return;
+ $('#pg-profile').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-prof"><div class="sx-avatar">'+esc(u.avatar)+'</div><div><h1>'+esc(u.username)+'</h1><small>'+t('member_since',{d:dateStr(u.created)})+'</small></div></div>'+
+  '<div class="sx-stats"><div class="sx-stat"><b>'+u.rating+'</b><span>'+t('rating')+' · '+t('rating_prov')+'</span></div><div class="sx-stat"><b>'+u.games+'</b><span>'+t('online_games')+'</span></div></div><p class="sx-note" style="margin:12px 0 0">'+t('rating_note')+'</p></div>'+
+  '<div class="sx-card sx-f" style="margin-top:14px"><label>'+t('avatar')+'</label><div class="sx-av-pick" id="sxAv">'+AVATARS.map(a=>'<button type="button" data-a="'+a+'" class="'+(a===u.avatar?'on':'')+'" aria-label="'+a+'">'+a+'</button>').join('')+'</div>'+
+  '<div style="margin-top:16px"><label for="sxBio">'+t('bio')+'</label><textarea id="sxBio" maxlength="120" placeholder="'+esc(t('bio_ph'))+'">'+esc(u.bio||'')+'</textarea></div><div class="sx-row" style="margin-top:12px"><button class="sx-btn" id="sxSaveP">'+t('save')+'</button></div></div>'+
+  '<div class="sx-card" style="margin-top:14px"><h3>'+t('account')+'</h3><p style="margin:6px 0 14px;word-break:break-all">'+esc(u.email)+'</p><div class="sx-row" id="sxAccBtns"><button class="sx-btn g" id="sxOut">'+t('logout')+'</button><button class="sx-btn r s" id="sxDel">'+t('delete_acc')+'</button></div></div></div>';
+ let av=u.avatar;
+ $$('#sxAv button').forEach(b=>b.onclick=()=>{av=b.dataset.a;$$('#sxAv button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#sxSaveP').onclick=async()=>{try{await Auth.update({avatar:av,bio:$('#sxBio').value.slice(0,120)});toast(t('toast_saved'));updateHeader();R.profile()}catch(e){toast(t('e_gen'))}};
+ $('#sxOut').onclick=async()=>{await Auth.logOut();toast(t('toast_bye'));seedGuest();updateHeader();location.hash='#/home'};
+ $('#sxDel').onclick=()=>{$('#sxAccBtns').innerHTML='<span style="width:100%;margin-bottom:6px">'+t('sure')+'</span><button class="sx-btn r s" id="sxDY">'+t('yes_delete')+'</button><button class="sx-btn g s" id="sxDN">'+t('cancel')+'</button>';
+  $('#sxDY').onclick=async()=>{await Auth.remove();toast(t('toast_deleted'));updateHeader();location.hash='#/home'};$('#sxDN').onclick=()=>R.profile()};
+};
+
+let capObj=null,flash='';
+R.account=(sub)=>{
+ const mode=sub==='login'?'login':'signup',box=$('#pg-account');
+ const demo=CFG.backend==='demo'?'<div class="sx-demo">'+t('demo_note')+'</div>':'';
+ const tabs='<div class="sx-tabs"><a href="#/account/signup" class="'+(mode==='signup'?'on':'')+'">'+t('acc_signup')+'</a><a href="#/account/login" class="'+(mode==='login'?'on':'')+'">'+t('acc_login')+'</a></div>';
+ const fl=flash?'<div class="sx-demo" style="background:#1f2d3a;border-color:#3b5a78;color:#a9d1f5">'+esc(flash)+'</div>':'';flash='';
+ if(mode==='signup'){
+  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+tabs+'<form class="sx-form" id="sxF" novalidate autocomplete="on">'+
+   '<div class="sx-f" data-f="username"><label for="sxU">'+t('username')+'</label><input id="sxU" type="text" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false"><div class="sx-h">'+t('user_h')+'</div><div class="sx-e"></div></div>'+
+   '<div class="sx-f" data-f="email"><label for="sxM">'+t('email')+'</label><input id="sxM" type="email" autocomplete="email" maxlength="120" autocapitalize="none"><div class="sx-e"></div></div>'+
+   '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-str" id="sxStr" data-s="0"><i></i><i></i><i></i><i></i></div><div class="sx-h" id="sxStrT">'+t('pw_h')+'</div><div class="sx-e"></div></div>'+
+   '<div class="sx-f" data-f="pw2"><label for="sxP2">'+t('password2')+'</label><input id="sxP2" type="password" autocomplete="new-password" maxlength="100"><div class="sx-e"></div></div>'+
+   '<div class="sx-cap sx-f" data-f="cap" id="sxCap"></div><div class="sx-e" id="sxCapE" style="margin-top:-8px"></div>'+
+   '<input class="sx-hp" type="text" name="website" id="sxHp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+   '<div data-f="terms"><label class="sx-chk"><input type="checkbox" id="sxT"><span>'+t('agree')+'</span></label><div class="sx-e"></div></div>'+
+   '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_signup')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div>'+
+   '<div class="sx-or">'+t('have_acc')+' <a href="#/account/login">'+t('acc_login')+'</a></div></form></div>';
+  capObj=makeCaptcha($('#sxCap'));
+  const t0=Date.now(),fld=n=>$('[data-f="'+n+'"]',box),setE=(n,m)=>{const f=fld(n);f.classList.toggle('bad',!!m);$('.sx-e',f).textContent=m||''};
+  const pwScore=p=>{let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;if(/^(.)\1+$/.test(p)||/^(12345678|password|qwertyui)/i.test(p))s=Math.min(s,1);return Math.min(4,s)};
+  $('#sxP').oninput=e=>{const s=e.target.value?Math.max(1,pwScore(e.target.value)):0;$('#sxStr').dataset.s=s;$('#sxStrT').textContent=s?t('str_'+s):t('pw_h')};
+  $('.sx-eye',box).onclick=()=>{const i=$('#sxP'),j=$('#sxP2'),sh=i.type==='password';i.type=j.type=sh?'text':'password'};
+  $('#sxF').onsubmit=async ev=>{
+   ev.preventDefault();
+   const v={username:$('#sxU').value.trim(),email:$('#sxM').value.trim(),password:$('#sxP').value,p2:$('#sxP2').value};
+   let bad=false;const chk=(n,c,m)=>{setE(n,c?'':m);if(!c)bad=true};
+   chk('username',/^[A-Za-z0-9_]{3,16}$/.test(v.username),t('e_user'));
+   chk('email',/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email),t('e_email'));
+   chk('pw',v.password.length>=8&&pwScore(v.password)>=2,t('e_pw'));
+   chk('pw2',v.password===v.p2&&!!v.p2,t('e_pw2'));
+   chk('terms',$('#sxT').checked,t('e_terms'));
+   const capOk=capObj.verify();$('#sxCapE').textContent=capOk?'':t('e_captcha');if(!capOk)bad=true;
+   if(bad)return;
+   if($('#sxHp').value||Date.now()-t0<2500){$('#sxFE').textContent=t('e_bot');return}
+   const btn=$('#sxGo');btn.disabled=true;$('#sxFE').textContent='';
+   try{
+    const u=await Auth.signUp(v);
+    const k='cs_notes_'+u.username.toLowerCase();addNote(k,'welcome_acc');addNote(k,'soon');
+    toast(t('toast_welcome',{n:u.username}));updateHeader();location.hash='#/profile';
+   }catch(e){
+    btn.disabled=false;capObj.reset();
+    if(e&&e.code==='taken')setE('username',t('e_taken'));else if(e&&e.code==='mail_taken')setE('email',t('e_mail_taken'));else $('#sxFE').textContent=t('e_gen');
+   }
+  };
+ }else{
+  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+tabs+'<form class="sx-form" id="sxF" novalidate>'+
+   '<div class="sx-f" data-f="id"><label for="sxI">'+t('id_label')+'</label><input id="sxI" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="sx-e"></div></div>'+
+   '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="current-password"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-e"></div></div>'+
+   '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_login')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div>'+
+   '<div class="sx-or">'+t('no_acc')+' <a href="#/account/signup">'+t('acc_signup')+'</a></div></form></div>';
+  $('.sx-eye',box).onclick=()=>{const i=$('#sxP');i.type=i.type==='password'?'text':'password'};
+  let fails=S.get('cs_fails',0),lock=S.get('cs_lock',0);
+  $('#sxF').onsubmit=async ev=>{
+   ev.preventDefault();const id=$('#sxI').value.trim(),pw=$('#sxP').value,fe=$('#sxFE');
+   $$('.sx-f',box).forEach(f=>{f.classList.remove('bad');$('.sx-e',f).textContent=''});
+   if(Date.now()<lock){fe.textContent=t('e_locked',{s:Math.ceil((lock-Date.now())/1000)});return}
+   let bad=false;if(!id){$('[data-f="id"]',box).classList.add('bad');$('[data-f="id"] .sx-e',box).textContent=t('e_required');bad=true}
+   if(!pw){$('[data-f="pw"]',box).classList.add('bad');$('[data-f="pw"] .sx-e',box).textContent=t('e_required');bad=true}
+   if(bad)return;
+   const btn=$('#sxGo');btn.disabled=true;
+   try{const u=await Auth.logIn({id:id,password:pw});S.set('cs_fails',0);S.del('cs_lock');toast(t('toast_welcome',{n:u.username}));updateHeader();location.hash='#/home'}
+   catch(e){btn.disabled=false;fails++;S.set('cs_fails',fails);if(fails>=5){lock=Date.now()+30000;S.set('cs_lock',lock);fails=0;S.set('cs_fails',0);fe.textContent=t('e_locked',{s:30})}else fe.textContent=t(e&&e.code==='bad_login'?'e_login':'e_gen')}
+  };
+ }
+};
+
+/* ---------- router ---------- */
+const app=$('#app'),pagesBox=$('#pages');
+let pendingTab=null;
+function parse(){const h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/');const p=h[0];return{page:PAGES.indexOf(p)>=0?p:'home',sub:h[1]||''}}
+function closeMenus(){$('#sxdd').classList.remove('open');$('#sxMenuBtn').setAttribute('aria-expanded','false');$('#sxh').classList.remove('open');$('#sxBurger').setAttribute('aria-expanded','false')}
+function route(){
+ let r=parse();const u=Auth.current();
+ if(r.page==='profile'&&!u){flash=t('sign_first');location.replace('#/account/login');return}
+ if(r.page==='account'&&u&&!flash){location.replace('#/profile');return}
+ const play=r.page==='play';
+ app.hidden=!play;pagesBox.hidden=play;
+ $$('.sx-page').forEach(p=>p.hidden=(p.id!=='pg-'+r.page));
+ if(!play){seedGuest();R[r.page](r.sub);pagesBox.scrollTop=0}
+ else{requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));if(pendingTab){const tb=$('.tab[data-t="'+pendingTab+'"]');if(tb)tb.click();pendingTab=null}}
+ $$('#sxnav [data-r]').concat($$('.sx-set')).forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ closeMenus();updateHeader();
+ document.title=(CFG.siteName||'Chess')+' – '+({home:t('home'),play:t('m_play'),profile:t('profile'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ if(r.page==='notifications'){}
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- header interactions ---------- */
+$('#sxMenuBtn').onclick=e=>{e.stopPropagation();const d=$('#sxdd'),o=!d.classList.contains('open');d.classList.toggle('open',o);$('#sxMenuBtn').setAttribute('aria-expanded',o)};
+$('#sxBurger').onclick=e=>{e.stopPropagation();const h=$('#sxh'),o=!h.classList.contains('open');h.classList.toggle('open',o);$('#sxBurger').setAttribute('aria-expanded',o)};
+$$('#sxMenu a').forEach(a=>a.addEventListener('click',()=>{
+ const tab=a.dataset.tab;
+ if(tab){pendingTab=tab;if(location.hash==='#/play'){route()}}
+ closeMenus();
+}));
+$$('#sxnav a,.sx-set,.sx-logo').forEach(a=>a.addEventListener('click',()=>closeMenus()));
+document.addEventListener('click',e=>{if(!e.target.closest('#sxdd'))$('#sxdd').classList.remove('open');if(!e.target.closest('#sxh'))$('#sxh').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+
+/* ---------- start ---------- */
+applyTheme();applyI18n();
+// keep the game's toggles in sync with saved settings, and save them if changed inside the game panel
+applyGameToggles();
+['snd','chat'].forEach(id=>{const el=$('#'+id);if(el)el.addEventListener('change',()=>{prefs[id==='snd'?'sound':'chat']=el.checked;savePrefs()})});
+seedGuest();
+if(!location.hash)location.replace('#/home');
+route();
+})();
+</script>
+</body></html>
