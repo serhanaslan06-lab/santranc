@@ -176,10 +176,16 @@ service cloud.firestore {
               && request.resource.data.delta.w >= -40 && request.resource.data.delta.w <= 40);
     }
 
-    // moderator list (read by signed-in users so badges can be shown; written only from the Firebase console)
+    // moderator list (read by signed-in users so badges can be shown; created by existing moderators or from the Firebase console)
     match /mods/{uid} {
       allow read: if request.auth != null;
-      allow write: if false;
+      // an existing moderator can promote someone else (demoting is done in the Firebase console)
+      allow create: if isMod()
+                    && request.auth.uid != uid
+                    && request.resource.data.keys().hasOnly(['role','by','at'])
+                    && request.resource.data.role == 'mod'
+                    && request.resource.data.by == request.auth.uid;
+      allow update, delete: if false;
     }
 
     // bans: a moderator writes them, the banned player can read their own

@@ -500,7 +500,8 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
 .sx-pawn{position:absolute;inset:2px 3px 0 0;background:var(--pawn) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .sx-bril{position:absolute;right:-6px;top:-4px;min-width:17px;height:17px;border-radius:9px;background:#00a2e8;color:#fff;font:900 10px/17px "Segoe UI",Arial,sans-serif;text-align:center;font-style:normal;box-shadow:0 1px 3px rgba(0,0,0,.4);letter-spacing:-.5px;padding:0 1px}
 #sxLogoText{font-weight:800;letter-spacing:-.2px}
-.tab[data-t="puzzle"]{display:none!important}
+body:not(.pzmode) .tab[data-t="puzzle"]{display:none!important}
+body.pzmode .tab:not([data-t="puzzle"]){display:none}
 
 /* ===== homepage ===== */
 .hm{max-width:1180px;margin:0 auto;padding:22px 16px 50px;--obs:min(520px,calc(100vw - 32px))}
@@ -622,6 +623,42 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
 .og-chin{display:flex;gap:6px;padding:6px 8px 8px}.og-chin input{height:36px;padding:0 10px;font-size:14px}
 .og-chat.closed .og-chf,.og-chat.closed .og-chin{display:none}
 
+/* ===== puzzles landing ===== */
+.pzl{display:grid;grid-template-columns:minmax(0,var(--obs)) minmax(0,1fr);gap:36px;align-items:center;background:#262421;border-radius:18px;padding:26px}
+.pzl-b{width:min(var(--obs),100%);position:relative}
+.pzl-b.ob{filter:grayscale(1) brightness(.5);pointer-events:none}
+.pzl-i{font-size:44px;font-style:normal}
+.pzl-p h2{font-size:36px;margin:6px 0 4px!important}
+.pzl-r{font-size:22px;color:#fff;font-weight:700;margin:0 0 8px}
+.pzl-d{color:#989795;margin:0 0 22px;max-width:420px}
+@media(max-width:980px){.pzl{grid-template-columns:1fr;justify-items:center;padding:16px;gap:20px}.pzl-p{width:100%;text-align:center}.pzl-d{margin-left:auto;margin-right:auto}.pzl-p .hm-big{margin-left:auto;margin-right:auto}}
+/* ===== players page ===== */
+.pl-wrap{max-width:860px}
+.pl-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.pl-head h1{font-size:34px}
+.pl-sort{border:2px solid #fff;border-radius:6px;padding:9px 16px;font:700 16px "Segoe UI",sans-serif;color:#fff}
+.pl-find{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.pl-find input{flex:1 1 220px;min-width:0;height:44px;border-radius:10px;border:2px solid transparent;background:#3c3a37;color:#fff;padding:0 14px;font:600 16px "Segoe UI",sans-serif;outline:none}
+.pl-find input:focus{border-color:var(--sxg)}
+.pl-list{display:flex;flex-direction:column;gap:2px;background:#262421;border-radius:12px;padding:6px}
+.pl-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:8px;color:#eee;text-decoration:none}
+.pl-row:hover{background:#34322f}
+.pl-rk{width:34px;text-align:right;color:#989795;font-weight:800}
+.pl-av{width:46px;height:46px;border-radius:10px;background:#3c3a37;display:grid;place-items:center;font-size:26px;overflow:hidden;flex:none}
+.pl-nm{flex:1;min-width:0}.pl-nm b{display:block;font-size:17px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-nm em{font-style:normal;color:#9fd36a;font-size:12px;margin-left:6px}
+.pl-nm small{display:flex;gap:6px;align-items:center;color:#989795;margin-top:3px}
+.pl-meta{text-align:right}.pl-meta b{font-size:20px;color:#fff;display:block}.pl-meta small{color:#989795;font-size:11px;text-transform:uppercase}
+.pl-row .sx-rel{font-size:11px;font-weight:800;text-transform:uppercase;color:#9fd36a}
+.pl-foot{text-align:center;padding:16px}.pl-end{color:#989795;font-weight:700}
+/* ===== picture cropper ===== */
+.sx-crop{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px}
+.sx-cc{background:#262421;border-radius:16px;padding:18px;width:min(340px,100%);box-sizing:border-box}
+.sx-cc h3{margin:0}
+.sx-cv{position:relative;width:280px;max-width:100%;aspect-ratio:1;margin:10px auto 0;touch-action:none;cursor:grab}
+.sx-cv canvas{width:100%;height:100%;display:block;border-radius:8px}
+.sx-cm{position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);background:radial-gradient(circle at center,transparent 69%,rgba(0,0,0,.5) 70%)}
+.sx-cz{display:flex;align-items:center;gap:10px;color:#ddd;font-weight:700}.sx-cz input{flex:1}
+
 </style></head><body><div id="glow"><i></i><i></i><i></i></div><canvas id="confetti" hidden></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f1efea"/><stop offset="1" stop-color="#cfcdc8"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#78736f"/><stop offset="0.6" stop-color="#4a4745"/><stop offset="1" stop-color="#2c2a28"/></linearGradient></defs></svg>
 <header id="sxh"><div class="sx-in">
@@ -635,7 +672,7 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
      <a href="#/online" role="menuitem">⚔ <span data-i18n="o_play">Play online</span></a>
      <a href="#/play" data-tab="play" role="menuitem">♟ <span data-i18n="m_play">Play vs bot</span></a>
      <a href="#/friends" role="menuitem" id="sxMenuFriends">👥 <span data-i18n="friends">Friends</span></a>
-     <a href="#/home/puzzles" role="menuitem">🧩 <span data-i18n="m_puzzles">Puzzles</span></a>
+     <a href="#/puzzles" role="menuitem">🧩 <span data-i18n="m_puzzles">Puzzles</span></a>
      <a href="#/play" data-tab="analysis" role="menuitem">📊 <span data-i18n="m_analysis">Analysis</span></a>
      <a href="#/play" data-tab="setup" role="menuitem">🎯 <span data-i18n="m_setup">Set up a position</span></a>
      <a href="#/play" data-tab="pieces" role="menuitem">✨ <span data-i18n="m_pieces">Custom pieces</span></a>
@@ -760,6 +797,8 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
  <section class="sx-page" id="pg-online" hidden></section>
  <section class="sx-page" id="pg-game" hidden></section>
  <section class="sx-page" id="pg-messages" hidden></section>
+ <section class="sx-page" id="pg-players" hidden></section>
+ <section class="sx-page" id="pg-puzzles" hidden></section>
 </div>
 <div id="sxBan" role="alert" hidden></div>
 <div id="sxToast" role="status" aria-live="polite"></div>
@@ -1975,6 +2014,20 @@ Object.assign(window.SITE_I18N.tr,{
  ch_title:'Oyun sohbeti',ch_ph:'Bir şey yaz…',ch_empty:'Sohbet oyun bitince silinir.',ch_send:'Gönder'
 });
 
+/* ---- players page, mod promotion, picture cropper, puzzles pages ---- */
+Object.assign(window.SITE_I18N.en,{
+ search:'Search',pl_all:'All players',pl_results:'Players matching \u201c{q}\u201d',pl_sort:'sorting: highest rating first',pl_sort_name:'sorting: name A\u2013Z',pl_clear:'Show all',
+ mod_role:'Role',mod_promote:'Make moderator',mod_promote_sure:'Make {n} a moderator? Press again',mod_promoted:'{n} is now a moderator',
+ crop_t:'Adjust your picture',crop_hint:'Drag to move, scroll or use the slider to zoom. The picture is a square.',crop_zoom:'Zoom',apply:'Use this picture',
+ pz_ready:'Ready for puzzles?',pz_solve:'Solve',pz_desc:'Find the checkmate in 1, 2 or 3 moves. A fresh puzzle every time.'
+});
+Object.assign(window.SITE_I18N.tr,{
+ search:'Ara',pl_all:'Tüm oyuncular',pl_results:'\u201c{q}\u201d ile eşleşen oyuncular',pl_sort:'sıralama: en yüksek puan önce',pl_sort_name:'sıralama: isim A\u2013Z',pl_clear:'Hepsini göster',
+ mod_role:'Rol',mod_promote:'Moderatör yap',mod_promote_sure:'{n} moderatör yapılsın mı? Tekrar bas',mod_promoted:'{n} artık moderatör',
+ crop_t:'Resmini ayarla',crop_hint:'Taşımak için sürükle, yakınlaştırmak için kaydır ya da çubuğu kullan. Resim kare olur.',crop_zoom:'Yakınlaştır',apply:'Bu resmi kullan',
+ pz_ready:'Bulmacalara hazır mısın?',pz_solve:'Çöz',pz_desc:'1, 2 ya da 3 hamlede matı bul. Her seferinde yeni bir bulmaca.'
+});
+
 </script>
 <script>
 /* Standard chess rules for online games (independent of the bot game's engine) */
@@ -2316,20 +2369,44 @@ async function loadMods(){
 async function fetchBan(uid){
  try{const f=await loadFB(),d=await f.F.getDoc(f.F.doc(f.db,'bans',uid));if(!d.exists())return null;const x=d.data();return{until:x.until||0,by:x.by||'',at:x.at||0}}catch(e){return null}
 }
-function compressImage(file){return new Promise((res,rej)=>{
+function squeeze(im,sx,sy,sz){
+ // square crop (sx,sy,sz) of the image -> small JPEG data URL, shrinking size/quality until it fits
+ for(const Z of [192,160,128,96]){
+  const c=document.createElement('canvas');c.width=c.height=Z;const g=c.getContext('2d');
+  g.fillStyle='#3c3a37';g.fillRect(0,0,Z,Z);g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,sz,sz,0,0,Z,Z);
+  for(let q=.85;q>=.35;q-=.1){const out=c.toDataURL('image/jpeg',q);if(out.length<=16000)return out}
+ }
+ return '';
+}
+function loadImg(file){return new Promise((res,rej)=>{
  if(!file||!/^image\//.test(file.type||''))return rej({code:'img'});
  const url=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{URL.revokeObjectURL(url);
-  // square crop, then shrink the size and quality step by step until it is small enough to store in the profile
-  const m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;
-  for(const Z of [192,160,128,96]){
-   const c=document.createElement('canvas');c.width=c.height=Z;const g=c.getContext('2d');
-   g.fillStyle='#3c3a37';g.fillRect(0,0,Z,Z);g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,m,m,0,0,Z,Z);
-   for(let q=.85;q>=.35;q-=.1){const out=c.toDataURL('image/jpeg',q);if(out.length<=16000)return res(out)}
-  }
-  rej({code:'img'})};
+ im.onload=()=>{URL.revokeObjectURL(url);res(im)};
  im.onerror=()=>{URL.revokeObjectURL(url);rej({code:'img'})};im.src=url;
 })}
+function compressImage(file){return loadImg(file).then(im=>{const m=Math.min(im.width,im.height),o=squeeze(im,(im.width-m)/2,(im.height-m)/2,m);if(!o)throw{code:'img'};return o})}
+/* crop editor: drag to move, wheel / slider to zoom, always a 1:1 square */
+function cropPicture(file){return loadImg(file).then(im=>new Promise((res,rej)=>{
+ const V=280,base=V/Math.min(im.width,im.height);let z=1,px=(V-im.width*base)/2,py=(V-im.height*base)/2;
+ const ov=document.createElement('div');ov.className='sx-crop';
+ ov.innerHTML='<div class="sx-cc" role="dialog" aria-modal="true"><h3>'+esc(t('crop_t'))+'</h3><div class="sx-cv"><canvas width="'+V+'" height="'+V+'"></canvas><i class="sx-cm"></i></div><p class="sx-note" style="margin:8px 0">'+esc(t('crop_hint'))+'</p><label class="sx-cz"><span>'+esc(t('crop_zoom'))+'</span><input type="range" min="1" max="4" step="0.01" value="1"></label><div class="sx-row" style="margin-top:12px;justify-content:flex-end"><button class="sx-btn g s" id="crX">'+esc(t('cancel'))+'</button><button class="sx-btn s" id="crOK">'+esc(t('apply'))+'</button></div></div>';
+ document.body.appendChild(ov);
+ const cv=$('canvas',ov),g=cv.getContext('2d'),rg=$('input',ov);
+ const clamp=()=>{const s=base*z,w=im.width*s,h=im.height*s;px=Math.min(0,Math.max(V-w,px));py=Math.min(0,Math.max(V-h,py))};
+ const draw=()=>{clamp();g.fillStyle='#222';g.fillRect(0,0,V,V);g.imageSmoothingQuality='high';g.drawImage(im,px,py,im.width*base*z,im.height*base*z)};
+ const zoom=(nz,cx,cy)=>{nz=Math.min(4,Math.max(1,nz));const k=nz/z;px=cx-(cx-px)*k;py=cy-(cy-py)*k;z=nz;rg.value=z;draw()};
+ let drag=null;
+ cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,px:px,py:py};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ cv.onpointermove=e=>{if(!drag)return;px=drag.px+(e.clientX-drag.x)*(V/cv.clientWidth);py=drag.py+(e.clientY-drag.y)*(V/cv.clientHeight);draw()};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+ cv.onwheel=e=>{e.preventDefault();zoom(z*(e.deltaY<0?1.08:1/1.08),V/2,V/2)};
+ rg.oninput=()=>zoom(+rg.value,V/2,V/2);
+ const close=()=>{ov.remove();document.removeEventListener('keydown',kd)};
+ const kd=e=>{if(e.key==='Escape'){close();rej({code:'cancel'})}};document.addEventListener('keydown',kd);
+ $('#crX',ov).onclick=()=>{close();rej({code:'cancel'})};
+ $('#crOK',ov).onclick=()=>{const sc=base*z,out=squeeze(im,-px/sc,-py/sc,V/sc);close();out?res(out):rej({code:'img'})};
+ draw();
+}))}
 
 const FBK={
  name:'firebase',social:true,pending:true,user:null,busy:false,
@@ -2400,6 +2477,13 @@ const FBK={
   let snap;try{snap=await F.getDocs(F.query(F.collection(f.db,'users'),F.orderBy('usernameLower'),F.startAt(lower),F.endAt(lower+'\uf8ff'),F.limit(8)))}catch(e){throw wrap(e)}
   return snap.docs.map(d=>profFrom(d.id,d.data())).filter(p=>!this.user||p.uid!==this.user.uid);
  },
+ async searchPage(q,cursor){
+  const f=await loadFB(),F=f.F,lower=q.toLowerCase().trim(),cs=[F.collection(f.db,'users'),F.where('usernameLower','>=',lower),F.where('usernameLower','<=',lower+'\uf8ff'),F.orderBy('usernameLower')];
+  const ex=[];if(cursor)ex.push(F.startAfter(cursor));ex.push(F.limit(25));
+  let sn;try{sn=await F.getDocs(F.query.apply(null,cs.concat(ex)))}catch(e){throw wrap(e)}
+  return{players:sn.docs.map(d=>profFrom(d.id,d.data())),last:sn.docs.length?sn.docs[sn.docs.length-1]:null,full:sn.docs.length>=25};
+ },
+ async promote(uid){const f=await loadFB(),m=this.user;try{await f.F.setDoc(f.F.doc(f.db,'mods',uid),{role:'mod',by:m.uid,at:Date.now()})}catch(e){throw wrap(e)}},
  async getByName(name){
   const f=await loadFB(),F=f.F;
   try{
@@ -2533,7 +2617,7 @@ const errText=e=>{const k='e_'+((e&&e.code)||'gen'),m=t(k);return m===k?t('e_gen
 const errHtml=e=>esc(errText(e))+(e&&e.raw?'<span class="sx-code">('+esc(e.raw)+')</span>':'');
 
 /* ---------- pages ---------- */
-const PAGES=['home','play','profile','friends','user','notifications','info','settings','account','online','game','messages'];
+const PAGES=['home','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles'];
 const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
 const R={};
 let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
@@ -2603,7 +2687,8 @@ R.profile=()=>{
  if(fb){
   $('#sxPhUp').onclick=()=>$('#sxPhFile').click();
   $('#sxPhFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-   try{photo=await compressImage(f);prev();$('#sxPE').textContent=''}catch(er){$('#sxPE').innerHTML=errHtml(er)}};
+   try{photo=await cropPicture(f);prev();$('#sxPE').textContent=''}catch(er){if(!er||er.code!=='cancel')$('#sxPE').innerHTML=errHtml(er)}};
+  $('#sxAvBig').onclick=()=>$('#sxPhFile').click();$('#sxAvBig').title=t('photo_up');$('#sxAvBig').style.cursor='pointer';
   $('#sxPhDel').onclick=()=>{photo='';prev()};
  }
  $('#sxSaveP').onclick=async()=>{try{const up={avatar:av,bio:$('#sxBio').value.slice(0,120)};if(fb){up.photo=photo;up.country=$('#sxCty').value}await Auth.update(up);toast(t('toast_saved'));updateHeader();R.profile()}catch(e){$('#sxPE').innerHTML=errHtml(e)}};
@@ -2619,6 +2704,7 @@ const banText=b=>!b?t('mod_notbanned'):b.until===0?t('ban_perm'):t('ban_until',{
 function modPanel(p){
  return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>🔧 '+esc(t('mod_tools'))+'</h3><div class="sx-modst'+(banActive(p.ban)?' on':'')+'" id="sxModSt">'+esc(banText(banActive(p.ban)?p.ban:null))+'</div>'+
   '<div class="sx-modr"><label for="sxBanD">'+esc(t('mod_banfor'))+'</label><input type="number" id="sxBanD" min="1" max="3650" value="1"><span>'+esc(t('mod_days'))+'</span><button class="sx-btn r s" id="sxBanGo">'+esc(t('mod_ban'))+'</button><button class="sx-btn r s" id="sxBanPerm">'+esc(t('mod_banperm'))+'</button>'+(banActive(p.ban)?'<button class="sx-btn g s" id="sxUnban">'+esc(t('mod_unban'))+'</button>':'')+'</div>'+
+  '<div class="sx-modr"><label>'+esc(t('mod_role'))+'</label><button class="sx-btn g s" id="sxPromo">🔧 '+esc(t('mod_promote'))+'</button></div>'+
   '<div class="sx-modr"><label for="sxElo">Elo</label><input type="number" id="sxElo" min="0" max="4000" value="'+p.rating+'"><button class="sx-btn s" id="sxEloGo">'+esc(t('mod_setelo'))+'</button></div><div class="sx-e" id="sxModE"></div></div>';
 }
 function userCard(p){
@@ -2651,6 +2737,9 @@ function paintUser(){
   $('#sxBanGo').onclick=()=>run(async()=>{const d=Math.floor(+$('#sxBanD').value);if(!(d>=1&&d<=3650))throw{code:'days'};const until=Date.now()+d*86400000;await Auth.setBan(p.uid,until);p.ban={until:until};toast(t('mod_done'))});
   $('#sxBanPerm').onclick=()=>run(async()=>{await Auth.setBan(p.uid,0);p.ban={until:0};toast(t('mod_done'))});
   const ub=$('#sxUnban');if(ub)ub.onclick=()=>run(async()=>{await Auth.clearBan(p.uid);p.ban=null;toast(t('mod_done'))});
+  const pr=$('#sxPromo');if(pr)pr.onclick=()=>{
+   if(!pr.dataset.sure){pr.dataset.sure=1;pr.className='sx-btn r s';pr.textContent=t('mod_promote_sure',{n:p.username});return}
+   run(async()=>{await Auth.promote(p.uid);modSet.add(p.uid);toast(t('mod_promoted',{n:p.username}))})};
   $('#sxEloGo').onclick=()=>run(async()=>{const v=Math.round(+$('#sxElo').value);if(!(v>=0&&v<=4000))throw{code:'elo'};await Auth.setRating(p.uid,v);p.rating=v;toast(t('mod_done'))});
  }
 }
@@ -2666,6 +2755,38 @@ R.user=async(name)=>{
   catch(e){if(my===userSeq)box.innerHTML='<div class="sx-wrap sx-narrow"><div class="sx-err-box">'+errHtml(e)+'</div></div>';return}
  }
  paintUser();
+};
+
+/* ----- players page (opened by pressing Enter in the search bar) ----- */
+let PG=null;
+function plRow(p,rank){
+ const m=me(),you=m&&p.uid===m.uid,rel=relLabel(relOf(p.uid));
+ return '<a class="pl-row" href="#/user/'+encodeURIComponent(p.username)+'">'+(rank?'<span class="pl-rk">'+rank+'</span>':'')+'<span class="pl-av">'+avH(p)+'</span><span class="pl-nm"><b>'+esc(p.username)+modH(p.uid)+(you?' <em>'+esc(t('you'))+'</em>':'')+'</b><small>'+flagH(p.country)+' '+esc(cname(p.country))+'</small></span><span class="pl-meta"><b>'+p.rating+'</b><small>'+esc(t('rating'))+'</small></span>'+(rel?'<span class="sx-rel">'+esc(rel)+'</span>':'')+'</a>';
+}
+function plPaint(){
+ if(!PG)return;
+ const l=$('#plList'),f=$('#plFoot');if(!l)return;
+ l.innerHTML=PG.items.length?PG.items.map((p,i)=>plRow(p,PG.q?0:i+1)).join(''):(PG.loading?'':'<div class="sx-empty">🔍<br>'+esc(t('search_none'))+'</div>');
+ f.innerHTML=PG.loading?'<div class="sx-srm">'+esc(t('search_load'))+'</div>':PG.err?'<div class="sx-err-box">'+errHtml(PG.err)+'</div>':(PG.items.length?(PG.done?'<div class="pl-end">'+esc(t('pl_end'))+'</div>':'<button type="button" class="sx-btn g" id="plMore">'+esc(t('pl_more'))+'</button>'):'');
+ const mb=$('#plMore');if(mb)mb.onclick=()=>plLoad();
+}
+async function plLoad(){
+ const g=PG;if(!g||g.loading)return;
+ g.loading=true;g.err=null;plPaint();
+ try{const r=g.q?await Auth.searchPage(g.q,g.cursor):await Auth.listPlayers(g.cursor);if(PG!==g)return;g.items=g.items.concat(r.players);g.cursor=r.last||g.cursor;g.done=!r.full}
+  catch(e){if(PG!==g)return;g.err=e}
+ g.loading=false;plPaint();
+ if(!g.q&&!g.err){const ids=g.items.slice(-25).map(p=>p.uid);}
+}
+R.players=(sub)=>{
+ const box=$('#pg-players'),q=String(sub||'').trim();
+ if(!Auth.social){box.innerHTML='<div class="sx-loading">'+t('user_nf')+'</div>';return}
+ PG={q:q,items:[],cursor:null,done:false,loading:false,err:null};
+ box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>'+esc(q?t('pl_results',{q:q}):t('pl_all'))+'</h1><span class="pl-sort">'+esc(q?t('pl_sort_name'):t('pl_sort'))+'</span></div>'+
+  '<form class="pl-find" id="plForm"><input id="plQ" type="search" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+esc(t('search_ph'))+'" value="'+esc(q)+'"><button class="sx-btn" type="submit">'+esc(t('search'))+'</button>'+(q?'<a class="sx-btn g" href="#/players">'+esc(t('pl_clear'))+'</a>':'')+'</form>'+
+  '<div class="pl-list" id="plList"></div><div class="pl-foot" id="plFoot"></div></div>';
+ $('#plForm').onsubmit=e=>{e.preventDefault();const v=$('#plQ').value.trim();location.hash='#/players'+(v?'/'+encodeURIComponent(v):'')};
+ plLoad();
 };
 
 /* ----- friends page ----- */
@@ -2818,7 +2939,7 @@ async function doSearch(){
 }
 sq.addEventListener('input',()=>{clearTimeout(sTimer);sSeq++;sTimer=setTimeout(doSearch,300)});
 sq.addEventListener('focus',()=>{doSearch()});
-sq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(sTimer);doSearch()}if(e.key==='Escape'){hideSR();sq.blur()}});
+sq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(sTimer);const q=sq.value.trim();if(!me()){doSearch();return}hideSR();sq.blur();closeMenus();sq.value='';location.hash='#/players'+(q?'/'+encodeURIComponent(q):'')}if(e.key==='Escape'){hideSR();sq.blur()}});
 sr.addEventListener('click',e=>{
  const mb=e.target.closest('#sxMore');
  if(mb){e.preventDefault();mb.disabled=true;mb.textContent=t('search_load');showPlayers(true);return}
@@ -2833,21 +2954,25 @@ function parse(){const h=location.hash.replace(/^#\/?/,'').split('?')[0].split('
 function closeMenus(){$('#sxdd').classList.remove('open');$('#sxMenuBtn').setAttribute('aria-expanded','false');$('#sxh').classList.remove('open');$('#sxBurger').setAttribute('aria-expanded','false')}
 function route(){
  const r=parse(),u=me();
- if((r.page==='profile'||r.page==='friends'||r.page==='online'||r.page==='game'||r.page==='messages')&&!u){
+ if((r.page==='profile'||r.page==='friends'||r.page==='online'||r.page==='game'||r.page==='messages'||r.page==='players')&&!u){
   if(Auth.pending){app.hidden=true;pagesBox.hidden=false;$$('.sx-page').forEach(p=>p.hidden=(p.id!=='pg-'+r.page));$('#pg-'+r.page).innerHTML='<div class="sx-loading">'+t('loading')+'</div>';return}
   flash=t('sign_first');location.replace('#/account/login');return}
  if(r.page==='account'&&u&&!flash){location.replace('#/profile');return}
- const play=r.page==='play';
+ const pz=r.page==='puzzles'&&r.sub==='solve',play=r.page==='play'||pz;
+ document.body.classList.toggle('pzmode',pz);
  app.hidden=!play;pagesBox.hidden=play;
  $$('.sx-page').forEach(p=>p.hidden=(p.id!=='pg-'+r.page));
  if(r.page!=='user')curUser=null;
  if(lastPage&&lastPage!==r.page&&leave[lastPage])try{leave[lastPage]()}catch(e){}
  lastPage=r.page;
  if(!play){seedFor(u);if(R[r.page])R[r.page](r.sub);pagesBox.scrollTop=0}
- else{requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));if(pendingTab){const tb=$('.tab[data-t="'+pendingTab+'"]');if(tb)tb.click();pendingTab=null}}
+ else{requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  if(pz){const tb=$('.tab[data-t="puzzle"]');if(tb&&!tb.classList.contains('on'))tb.click();pendingTab=null}
+  else if(pendingTab){const tb=$('.tab[data-t="'+pendingTab+'"]');if(tb)tb.click();pendingTab=null}
+  else{const on=$('.tab.on');if(on&&on.dataset.t==='puzzle'){const tb=$('.tab[data-t="play"]');if(tb)tb.click()}}}
  $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
- document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
 }
 window.addEventListener('hashchange',route);
 
@@ -2866,7 +2991,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 /* ---------- API for other modules (online play) ---------- */
 window.SX={t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth,loadFB:loadFB,me:me,R:R,leave:leave,parse:parse,route:route,updateHeader:updateHeader,
  prefs:()=>prefs,ago:ago,wrap:wrap,errText:errText,errHtml:errHtml,toMs:toMs,pairId:pairId,applyI18n:applyI18n,addNote:addNote,
- friendships:()=>friendships,profFrom:profFrom,avH:avH,flagH:flagH,modH:modH,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,okPhoto:okPhoto,profCache:()=>profCache};
+ friendships:()=>friendships,profFrom:profFrom,avH:avH,flagH:flagH,modH:modH,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
 
 /* ---------- logo pawn (uses the game's own piece art) ---------- */
 try{if(typeof NEO!=='undefined'&&NEO.wP){document.documentElement.style.setProperty('--pawn','url("'+NEO.wP+'")');
@@ -3703,22 +3828,7 @@ Object.assign(D.tr,{
  pz_title:'Bulmacalar',pz_sub:'Matı bul.',pz_m1:'1 hamlede mat',pz_m2:'2 hamlede mat',pz_w:'Sıra beyazda',pz_b:'Sıra siyahta',pz_good:'Doğru! Şimdi matı ver.',pz_ok:'Şah mat! Bulmaca çözüldü.',pz_bad:'O değil. Tekrar dene!',
  pz_next:'Sonraki bulmaca',pz_hint:'İpucu',pz_hint_t:'{s} karesindeki taşa bak.',pz_solved:'Çözülen',pz_streak:'Seri',pz_wait:'Rakip karşılık veriyor…'
 });
-const PZ={"1":["r3k2B/2bR4/3pp1P1/1p6/4K2Q/3P4/2P1P1B1/6R1 w - - 0 1","r3kb2/pb6/1ppp3p/7n/P4nBK/2P2P1R/1P1PP3/1RB2QN1 b - - 0 1","2Bb4/4k3/p2pr2p/1p3K2/8/5b2/RP2P3/2BQ1RN1 b - - 0 1","2q3k1/8/b1N3Pn/8/4P2K/7p/8/8 b - - 0 1","3k2r1/2R1n1p1/5Q2/6N1/1P6/B4P2/8/1N2KR1r w - - 0 1","4kr2/2R1n1p1/8/6N1/1P1Q4/B4P2/3N4/5K2 w - - 0 1","7Q/p3n1pR/2p3k1/8/4PP2/B7/P1bP1K2/8 w - - 0 1","2Q5/p5pR/2p3k1/3n4/4PP2/B7/P1bP1K2/8 w - - 0 1","3rkr2/ppR2p2/3p1B1p/6p1/P5PP/1P4K1/1n1PP3/RNQ2BN1 w - - 0 1","4k2r/1p1pp2p/1p5N/q7/3P3P/P4P2/1n2BK2/2R5 w - - 0 1","r2k2nr/ppb3pp/5p2/5p2/PP1Pn3/q7/4P1P1/R3KBN1 b - - 0 1","rnq1k3/R7/1p5B/5P2/1P1P3p/1P6/2r2PQP/1N2KbR1 w q - 0 1","rn2kqQ1/R7/1p5B/8/1P1P3p/1P6/2r2P1P/1N2KR2 w q - 0 1","1n3B2/3k4/8/2p5/1P1P3p/1P6/r1r2P1P/1N2KR2 b - - 0 1","2r5/6R1/p6k/7n/7N/PP3K2/2r5/6b1 w - - 0 1","4R3/3k4/P7/QPp5/8/2K5/4N3/8 w - - 0 1","2kr1B2/1p2pn2/3p4/p2P3p/PnP5/N6P/1P2q3/R1K2BR1 b - - 0 1","r4bnB/pp1kp3/n6p/2p5/8/3bP3/P1PP2qP/R1Q1K2R b KQ - 0 1","r4bnB/pp1k4/n6p/2p1p3/8/2PbP3/P2P2qP/R1Q1K2R b KQ - 0 1","1rb5/2p2k2/p7/3N1pp1/3P4/b3n3/P7/K7 b - - 0 1","1rb5/2p2k2/p7/2b2pp1/3P4/4N3/P7/K7 b - - 0 1","1n2kb1r/8/2p5/3p1pPp/R2P4/3Nq3/2P3b1/3K4 b k - 0 1","5Q1r/4p2k/2B5/8/p1pP3p/2P4P/5K2/5RN1 w - - 0 1","7k/r3p3/2B3Q1/8/p1pP3N/2P4P/8/4KR2 w - - 0 1","3k4/8/2Q5/2p5/1p6/8/1B2PP2/4KB2 w - - 0 1","6nr/rN3pR1/7p/p7/Pn1N3k/3PP2B/1P1K4/1RBQ4 w - - 0 1","6n1/rN3pRr/7p/p7/Pn1N3k/3PP2B/1P1K4/1RB3Q1 w - - 0 1","6n1/rN3pRr/7p/p2n4/P6k/1N1PP2B/1P1K4/1RB3Q1 w - - 0 1","2b1Q3/3nn3/3p3b/P2pk3/2P2p2/3BP3/5PP1/4K1N1 w - - 0 1","4r3/5k2/3R4/7q/p1P2K2/b4P2/7P/6NR b - - 0 1","r1bq2n1/1p1ppkr1/2p2P2/p7/5b2/3P2P1/PP1NP3/1R1QKBN1 b - - 0 1","r1bq2n1/1p2pkP1/2pp4/p7/5b2/3P2P1/PP1NP3/1R1QKBN1 b - - 0 1","4krn1/2n5/7p/7r/2PPb3/8/8/6K1 b - - 0 1","1R4n1/3p1k2/1bp1ppp1/8/4KPP1/N7/2P1b3/5B1Q w - - 0 1","1R4n1/3p1k2/1bp1ppp1/8/4KPP1/N6Q/2P1b3/5B2 b - - 0 1","1R4n1/3p1k2/1bp1ppp1/8/4KPP1/N6Q/2P5/5b2 w - - 0 1","7R/4k3/p5p1/3QP3/3P2P1/3p4/P2K4/2R2r2 w - - 0 1","Q6R/4k3/p5p1/4P3/3P2P1/3p4/P2K4/2r5 w - - 0 1","Q6R/4k3/p1r3p1/4P3/3P2P1/3pK3/P7/8 w - - 0 1","rn2kb2/pp6/4p1p1/1bp1q3/6P1/7P/PPPP1P2/R1BK3R b q - 0 1"],"2":["r3k2B/R2p4/3pp1P1/bp6/4K2Q/3P4/2P1P1B1/6R1 w - - 0 1","1rQ5/4kp2/1p5r/p7/4PPpN/NP6/3K3P/R4B1R w - - 0 1","1r1qkb2/1b1pp1R1/2p4n/ppn5/PP1P4/2P1N3/5PBP/R1BQK3 w Q - 0 1","1rbqkb2/3pp1R1/2p4n/ppn5/PP1P4/2P1N3/5P1P/R1BQK2B w Q - 0 1","5b2/8/2pnb3/P1P1k3/5R2/2P5/1BK2N1P/8 w - - 0 1","6r1/6p1/2p5/p1R5/3Bk2p/P3P3/N4P1P/2K3NR w - - 0 1","R1b4k/2pn1p2/3p2p1/3Pp1B1/3Q3r/3p1P2/6P1/2K4R w - - 0 1","R7/1np2p1k/3p2p1/3Pp1B1/Q7/5P2/8/1K5b w - - 0 1","2k2rn1/Rpp3pr/Q7/6N1/1P6/5P2/8/1NB1KR2 w - - 0 1","2k2r2/Rpp1n1pr/5Q2/6N1/1P6/5P2/8/1NB1KR2 w - - 0 1","4k1r1/2R1n1p1/8/6N1/1P1Q4/B4P2/8/1N2KR1r w - - 0 1","6r1/4krp1/2RR4/5P2/4P3/2N5/P1K4n/8 w - - 0 1","1k2B3/1p1bp2p/8/1Np5/7K/4P3/1B1P2P1/R7 w - - 0 1","2r2q2/p5k1/P3p3/2pp2P1/3P2p1/1Q2P1KR/1P1B1r2/1N6 b - - 0 1","rn2k3/R7/1p5B/5q2/1P1P3p/1P6/2r2PQP/1N2KR2 w q - 0 1","1n2kqQ1/3R4/1p5B/8/1P1P3p/1P6/r1r2P1P/1N2KR2 w - - 0 1","r1b4r/1ppk1ppp/5Q2/p2N4/5PNB/bP6/P1P1P1P1/R3Kn1R w KQ - 0 1","1Q6/3k4/R7/7p/p1P5/1P5P/r5N1/5K2 w - - 0 1","1Q6/3k4/2R5/7p/2P5/1p5P/r5N1/5K2 w - - 0 1","rn4n1/p2k3b/8/2R4p/5P2/2P1Q3/P6P/2K4R w - - 0 1","8/8/p1rP1k2/1q3p2/8/1P6/8/1K6 b - - 0 1","8/8/p1rP1k2/2q2p2/8/1P6/1K6/8 b - - 0 1","1n2kb1r/4q3/2p5/3p1pPp/R2P4/3NN3/2P3b1/4K3 b k - 0 1","r7/4p2k/2B2Q2/8/p1pP3p/2P2N1P/8/4KR2 w - - 0 1","1n1k4/6Q1/4R3/2p5/1p6/8/4PP2/B3KB2 w - - 0 1","4k3/7R/p7/p7/P7/8/K7/R1N5 w - - 0 1","2b5/4Q3/3p3b/P7/2p2k2/3B4/4KPP1/6N1 w - - 0 1","r3kb1r/3qp1p1/1pp2n2/p6p/2p3P1/3B1K2/R2P1P1P/2B3NR b kq - 0 1","5rn1/3nk3/7p/8/6rP/2PP4/6b1/6K1 b - - 0 1","5rn1/4k3/7p/2n5/6rP/2PP4/6bK/8 b - - 0 1","4krn1/8/7p/2n5/2P3rP/3P4/6bK/8 b - - 0 1","4krn1/8/7p/2n3rP/2P5/3P4/6bK/8 b - - 0 1","4krn1/8/n6p/6rP/2PP4/8/6bK/8 b - - 0 1","4krn1/2n5/7p/6rP/2PP4/8/6b1/6K1 b - - 0 1","4krn1/2n5/7p/6rP/2PPb3/8/7K/8 b - - 0 1","r3kb2/5p1p/2p4n/1B3p2/p2p3P/P7/3PKP1B/2Q3NR w - - 0 1","6k1/5p1p/7Q/1r3p2/p2p1P1P/7N/3P1K1B/7R w - - 0 1","3k4/8/2K5/8/3P2P1/6P1/P7/R4B2 w - - 0 1","4R1n1/3p4/1bp1ppk1/6P1/4K1P1/N6Q/2P5/5b2 w - - 0 1","rn1r4/p2p3R/bp2pkp1/8/5P2/b2P2P1/P1Q1P1B1/R2K4 w - - 0 1"]};
 const OPERA='e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ');
-const isMate=s=>Rules.inCheck(s,s.turn)&&Rules.legal(s).length===0;
-const mates1=s=>Rules.legal(s).filter(m=>isMate(Rules.make(s,m)));
-function sols2(s){
- const res=[];
- for(const m1 of Rules.legal(s)){
-  const n1=Rules.make(s,m1),L=Rules.legal(n1);
-  if(!L.length)continue;
-  let ok=true;for(const r of L){if(!mates1(Rules.make(n1,r)).length){ok=false;break}}
-  if(ok)res.push(m1);
- }
- return res;
-}
-const sameMove=(a,b)=>a.f===b.f&&a.t===b.t&&(a.pr||null)===(b.pr||null);
-
 /* ---- demo board in the hero ---- */
 function demo(host){
  const bd=X.Board(host);let st,i,timer;
@@ -3733,55 +3843,17 @@ function demo(host){
  },1150);
 }
 
-/* ---- puzzle widget ---- */
-const pzStore={get(){try{return JSON.parse(localStorage.getItem('cs_pz')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('cs_pz',JSON.stringify(v))}catch(e){}}};
-function puzzle(host){
- const all=[];PZ['1'].forEach((f,i)=>all.push({f,n:1,k:'a'+i}));PZ['2'].forEach((f,i)=>all.push({f,n:2,k:'b'+i}));
- const rng=(()=>{let s=7;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}})();
- for(let i=all.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
- const sv=pzStore.get();let idx=(sv.i||0)%all.length,solved=sv.s||0,streak=sv.k||0;
- host.innerHTML='<div class="hm-pz"><div class="hm-pzb"><div id="hzBoard"></div></div><div class="hm-pzp"><h2>'+esc(t('pz_title'))+'</h2><p class="hm-pzsub">'+esc(t('pz_sub'))+'</p><div class="hm-pzinfo" id="hzInfo"></div><div class="hm-pzmsg" id="hzMsg"></div><div class="hm-pzbtns"><button class="sx-btn g" id="hzHint">'+esc(t('pz_hint'))+'</button><button class="sx-btn" id="hzNext">'+esc(t('pz_next'))+'</button></div><div class="hm-pzstat" id="hzStat"></div></div></div>';
- const bd=X.Board($('#hzBoard',host));
- let p,st,stage,busy,done;
- const msg=(txt,c)=>{const e=$('#hzMsg',host);e.textContent=txt;e.className='hm-pzmsg '+(c||'')};
- const stat=()=>{$('#hzStat',host).innerHTML='<span>'+esc(t('pz_solved'))+' <b>'+solved+'</b></span><span>'+esc(t('pz_streak'))+' <b>'+streak+'</b></span>'};
- function load(){
-  p=all[idx];st=Rules.fromFen(p.f+' ');stage=0;busy=false;done=false;
-  $('#hzInfo',host).innerHTML='<b>'+esc(t(p.n===1?'pz_m1':'pz_m2'))+'</b> · '+esc(t(st.turn==='w'?'pz_w':'pz_b'));
-  msg('');stat();
-  bd.set({st,flip:st.turn==='b',last:null,can:st.turn,reset:true});
- }
- const save=()=>pzStore.set({i:idx,s:solved,k:streak});
- function wrong(){streak=0;save();stat();msg(t('pz_bad'),'bad');bd.set({st,last:null,can:st.turn,reset:true})}
- function win(ns){
-  st=ns;done=true;solved++;streak++;save();stat();msg(t('pz_ok'),'ok');bd.set({st,can:null,reset:true});
- }
- bd.onMove(m=>{
-  if(busy||done)return;
-  const ns=Rules.make(st,m);
-  if(p.n===1||stage===1){
-   if(isMate(ns)){win(ns);bd.set({last:{f:m.f,t:m.t}})}else wrong();
-   return;
-  }
-  const sols=sols2(st);
-  if(!sols.some(s=>sameMove(s,m))){wrong();return}
-  st=ns;busy=true;msg(t('pz_wait'),'');bd.set({st,last:{f:m.f,t:m.t},can:null,reset:true});
-  setTimeout(()=>{
-   if(!document.body.contains(host))return;
-   const L=Rules.legal(st);
-   let best=L[0],bc=1e9;for(const r of L){const c=mates1(Rules.make(st,r)).length;if(c<bc){bc=c;best=r}}
-   st=Rules.make(st,best);stage=1;busy=false;
-   msg(t('pz_good'),'good');bd.set({st,last:{f:best.f,t:best.t},can:st.turn,reset:true});
-  },650);
- });
- $('#hzNext',host).onclick=()=>{idx=(idx+1)%all.length;save();load()};
- $('#hzHint',host).onclick=()=>{
-  if(done||busy)return;
-  const ms=(p.n===1||stage===1)?mates1(st):sols2(st);
-  if(ms.length)msg(t('pz_hint_t',{s:Rules.sqn(ms[0].f)}),'');
- };
- load();
+/* ---- puzzles: grayed-out board + "Solve" (the solver itself is the original Puzzle tab, opened at #/puzzles/solve) ---- */
+const PZFEN='r3k2B/R2p4/3pp1P1/bp6/4K2Q/3P4/2P1P1B1/6R1 w - - 0 1';
+const pzCard=()=>'<div class="pzl"><div class="pzl-b"></div><div class="pzl-p"><i class="pzl-i">🧩</i><h2>'+esc(t('pz_title'))+'</h2><p class="pzl-r">'+esc(t('pz_ready'))+'</p><p class="pzl-d">'+esc(t('pz_desc'))+'</p><a class="hm-big" href="#/puzzles/solve"><span class="hm-bi">▶</span><span><b>'+esc(t('pz_solve'))+'</b></span></a></div></div>';
+function pzTeaser(root){
+ const host=$('.pzl-b',root);if(!host)return;
+ const bd=X.Board(host);bd.set({st:Rules.fromFen(PZFEN),flip:false,last:null,can:null,reset:true});
 }
+X.R.puzzles=(sub)=>{
+ if(sub==='solve')return;
+ const box=$('#pg-puzzles');box.innerHTML='<div class="hm"><section class="hm-sec">'+pzCard()+'</section></div>';pzTeaser(box);
+};
 
 /* ---- play against a bot ---- */
 X.playBot=elo=>{
@@ -3791,6 +3863,7 @@ X.playBot=elo=>{
 
 const TCQ=[[4,'5 min','Blitz'],[5,'10 min','Rapid'],[0,'1 min','Bullet'],[3,'3 | 2','Blitz'],[6,'15 | 10','Rapid'],[7,'30 min','Rapid']];
 X.R.home=(sub)=>{
+ if(sub==='puzzles'){location.replace('#/puzzles');return}
  const u=X.me(),box=$('#pg-home');
  const bots=[[100,'🐣','h_bot1'],[800,'🙂','h_bot2'],[1500,'😎','h_bot3'],[2200,'🤖','h_bot4']];
  const welcome=u?'<div class="hm-who"><span class="hm-wav">'+esc(u.avatar)+'</span><div><b>'+esc(t('h_welcome',{n:u.username}))+'</b><small>'+esc(t('h_rating'))+' '+u.rating+(u.games?' · '+esc(t('h_games'))+' '+u.games:'')+'</small></div></div>':'';
@@ -3801,21 +3874,19 @@ X.R.home=(sub)=>{
  '<div class="hm-hc">'+welcome+'<h1>'+esc(t('h_title'))+'<br><span>'+esc(t('h_title2'))+'</span></h1><p>'+esc(t('h_sub'))+'</p>'+
  '<a class="hm-big" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b><small>'+esc(t('h_play_s'))+'</small></span></a>'+
  '<a class="hm-big d" href="#/play" id="hmBot"><span class="hm-bi">🤖</span><span><b>'+esc(t('h_bot'))+'</b><small>'+esc(t('h_bot_s'))+'</small></span></a>'+
- '<a class="hm-big d" href="#/home/puzzles" id="hmPz"><span class="hm-bi">🧩</span><span><b>'+esc(t('h_puz'))+'</b><small>'+esc(t('h_puz_s'))+'</small></span></a>'+
+ '<a class="hm-big d" href="#/puzzles" id="hmPz"><span class="hm-bi">🧩</span><span><b>'+esc(t('h_puz'))+'</b><small>'+esc(t('h_puz_s'))+'</small></span></a>'+
  (u?'':'<div class="hm-acc"><a href="#/account/signup">'+esc(t('h_signup'))+'</a><span>·</span><a href="#/account/login">'+esc(t('h_signin'))+'</a></div>')+
  '</div></section>'+
  (X.Auth.social?'<section class="hm-sec"><h2>'+esc(t('h_quick'))+'</h2><div class="hm-quick">'+TCQ.map(q=>'<a href="#/online/'+q[0]+'"><b>'+esc(q[1])+'</b><small>'+esc(q[2])+'</small></a>').join('')+'</div></section>':'')+
- '<section class="hm-sec" id="puzzles"><div id="hmPuzzle"></div></section>'+
+ '<section class="hm-sec" id="puzzles">'+pzCard()+'</section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+b[1]+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_why'))+'</h2><div class="hm-why">'+[['⚡','h_w1'],['📈','h_w2'],['🎯','h_w3']].map(w=>'<div><i>'+w[0]+'</i><b>'+esc(t(w[1]+'_t'))+'</b><p>'+esc(t(w[1]+'_d'))+'</p></div>').join('')+'</div></section>'+
  '<section class="hm-final"><h2>'+esc(t('h_cta_t'))+'</h2><p>'+esc(t('h_cta_d'))+'</p><a class="hm-big hm-bigc" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b></span></a></section>'+
  '</div>';
  demo($('#hmBoard'));
- puzzle($('#hmPuzzle'));
+ pzTeaser(box);
  $$('.hm-bot',box).forEach(b=>b.onclick=()=>X.playBot(+b.dataset.e));
  $('#hmBot').onclick=e=>{e.preventDefault();X.playBot(800)};
- $('#hmPz').onclick=e=>{e.preventDefault();const el=$('#puzzles');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
- if(sub==='puzzles')setTimeout(()=>{const el=$('#puzzles');if(el)el.scrollIntoView({block:'start'})},60);
 };
 X.applyI18n();
 X.route();
