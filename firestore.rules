@@ -49,8 +49,15 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && name == name.lower()
                     && name.matches('^[a-z0-9_]{3,16}$')
-                    && request.resource.data.keys().hasOnly(['uid'])
+                    && request.resource.data.keys().hasOnly(['uid','enc'])
+                    && request.resource.data.get('enc', '').size() <= 400
                     && request.resource.data.uid == request.auth.uid;
+      // the owner may refresh the password-encrypted email pointer used for username login
+      allow update: if request.auth != null
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['uid','enc'])
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.get('enc', '').size() <= 400;
       allow delete: if request.auth != null
                     && resource.data.uid == request.auth.uid;
     }
@@ -80,6 +87,15 @@ service cloud.firestore {
                       || (request.auth.uid == uid
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws','lastGame'])
                         && ratingUpdateOk(uid))
+                      // moderators can set their own stats (rating, games, wins, losses, draws)
+                      || (isMod()
+                        && request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws'])
+                        && request.resource.data.rating is int && request.resource.data.rating >= 0 && request.resource.data.rating <= 4000
+                        && request.resource.data.games is int && request.resource.data.games >= 0 && request.resource.data.games <= 100000
+                        && request.resource.data.wins is int && request.resource.data.wins >= 0 && request.resource.data.wins <= 100000
+                        && request.resource.data.losses is int && request.resource.data.losses >= 0 && request.resource.data.losses <= 100000
+                        && request.resource.data.draws is int && request.resource.data.draws >= 0 && request.resource.data.draws <= 100000)
                       // moderators can change another player's rating
                       || (isMod()
                         && request.auth.uid != uid
@@ -123,8 +139,9 @@ service cloud.firestore {
 
     // online games (players only)
     match /games/{gid} {
+      // players can always read their game; any signed-in user can read games in progress (live counts)
       allow read: if request.auth != null
-                  && (request.auth.uid in resource.data.users || request.auth.uid in resource.data.live);
+                  && (request.auth.uid in resource.data.users || request.auth.uid in resource.data.live || resource.data.status == 'active');
       allow create: if request.auth != null
                     && notBanned()
                     && request.auth.uid in request.resource.data.users
@@ -179,13 +196,20 @@ service cloud.firestore {
     // moderator list (read by signed-in users so badges can be shown; created by existing moderators or from the Firebase console)
     match /mods/{uid} {
       allow read: if request.auth != null;
-      // an existing moderator can promote someone else (demoting is done in the Firebase console)
+      // an existing moderator can promote someone else
       allow create: if isMod()
                     && request.auth.uid != uid
                     && request.resource.data.keys().hasOnly(['role','by','at'])
                     && request.resource.data.role == 'mod'
                     && request.resource.data.by == request.auth.uid;
-      allow update, delete: if false;
+      allow update: if false;
+      // removing a moderator: never yourself; a moderator you promoted yourself, or (if you were added in the console)
+      // any moderator that was itself promoted from the site. Console-added moderators can't be removed by others.
+      allow delete: if isMod()
+                    && request.auth.uid != uid
+                    && (resource.data.get('by', '') == request.auth.uid
+                        || (!('by' in get(/databases/$(database)/documents/mods/$(request.auth.uid)).data)
+                            && 'by' in resource.data));
     }
 
     // bans: a moderator writes them, the banned player can read their own
