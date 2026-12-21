@@ -2741,7 +2741,7 @@ R.home=()=>{
 
 R.info=(sub)=>{
  const be=Auth.name==='demo'?t('be_demo'):t('be_fb');
- const secs=['about','how','modes','ctrl','faq','priv','contact'];
+ const secs=['about','how','modes','ctrl','faq','priv'];
  $('#pg-info').innerHTML='<div class="sx-wrap"><h1>'+t('info_title')+'</h1><div style="height:14px"></div>'+secs.map((s,i)=>{
   const b=t('i_'+s+'_b').split('{backend}').join(esc(be));
   return '<details class="sx-d" id="sxd-'+s+'"'+((sub?sub===s:i===0)?' open':'')+'><summary>'+t('i_'+s+'_t')+'</summary><div class="sx-db">'+b+'</div></details>';
