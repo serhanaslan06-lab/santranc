@@ -150,6 +150,7 @@ input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .pb{width:48px;height:48px;background:var(--btnc,#3c3a37);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,transform .12s}
 .pb:hover{background:var(--btn2c,#4b4946);transform:translateY(-1px)}.pb.on{outline:2px solid var(--green);background:var(--btn2c,#4b4946)}.pb .pp{width:38px;height:38px;display:block}
 
+.pz .bar{display:none!important}
 .av{position:relative}.av.pa{background:none!important;overflow:visible;padding:0;font-size:0}.av.pa>svg{width:100%;height:100%;border-radius:6px;display:block}
 .av .mb{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:12px;line-height:1;background:#262421;border-radius:50%;padding:2px;width:18px;height:18px;display:grid;place-items:center}.av .mb svg{width:14px;height:14px}
 .bp{max-width:560px;margin:0 auto;padding:8px 16px 190px}
@@ -1025,9 +1026,10 @@ body.fs #evv{display:none!important}
   </div>
   <div class="body" id="t-puzzle" hidden>
    <div class="row"><span>Puzzle</span><select id="pzN"><option value="1">Mate in 1</option><option value="2">Mate in 2</option><option value="3">Mate in 3</option></select></div>
-   <div class="small">White to move. Checkmate Black within the number of moves, or you lose. Any move is allowed; Black defends with its best replies.</div>
+   <div class="small">White to move. Checkmate Black within the number of moves. Any move is allowed and Black always defends with its best move. If it escapes you can take your move back, retry or keep playing.</div>
    <div id="pzMsg" class="pzm">White to move</div>
    <button class="btn" id="pzNew" style="display:block;width:100%">New puzzle</button>
+   <button class="btn g" id="pzUndo" style="display:block;width:100%">Take back</button>
    <button class="btn g" id="pzRetry" style="display:block;width:100%">Retry</button>
    <button class="btn g" id="pzSol" style="display:block;width:100%">Show solution</button>
    <button class="btn g" id="pzFs" style="display:block;width:100%">⛶ Full screen</button>
@@ -1464,12 +1466,10 @@ function checkFx(ns,delay){if(FOG||!inCheck(ns,ns.turn))return;const k=ns.b.inde
  setTimeout(()=>{if(g!==game||g.hist.length!=n)return;const q=sqEls[k],e=els[k];if(q){q.classList.add('chk','flash');setTimeout(()=>q.classList.remove('flash'),1200)}
   if(e){e.classList.add('wob');setTimeout(()=>e.classList.remove('wob'),900)}sfx&&0},delay)}
 function doMove(m,instant,ms){const s=game.s,mover=s.turn;
- if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;P.left--;
+ if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;if(!P.failed)P.left--;
   if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved'}
-  else if(P.left<=0){e.className='pzm bad';e.textContent=inCheck(s2,'b')?'Not checkmate - Black defends...':'Not checkmate - Black replies...';
-   setTimeout(()=>{if(g!==game||g.over)return;const rl=legal(g.s);if(g.s.turn=='b'&&rl.length){const r=rl[Math.random()*rl.length|0],was=P.rev;P.rev=true;doMove(r);P.rev=was}
-    e.textContent='Black escaped - out of moves, you lose';
-    setTimeout(()=>{if(g===game&&!g.over){g.over={w:'b',t:'You lose',s:'out of moves',puz:1};render();setTimeout(endFx,100)}},1100)},750)}
+  else if(P.failed||P.left<=0){P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
+   setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Black escaped. Take back your move, press Retry, or keep playing.'}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
  let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
@@ -1608,7 +1608,7 @@ document.addEventListener('pointerdown',e=>{const it=e.target.closest&&e.target.
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
 window.addEventListener('sxlook',()=>{try{if(typeof game!=='undefined'&&game&&game.s&&$('pcs')){syncNoFade(tab=='setup'?setup:(view==null?game.s:posAt(view)).b);render()}}catch(e){}});
 function render(){
- applyBlind();const kc=paint();refreshBars();drawClocks();refreshPre();refreshFog();$('resign').disabled=!!game.over||!!game.idle;$('drawb').disabled=!!game.over||!!game.idle||game.human=='bots';$('live').disabled=!!game.fog||!!game.ill||!(game.v=='std'||game.v=='960');$('ldg').hidden=SF.state!='loading';
+ $('left').classList.toggle('pz',!!game.puzzle);applyBlind();const kc=paint();refreshBars();drawClocks();refreshPre();refreshFog();$('resign').disabled=!!game.over||!!game.idle;$('drawb').disabled=!!game.over||!!game.idle||game.human=='bots';$('live').disabled=!!game.fog||!!game.ill||!(game.v=='std'||game.v=='960');$('ldg').hidden=SF.state!='loading';
  const needCover=game.human=='both'&&(game.fog||$('blind').value=='opp')&&!game.over&&!game.coverOK&&tab=='play'&&view==null;
  $('cover').hidden=!needCover;if(needCover)$('cover').innerHTML=`<div>${game.s.turn=='w'?'White':'Black'} to move</div><div style="font-size:15px;font-weight:600;color:#989795">Pass the device, then tap to reveal</div>`;
  const who=game.s.turn=='w'?'White':'Black';
@@ -2208,8 +2208,8 @@ function* puzzleGen(N){const sv=[VAR,FOG,CF];VAR='std';FOG=false;CF={kf:4,qr:0,k
 let pzGen=null,pzLoad=false;
 function pzNewGame(b){const sv=[$('who').value,$('variant').value,$('illegal').checked,setup,setupTurn,tcSel];
  $('who').value='w';$('variant').value='std';$('illegal').checked=false;setup=b.slice();setupTurn='w';tcSel=null;
- try{newGame()}finally{$('who').value=sv[0];$('variant').value=sv[1];$('illegal').checked=sv[2];setup=sv[3];setupTurn=sv[4];tcSel=sv[5]}}
-function pzBusy(on){pzLoad=on;for(const id of['pzNew','pzRetry','pzSol','pzN'])$(id).disabled=on;const o=$('idleov');o.classList.toggle('ld',on);
+ try{newGame();game.persona={w:null,b:null}}finally{$('who').value=sv[0];$('variant').value=sv[1];$('illegal').checked=sv[2];setup=sv[3];setupTurn=sv[4];tcSel=sv[5]}}
+function pzBusy(on){pzLoad=on;for(const id of['pzNew','pzRetry','pzUndo','pzSol','pzN'])$(id).disabled=on;const o=$('idleov');o.classList.toggle('ld',on);
  if(on)o.innerHTML='<div class="ldt">Loading<span>.</span><span>.</span><span>.</span></div>';else o.innerHTML='';render()}
 function cancelPz(){if(pzGen){try{pzGen.return()}catch(x){}pzGen=null}if(pzLoad)pzBusy(false)}
 function startPuzzle(){cancelPz();const N=+$('pzN').value||1,e=$('pzMsg');e.className='pzm';e.textContent='Loading puzzle...';
@@ -2227,6 +2227,17 @@ function pzRetry(){const P=game.puzzle;if(!P||pzLoad||!P.b)return;const b=P.b,s0
  game.puzzle={sols:s0.slice(),sols0:s0,b,left:N,n:N,tries:0,rev:false};game.idle=false;game.started=true;setFlip(false);clearTimeout(idleT);
  $('pzMsg').className='pzm';$('pzMsg').textContent='White to move: mate in '+N;render()}
 $('pzRetry').onclick=pzRetry;
+async function pzEngineReply(g){const P=g.puzzle,rl=legal(g.s);if(!rl.length||g.s.turn!='b')return;let mv=null;
+ try{const r=await evalPos(g.s,450),b=r&&r.best;if(b)mv=rl.find(x=>x.f==b.f&&x.t==b.t&&(x.pr||null)==(b.pr||null))}catch(e){}
+ if(!mv){try{mv=botMove(g.s,4)}catch(e){}}if(!mv)mv=rl[Math.random()*rl.length|0];
+ if(g!==game||g.over||g.s.turn!='b')return;const was=P.rev;P.rev=true;doMove(mv);P.rev=was}
+function pzTake(){const g=game,P=g&&g.puzzle;if(!P||!P.b||pzLoad||P.auto||!g.hist.length)return;
+ let n=0;while(g.hist.length&&n<2){const h=g.hist.pop();g.s=h.s;n++;if(h.col=='w')break}
+ while(g.hist.length&&g.s.turn!='w'){g.s=g.hist.pop().s}
+ P.failed=false;P.left=P.n-g.hist.filter(h=>h.col=='w').length;g.over=null;g.mem={};const l=g.hist[g.hist.length-1];g.last=l?[l.mv.f,l.mv.t]:null;
+ try{P.sols=pzSols(g.s,P.left)}catch(e){}
+ $('over').hidden=true;$('over').dataset.k='';sel=null;clearFx();syncPieces(g.s.b);$('pzMsg').className='pzm';$('pzMsg').textContent='White to move: '+P.left+' move'+(P.left>1?'s':'')+' left to mate';render()}
+$('pzUndo').onclick=pzTake;
 function pzReply(){const g=game,P=g&&g.puzzle;if(!P||g.over||g.s.turn!='b')return null;const s=g.s,rl=legal(s);if(!rl.length)return null;
  let best=-1,pool=[];for(const r of rl){const s3=apply(s,r);let j=P.left+1;for(let k=1;k<=P.left;k++)if(mateMoves(s3,k,true).length){j=k;break}if(j>best){best=j;pool=[r]}else if(j==best)pool.push(r)}
  const r=pool[Math.random()*pool.length|0],sn=san(s,r),was=P.rev;P.rev=true;doMove(r);P.rev=was;P.sols=pzSols(g.s,P.left);
