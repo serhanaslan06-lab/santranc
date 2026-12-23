@@ -5218,7 +5218,8 @@ function pick(startHex,onLive,onDone,onCancel){
   }
   cx.putImageData(img,0,0);
  }
- drawWheel();let liveHex=null,raf=0,lastLive=0;
+ drawWheel();let liveHex=null,raf=0,dragging=false;
+ function flushLive(){if(raf){clearTimeout(raf);raf=0}if(liveHex!=null)onLive(liveHex)}
  function sync(skip){
   rgb=hsv2rgb(h,s,v).map(Math.round);const hex=toHex(...rgb);
   $('cpShade').style.opacity=1-v;
@@ -5226,15 +5227,14 @@ function pick(startHex,onLive,onDone,onCancel){
   const full=toHex(...hsv2rgb(h,s,1));$('cpV').style.background='linear-gradient(90deg,#000,'+full+')';$('cpV').value=v*100;
   for(let i=0;i<3;i++){const lo=rgb.slice(),hi=rgb.slice();lo[i]=0;hi[i]=255;$('cpS'+i).style.background='linear-gradient(90deg,'+toHex(...lo)+','+toHex(...hi)+')';$('cpS'+i).value=rgb[i];if(skip!=='n'+i)$('cpN'+i).value=rgb[i]}
   if(skip!=='hex')$('cpHex').value=hex;
-  $('cpNew').style.background=hex;liveHex=hex;const gap=100-(performance.now()-lastLive);if(!raf){raf=setTimeout(()=>{raf=0;lastLive=performance.now();onLive(liveHex)},Math.max(0,gap))}
+  $('cpNew').style.background=hex;liveHex=hex;if(raf)clearTimeout(raf);raf=setTimeout(flushLive,dragging?400:200)
  }
  $('cpOld').style.background=toHex(...start);$('cpOld').onclick=()=>{[h,s,v]=rgb2hsv(...start);sync()};
  function wheelAt(e){const r=cv.getBoundingClientRect(),dx=e.clientX-r.left-S/2,dy=e.clientY-r.top-S/2,R=S/2;let d=Math.sqrt(dx*dx+dy*dy);
   let hh=Math.atan2(dy,dx)*180/Math.PI;if(hh<0)hh+=360;h=hh;s=clamp(d/R,0,1);if(v<.02)v=.5;sync()}
- let dragging=false;
  box.addEventListener('pointerdown',e=>{dragging=true;try{box.setPointerCapture(e.pointerId)}catch(_){}wheelAt(e);e.preventDefault()});
  box.addEventListener('pointermove',e=>{if(dragging)wheelAt(e)});
- const endDrag=()=>{dragging=false};box.addEventListener('pointerup',endDrag);box.addEventListener('pointercancel',endDrag);
+ const endDrag=()=>{if(dragging){dragging=false;flushLive()}};box.addEventListener('pointerup',endDrag);box.addEventListener('pointercancel',endDrag);
  $('cpV').oninput=e=>{v=clamp(+e.target.value/100,0,1);sync()};
  for(let i=0;i<3;i++){
   $('cpS'+i).oninput=e=>{const c=rgb.slice();c[i]=+e.target.value;[h,s,v]=keepHue(c);sync()};
