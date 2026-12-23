@@ -981,6 +981,14 @@ body.fs #evv{display:none!important}
  body.fs #playfoot .btns #fsBtn{flex:none;grid-column:1/3}
  body.fs #t-puzzle{padding:0;display:flex;flex-direction:column;gap:8px}body.fs #t-puzzle .small,body.fs #t-puzzle .row{display:none}body.fs #t-puzzle .btn{font-size:15px;padding:10px 6px}
 }
+.hm-all{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.hm-all{grid-template-columns:repeat(2,1fr)}.hm-all small{display:none}}
+.hm-all a{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;padding:14px;border-radius:12px;background:var(--boxc,#262421);color:#fff;text-decoration:none;border:2px solid transparent;transition:.12s}
+.hm-all a:hover{border-color:var(--sxg);transform:translateY(-2px)}
+.hm-all i{grid-row:1/3;font-style:normal;font-size:28px;display:grid;place-items:center}
+.hm-all i svg{width:30px;height:30px}
+.hm-all b{font-size:16px}.hm-all small{color:#a8a6a3;font-size:13px;line-height:1.25}
+.hm-bav{width:72px;height:72px;margin:0 auto 4px}.hm-bav svg{width:100%;height:100%;display:block}
 </style></head><body><noscript><div style="padding:24px;color:#fff;font:16px sans-serif;text-align:center">ChessPuzzles needs JavaScript to run. Please turn it on in your browser.</div></noscript><div id="glow"><i></i><i></i><i></i></div><canvas id="confetti" hidden></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f1efea"/><stop offset="1" stop-color="#cfcdc8"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#78736f"/><stop offset="0.6" stop-color="#4a4745"/><stop offset="1" stop-color="#2c2a28"/></linearGradient></defs></svg>
 <header id="sxh"><div class="sx-in">
@@ -4934,6 +4942,7 @@ X.playBot=elo=>{
 };
 
 const TCQ=[[4,'5 min','Blitz'],[5,'10 min','Rapid'],[0,'1 min','Bullet'],[3,'3 | 2','Blitz'],[6,'15 | 10','Rapid'],[7,'30 min','Rapid']];
+const HMALL=[['online','Play online','Rated and casual games, all variants'],['bots','Play bots','40 characters plus an Elo engine'],['versus','Versus','Bot vs bot or two players on one board'],['puzzles','Puzzles','Daily and endless tactics'],['analysis','Analysis','Review any game with the engine'],['friends','Friends','Chat and challenge your friends'],['settings','Customize','Pieces, board, background, colours'],['info','Info','Rules, variants and help']];
 X.R.home=(sub)=>{
  if(sub==='puzzles'){location.replace('#/puzzles');return}
  const u=X.me(),box=$('#pg-home');
@@ -4950,8 +4959,9 @@ X.R.home=(sub)=>{
  '<a class="hm-big d" href="#/puzzles" id="hmPz"><span class="hm-bi">🧩</span><span><b>'+esc(t('h_puz'))+'</b><small>'+esc(t('h_puz_s'))+'</small></span></a>'+
  '</div></section>'+
  (X.Auth.social?'<section class="hm-sec"><h2>'+esc(t('h_quick'))+'</h2><div class="hm-quick">'+TCQ.map(q=>'<a href="#/online/'+q[0]+'"><b>'+esc(q[1])+'</b><small>'+esc(q[2])+'</small></a>').join('')+'</div></section>':'')+
+ '<section class="hm-sec"><h2>Everything in one place</h2><div class="hm-all">'+HMALL.map(a=>{const n=document.querySelector('#sxSide a[data-r="'+a[0]+'"] i');return'<a href="#/'+a[0]+'"><i>'+(n?n.innerHTML:'⚙')+'</i><b>'+a[1]+'</b><small>'+a[2]+'</small></a>'}).join('')+'</div></section>'+
  '<section class="hm-sec" id="puzzles">'+pzCard()+'</section>'+
- '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+b[1]+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
+ '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+botAv(BOTS[Math.min(39,Math.round((b[0]-100)*39/3100))].sp)+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_why'))+'</h2><div class="hm-why">'+[['⚡','h_w1'],['📈','h_w2'],['🎯','h_w3']].map(w=>'<div><i>'+w[0]+'</i><b>'+esc(t(w[1]+'_t'))+'</b><p>'+esc(t(w[1]+'_d'))+'</p></div>').join('')+'</div></section>'+
  '<section class="hm-final"><h2>'+esc(t('h_cta_t'))+'</h2><a class="hm-big hm-bigc" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b></span></a></section>'+
  '</div>';
