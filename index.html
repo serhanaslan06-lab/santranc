@@ -865,7 +865,7 @@ body.fs #evv{display:none!important}
  <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="nv_friends">Friends</span></a>
  <a class="sx-nl" href="#/play" data-tab="setup"><i>🎯</i><span class="sx-nt" data-i18n="nv_setup">Setup</span></a>
  <a class="sx-nl" href="#/play" data-tab="pieces"><i>✨</i><span class="sx-nt" data-i18n="nv_pieces">Pieces</span></a>
- <a class="sx-nl" href="#/notifications" data-r="notifications"><i>🔔</i><span class="sx-nt" data-i18n="nv_alerts">Alerts</span><b class="sx-badge" id="sxBadge" hidden>0</b></a>
+ <span id="sxBadge" hidden></span>
  <a class="sx-nl" href="#/info" data-r="info"><i>ℹ</i><span class="sx-nt" data-i18n="nv_info">Info</span></a>
 </nav>
 </header>
@@ -4205,10 +4205,14 @@ X.stats=(()=>{
    try{localStorage.setItem('cpVisited','1')}catch(e){}}catch(e){}
  }
  async function fetch1(){
-  const f=await X.loadFB(),F=f.F,cut=F.Timestamp.fromMillis(Date.now()-100000),P=F.collection(f.db,'presence');
+  const f=await X.loadFB(),F=f.F,cut=F.Timestamp.fromMillis(Date.now()-100000),P=F.collection(f.db,'presence'),signed=!!(X.me&&X.me());
   const cnt=async q=>{try{return(await F.getCountFromServer(q)).data().count}catch(e){return(await F.getDocs(q)).size}};
-  const r=await Promise.all([cnt(F.query(P,F.where('t','>',cut))),cnt(F.query(P,F.where('gt','>',cut))),F.getDoc(F.doc(f.db,'stats','visits'))]);
-  return{on:r[0],pl:r[1],all:r[2].exists()?(+r[2].data().n||0):0};
+  const ok=async(a,b)=>{try{return await a()}catch(e){if(!b||!signed)return null;try{return await b()}catch(e2){return null}}};
+  /* each number: the public counter first; if its rules are not published yet, fall back to what a signed-in user may read */
+  const on=await ok(()=>cnt(F.query(P,F.where('t','>',cut))),()=>cnt(F.query(F.collection(f.db,'users'),F.where('lastSeen','>',F.Timestamp.fromMillis(Date.now()-150000)))));
+  const pl=await ok(()=>cnt(F.query(P,F.where('gt','>',cut))),async()=>2*await cnt(F.query(F.collection(f.db,'games'),F.where('status','==','active'))));
+  const all=await ok(async()=>{const d=await F.getDoc(F.doc(f.db,'stats','visits'));if(!d.exists())throw 0;return+d.data().n||0});
+  return{on:on,pl:pl,all:all};
  }
  function paint(root){
   const el=X.$('#hmStats',root);if(!el||!on())return;
@@ -4217,7 +4221,11 @@ X.stats=(()=>{
    if(!document.body.contains(el)){clearInterval(tm);return}
    if(document.visibilityState!=='visible')return;
    try{await ping();const d=await fetch1();
-    el.innerHTML='<span><span class="dot">●</span> <b>'+fmt(Math.max(1,d.on))+'</b> '+X.esc(X.t('st_on'))+'</span><span><b>'+fmt(d.pl)+'</b> '+X.esc(X.t('st_pl'))+'</span><span><b>'+fmt(Math.max(d.all,d.on))+'</b> '+X.esc(X.t('st_all'))+'</span>';el.hidden=false}catch(e){}
+    const parts=[];
+    if(d.on!=null)parts.push('<span><span class="dot">●</span> <b>'+fmt(Math.max(1,d.on))+'</b> '+X.esc(X.t('st_on'))+'</span>');
+    if(d.pl!=null)parts.push('<span><b>'+fmt(d.pl)+'</b> '+X.esc(X.t('st_pl'))+'</span>');
+    if(d.all!=null)parts.push('<span><b>'+fmt(Math.max(d.all,d.on||0))+'</b> '+X.esc(X.t('st_all'))+'</span>');
+    el.innerHTML=parts.join('');el.hidden=!parts.length}catch(e){}
   };
   const tm=setInterval(run,30000);run();
  }
