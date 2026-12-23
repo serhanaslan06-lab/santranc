@@ -583,15 +583,18 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 .sx-gbtn:hover{background:#f6f8fb}.sx-gbtn:disabled{opacity:.6;cursor:default}
 body{top:0!important}.goog-te-banner-frame,iframe.goog-te-banner-frame,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
 #sxBgL{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat}
-.lk-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,400px);aspect-ratio:1;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
-.lk-board .ob-s{cursor:pointer;aspect-ratio:1}.lk-board .ob-s.lk-sel{outline:3px solid #81b64c;outline-offset:-3px;z-index:4}.lk-board .ob-p{z-index:2}
-.lk-hint{text-align:center;color:#a9a8a6;font-size:13.5px;margin:10px 0 0}
-.lk-panel{background:#1d1c1a;border-radius:10px;padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
-.lk-panel h4{margin:0;color:#fff;font-size:15px}
-.lk-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lk-row>b{color:#fff;min-width:110px}@media(max-width:520px){.lk-row>b{flex-basis:100%}}
-.lk-row input[type=color]{width:46px;height:36px;padding:2px;border:0;border-radius:8px;background:#3d3a37;cursor:pointer}
-.lk-btn{background:#3d3a37;color:#fff;border:0;border-radius:8px;padding:9px 13px;font:600 14px/1.1 inherit;font-family:inherit;cursor:pointer}.lk-btn:hover{background:#4b4946}.lk-btn.r{background:#5a2f2c}
-.lk-thumb{width:36px;height:36px;border-radius:8px;background:#3d3a37 center/cover;border:1px solid rgba(255,255,255,.15)}
+.lk-card{padding:18px 20px}.lk-h{margin:0 0 14px;font-size:17px;color:#fff;letter-spacing:.2px}
+.lk-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,400px);aspect-ratio:1;margin:0 auto;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #1d1c1a,0 10px 28px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none}
+.lk-board .ob-s{cursor:pointer;aspect-ratio:1;transition:filter .12s}.lk-board .ob-s:hover{filter:brightness(1.12)}.lk-board .ob-s.lk-sel{outline:3px solid #81b64c;outline-offset:-3px;z-index:4}.lk-board .ob-p{z-index:2}
+.lk-hint{text-align:center;color:#a9a8a6;font-size:13.5px;line-height:1.45;margin:14px 0 0}
+.lk-panel{background:#1d1c1a;border:1px solid rgba(255,255,255,.07);border-left:3px solid #81b64c;border-radius:10px;padding:14px 16px;margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.lk-panel:empty{display:none}.lk-panel h4{margin:0;color:#fff;font-size:15px}
+.lk-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lk-row>b{color:#e6e6e6;font-weight:600;min-width:120px}
+.lk-row input[type=color]{width:46px;height:36px;padding:3px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:#3d3a37;cursor:pointer}
+.lk-btn{background:#3d3a37;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:9px 14px;font:600 14px/1.1 inherit;font-family:inherit;cursor:pointer;transition:background .12s,transform .08s}.lk-btn:hover{background:#4b4946}.lk-btn:active{transform:scale(.97)}
+.lk-btn.r{background:transparent;color:#f0a6a0;border-color:rgba(240,166,160,.35)}.lk-btn.r:hover{background:rgba(202,52,49,.18)}
+.lk-thumb{width:36px;height:36px;border-radius:9px;background:#3d3a37 center/cover;border:1px solid rgba(255,255,255,.15)}
+@media(max-width:520px){.lk-row>b{flex-basis:100%}.lk-card{padding:16px 14px}}
 /* let a finger scroll the page when it starts on the demo boards */
 .hm-hb .ob,.pzl-b .ob{touch-action:pan-y}
 .hm-stats{text-align:center;color:#989795;font-size:13px;margin:-14px 0 14px;display:flex;gap:6px 14px;justify-content:center;flex-wrap:wrap}
@@ -2127,7 +2130,7 @@ en:{
  e_required:'This field is required.',
  sign_first:'Please sign in to see your profile.',
  btn_google:'Continue with Google',or:'or',btn_continue:'Continue',uname_t:'Choose your username',uname_b:'Signed in with Google as {e}. Pick the username other players will see.',
- lang_fail:'Could not load Google Translate.',lk_title:'Pieces and board',lk_hint:'Tap a piece to use your own picture for it. Tap an empty square to change the board colours or use a picture as the whole board.',lk_site_bg:'Site background',lk_picture:'Picture',lk_board:'Board squares',lk_bpic:'Board picture',lk_bpic_h:'A picture covers the whole board. Pick a board image with its squares already drawn, or just a nice picture.',lk_light:'Light squares',lk_dark:'Dark squares',lk_upload:'Upload picture',lk_reset_piece:'Reset this piece',lk_reset_pieces:'Reset all pieces',lk_reset_board:'Reset board',lk_reset_bg:'Reset background',lk_white:'White',lk_black:'Black',lk_K:'King',lk_Q:'Queen',lk_R:'Rook',lk_B:'Bishop',lk_N:'Knight',lk_P:'Pawn',lk_badimg:'That file could not be used as a picture.',lk_full:'Your browser has no more room to save pictures, so this will only last until you close the page.',langs:'Languages',lang_more:'More languages',lang_pick:'Translate with Google…',lang_off:'Back to original',lang_note:'English is the original. Every other language is translated automatically by Google Translate, so some wording may be off. Boards and moves stay as they are.',
+ lang_fail:'Could not load Google Translate.',lk_title:'Pieces and board',lk_cur:'Language',lk_sound_h:'Sound and chat',lk_hint:'Tap a piece to use your own picture for it. Tap an empty square to change the board colours or use a picture as the whole board.',lk_site_bg:'Site background',lk_picture:'Picture',lk_board:'Board squares',lk_bpic:'Board picture',lk_bpic_h:'A picture covers the whole board. Pick a board image with its squares already drawn, or just a nice picture.',lk_light:'Light squares',lk_dark:'Dark squares',lk_upload:'Upload picture',lk_reset_piece:'Reset this piece',lk_reset_pieces:'Reset all pieces',lk_reset_board:'Reset board',lk_reset_bg:'Reset background',lk_white:'White',lk_black:'Black',lk_K:'King',lk_Q:'Queen',lk_R:'Rook',lk_B:'Bishop',lk_N:'Knight',lk_P:'Pawn',lk_badimg:'That file could not be used as a picture.',lk_full:'Your browser has no more room to save pictures, so this will only last until you close the page.',langs:'Languages',lang_more:'More languages',lang_pick:'Translate with Google…',lang_off:'Back to original',lang_note:'English is the original. Every other language is translated automatically by Google Translate, so some wording may be off. Boards and moves stay as they are.',
  toast_welcome:'Welcome, {n}! Your account is ready.',toast_bye:'You have been logged out.',toast_saved:'Saved.',toast_deleted:'Your account was deleted.',
  // profile
  member_since:'Member since {d}',rating:'Rating',rating_prov:'Provisional',online_games:'Online games',stat_since:'Joined',
@@ -2629,7 +2632,7 @@ setTimeout(()=>{if(prefs.gt&&typeof gtActivate==='function')gtActivate(prefs.gt)
 const savePrefs=()=>S.set('cs_prefs',prefs);
 const t=(k,v)=>{let s=(D[prefs.lang]&&D[prefs.lang][k]);if(s==null)s=D.en[k];if(s==null)s=k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const LOOK=window.SXLook=Object.assign({p:{},light:'',dark:'',bimg:'',bg:'',bgimg:''},S.get('cs_look',{}));LOOK.limg=LOOK.dimg='';if(!LOOK.p||typeof LOOK.p!=='object')LOOK.p={};
-const lookDefault=()=>THEMES[prefs.theme]||THEMES.green;
+const lookDefault=()=>THEMES.green;
 function saveLook(){try{localStorage.setItem('cs_look',JSON.stringify(LOOK));return true}catch(e){return false}}
 function applyTheme(){
  const th=lookDefault(),r=document.documentElement.style,u=v=>v?'url("'+v+'")':'none';
@@ -3149,10 +3152,10 @@ function lkPanel(sel,mode){
 R.settings=()=>{
  const cells=LK_START.map((p,i)=>'<div class="ob-s '+((((i>>3)+(i&7))%2)?'d':'l')+'" data-i="'+i+'">'+(p?'<i class="ob-p '+p+'"></i>':'')+'</div>').join('');
  const bgrow='<div class="lk-row"><input type="color" id="lkBgC" value="'+lkHex(LOOK.bg||'#302e2b')+'"><button type="button" class="lk-btn" id="lkBgUp">📷 '+t('lk_picture')+'</button>'+(LOOK.bgimg?'<span class="lk-thumb" style="background-image:url(\''+LOOK.bgimg+'\')"></span><button type="button" class="lk-btn r" id="lkBgRm">✕</button>':'')+(LOOK.bg||LOOK.bgimg?'<button type="button" class="lk-btn r" id="lkBgRst">'+t('lk_reset_bg')+'</button>':'')+'</div>';
- $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card">'+
-  '<div class="sx-set-row"><span>'+t('langs')+'</span><select id="sxGT" class="sx-sel" translate="no"><option value="">English</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
-  '<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font-weight:700;color:#fff;margin-bottom:10px">'+t('lk_title')+'</div><div class="lk-board" id="lkBoard" translate="no">'+cells+'</div><p class="lk-hint">'+t('lk_hint')+'</p><div id="lkPanel"></div><div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="lkRP">'+t('lk_reset_pieces')+'</button></div></div>'+
-  '<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font-weight:700;color:#fff;margin-bottom:10px">'+t('lk_site_bg')+'</div>'+bgrow+'</div>'+
+ $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card lk-card"><h3 class="lk-h">🌐 '+t('langs')+'</h3>'+
+  '<div class="sx-set-row" style="padding-top:0"><span>'+t('lang_cur')+'</span><select id="sxGT" class="sx-sel" translate="no"><option value="">English</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
+  '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">♟ '+t('lk_title')+'</h3><div class="lk-board" id="lkBoard" translate="no">'+cells+'</div><p class="lk-hint">'+t('lk_hint')+'</p><div id="lkPanel" class="lk-panel"></div><div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="lkRP">'+t('lk_reset_pieces')+'</button></div>'+
+  '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🖼 '+t('lk_site_bg')+'</h3>'+bgrow+'</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🔊 '+t('lk_sound_h')+'</h3>'+
   '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
   '<div class="sx-set-row"><span>'+t('botchat')+'</span><input type="checkbox" class="sx-tog" id="sxChat" '+(prefs.chat?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
