@@ -5155,4 +5155,120 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){if(qui
 })();
 </script>
 
+<script>
+/* Custom colour picker: wheel + brightness, RGB sliders and hex; replaces the browser's own <input type="color"> popup (same look on PC and phone) */
+(()=>{'use strict';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const toHex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
+function parseHex(v){v=String(v||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(c=>c+c).join('');if(!/^[0-9a-f]{6}$/i.test(v))return null;return[parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16)]}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+ if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
+ return[h,mx?d/mx:0,mx]}
+function hsv2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;
+ if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
+ return[(r+m)*255,(g+m)*255,(b+m)*255]}
+const css=document.createElement('style');
+css.textContent=`
+#cpOv{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;text-shadow:none;-webkit-tap-highlight-color:transparent}
+#cpCard{width:min(340px,100%);max-height:94vh;overflow:auto;background:#262421;color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+#cpCard h4{margin:0;font-size:16px}
+#cpWheelBox{position:relative;width:220px;height:220px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#cpWheel{width:220px;height:220px;display:block;border-radius:50%;box-shadow:0 0 0 3px #1d1c1a}
+#cpDot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.cp-sl{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:11px;outline:none;margin:0;touch-action:none;border:1px solid rgba(255,255,255,.15)}
+.cp-sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #444;box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:pointer}
+.cp-sl::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #444;cursor:pointer}
+.cp-r{display:flex;align-items:center;gap:10px}.cp-r b{width:14px;font-size:14px;text-align:center;color:#cfcecd}
+.cp-n{width:58px;box-sizing:border-box;background:#3d3a37;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 6px;font:600 14px/1 inherit;font-family:inherit;text-align:center}
+.cp-n:focus{outline:2px solid #9bd05f;outline-offset:0}
+#cpHex{width:104px;text-transform:lowercase;letter-spacing:.5px}
+.cp-top{display:flex;align-items:center;gap:10px}
+.cp-pv{display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.2);flex:none}
+.cp-pv i{display:block;width:44px;height:34px;cursor:pointer}
+.cp-btns{display:flex;gap:10px;margin-top:2px}
+.cp-btns button{flex:1;border:0;border-radius:10px;padding:12px;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;color:#fff;background:#3d3a37}
+.cp-btns button.ok{background:#81b64c;border-bottom:3px solid #5d8a35}
+.cp-btns button:active{transform:scale(.98)}
+.lk-sw{width:46px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.22);padding:0;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);flex:none}
+@media(max-width:520px){#cpOv{align-items:flex-end;padding:0}#cpCard{width:100%;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+`;
+document.head.appendChild(css);
+let open=null;
+function pick(startHex,onLive,onDone,onCancel){
+ if(open)open.close(true);
+ const start=parseHex(startHex)||[128,128,128];let[h,s,v]=rgb2hsv(...start);let rgb=start.slice();
+ const ov=document.createElement('div');ov.id='cpOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+ ov.innerHTML='<div id="cpCard"><div class="cp-top"><h4 style="flex:1">Pick a colour</h4><div class="cp-pv"><i id="cpOld" title="Original"></i><i id="cpNew"></i></div></div>'+
+  '<div id="cpWheelBox"><canvas id="cpWheel"></canvas><span id="cpDot"></span></div>'+
+  '<div class="cp-r"><b>☀</b><input type="range" class="cp-sl" id="cpV" min="0" max="100" step="0.1"></div>'+
+  ['R','G','B'].map((c,i)=>'<div class="cp-r"><b>'+c+'</b><input type="range" class="cp-sl" id="cpS'+i+'" min="0" max="255" step="1"><input class="cp-n" id="cpN'+i+'" inputmode="numeric" maxlength="3"></div>').join('')+
+  '<div class="cp-r"><b style="width:auto">Hex</b><input class="cp-n" id="cpHex" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off"></div>'+
+  '<div class="cp-btns"><button type="button" id="cpCancel">Cancel</button><button type="button" class="ok" id="cpOk">Done</button></div></div>';
+ document.body.appendChild(ov);
+ const $=i=>ov.querySelector('#'+i),cv=$('cpWheel'),box=$('cpWheelBox'),dot=$('cpDot'),S=220,dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=cv.height=S*dpr;const cx=cv.getContext('2d');
+ function drawWheel(){
+  const W=S*dpr,img=cx.createImageData(W,W),d=img.data,R=W/2;
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+   const dx=x+.5-R,dy=y+.5-R,r=Math.sqrt(dx*dx+dy*dy),i=(y*W+x)*4;
+   if(r>R){d[i+3]=0;continue}
+   let hh=Math.atan2(dy,dx)*180/Math.PI;if(hh<0)hh+=360;
+   const c=hsv2rgb(hh,r/R,v);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=r>R-1.2?Math.round(255*(R-r)/1.2):255;
+  }
+  cx.putImageData(img,0,0);
+ }
+ let wheelV=-1;
+ function sync(skip){
+  rgb=hsv2rgb(h,s,v).map(Math.round);const hex=toHex(...rgb);
+  if(wheelV!==v){drawWheel();wheelV=v}
+  const a=h*Math.PI/180,rr=s*S/2;dot.style.left=(S/2+Math.cos(a)*rr)+'px';dot.style.top=(S/2+Math.sin(a)*rr)+'px';dot.style.background=hex;
+  const full=toHex(...hsv2rgb(h,s,1));$('cpV').style.background='linear-gradient(90deg,#000,'+full+')';$('cpV').value=v*100;
+  for(let i=0;i<3;i++){const lo=rgb.slice(),hi=rgb.slice();lo[i]=0;hi[i]=255;$('cpS'+i).style.background='linear-gradient(90deg,'+toHex(...lo)+','+toHex(...hi)+')';$('cpS'+i).value=rgb[i];if(skip!=='n'+i)$('cpN'+i).value=rgb[i]}
+  if(skip!=='hex')$('cpHex').value=hex;
+  $('cpNew').style.background=hex;onLive(hex);
+ }
+ $('cpOld').style.background=toHex(...start);$('cpOld').onclick=()=>{[h,s,v]=rgb2hsv(...start);wheelV=-1;sync()};
+ function wheelAt(e){const r=cv.getBoundingClientRect(),dx=e.clientX-r.left-S/2,dy=e.clientY-r.top-S/2,R=S/2;let d=Math.sqrt(dx*dx+dy*dy);
+  let hh=Math.atan2(dy,dx)*180/Math.PI;if(hh<0)hh+=360;h=hh;s=clamp(d/R,0,1);if(v<.02)v=.5;sync()}
+ let dragging=false;
+ box.addEventListener('pointerdown',e=>{dragging=true;try{box.setPointerCapture(e.pointerId)}catch(_){}wheelAt(e);e.preventDefault()});
+ box.addEventListener('pointermove',e=>{if(dragging)wheelAt(e)});
+ const endDrag=()=>{dragging=false};box.addEventListener('pointerup',endDrag);box.addEventListener('pointercancel',endDrag);
+ $('cpV').oninput=e=>{v=clamp(+e.target.value/100,0,1);sync()};
+ for(let i=0;i<3;i++){
+  $('cpS'+i).oninput=e=>{const c=rgb.slice();c[i]=+e.target.value;[h,s,v]=keepHue(c);sync()};
+  $('cpN'+i).oninput=e=>{const n=parseInt(e.target.value,10);if(isNaN(n))return;const c=rgb.slice();c[i]=clamp(n,0,255);[h,s,v]=keepHue(c);sync('n'+i)};
+  $('cpN'+i).onblur=()=>sync();
+ }
+ function keepHue(c){const t=rgb2hsv(...c);if(t[1]===0||t[2]===0)return[h,t[1],t[2]];return t}
+ $('cpHex').oninput=e=>{const p=parseHex(e.target.value);if(!p)return;[h,s,v]=keepHue(p);sync('hex')};
+ $('cpHex').onblur=()=>sync();
+ function close(cancel){document.removeEventListener('keydown',key,true);ov.remove();open=null;if(cancel)onCancel&&onCancel()}
+ function key(e){if(e.key==='Escape'){e.stopPropagation();close(true)}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();done()}}
+ function done(){const hex=toHex(...rgb);close(false);onDone(hex)}
+ $('cpOk').onclick=done;$('cpCancel').onclick=()=>close(true);
+ ov.addEventListener('pointerdown',e=>{if(e.target===ov)close(true)});
+ document.addEventListener('keydown',key,true);
+ open={close};
+ sync();
+}
+window.SXPicker=pick;
+function enhance(inp){
+ if(inp.dataset.sw)return;inp.dataset.sw='1';
+ const b=document.createElement('button');b.type='button';b.className='lk-sw';b.setAttribute('aria-label','Pick a colour');
+ const paint=()=>{b.style.background=inp.value||'#808080'};paint();
+ inp.style.display='none';inp.parentNode.insertBefore(b,inp);
+ b.onclick=()=>{
+  const orig=inp.value;
+  pick(orig,hex=>{if(inp.value!==hex){inp.value=hex;paint();inp.dispatchEvent(new Event('input',{bubbles:true}))}},
+   hex=>{inp.value=hex;paint();inp.dispatchEvent(new Event('change',{bubbles:true}))},
+   ()=>{if(inp.value!==orig){inp.value=orig;paint();inp.dispatchEvent(new Event('input',{bubbles:true}))}});
+ };
+}
+const scan=r=>{(r.querySelectorAll?r.querySelectorAll('input[type=color]'):[]).forEach(enhance);if(r.matches&&r.matches('input[type=color]'))enhance(r)};
+scan(document);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)scan(n)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body></html>
