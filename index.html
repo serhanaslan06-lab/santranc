@@ -551,10 +551,12 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
  .hm-quick{grid-template-columns:repeat(3,1fr)}.hm-bots{grid-template-columns:repeat(2,1fr)}.hm-why{grid-template-columns:1fr}
 }
 
-.hm-hero>.hm-logo{grid-column:1/-1;display:flex;justify-content:center;padding:0 0 4px}.hm-logo img{width:min(440px,86vw);height:auto;display:block;transform:translateX(2.4%)}
-.hm-guest{flex-direction:column;align-items:stretch;gap:8px}.hm-guest b{font-size:15px;line-height:1.3}.hm-gb{display:flex;gap:8px;margin-top:8px}
+.hm-top{grid-column:1/-1;justify-self:stretch;display:flex;flex-direction:column;align-items:center;gap:18px;margin-bottom:8px}
+.hm-logo{width:min(640px,100%)}.hm-logo img{width:100%;height:auto;display:block;transform:translateX(2.4%)}
+.hm-top .hm-who{margin:0;width:min(520px,100%);box-sizing:border-box}
+.hm-guest{flex-direction:column;align-items:stretch;gap:8px;justify-content:center}.hm-guest>div{width:100%;text-align:center}.hm-guest b{font-size:15px;line-height:1.3;text-align:center}.hm-gb{display:flex;gap:8px;margin-top:8px}
 .hm-gl{flex:1;text-align:center;padding:9px 12px;border-radius:9px;background:#3c3a37;color:#fff;text-decoration:none;font-weight:700;border-bottom:3px solid #2b2a28}.hm-gl.p{background:var(--sxg);border-bottom-color:#45753c}
-@media(max-width:980px){.hm-hero>.hm-logo img{width:min(250px,70vw)}}
+@media(max-width:980px){.hm-top{order:1;flex-direction:column-reverse;gap:10px;margin-bottom:0}.hm-logo{width:min(250px,70vw)}}
 /* narrow phones: let the (wider) logo shrink so it never runs into the messages / profile buttons */
 @media(max-width:430px){
  #sxh #sxLogo{min-width:0;flex:0 1 auto;padding-left:2px;padding-right:2px}
@@ -569,8 +571,6 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 @media(max-width:980px){
  .hm-hc{display:contents}
  .hm-hero{gap:10px}
- .hm-hc>.hm-who{order:1;margin:0 0 4px;width:100%;max-width:520px;box-sizing:border-box}
- .hm-hero>.hm-logo{order:2;grid-column:auto;padding:4px 0}
  .hm-hc>.hm-big{order:3;width:100%;max-width:520px;margin:0;padding:10px 16px;box-sizing:border-box;gap:12px}
  .hm-hc>.hm-big b{font-size:20px}.hm-hc>.hm-big small{font-size:13px}
  .hm-hc>.hm-big .hm-bi{font-size:28px;width:36px}
@@ -4260,8 +4260,8 @@ X.R.home=(sub)=>{
  const playHref=X.Auth.social?'#/online':'#/account/signup';
  box.innerHTML=
  '<div class="hm">'+
- '<section class="hm-hero">'+(lg?'<div class="hm-logo"><img alt="ChessPuzzles" src="'+esc(lg)+'"></div>':'')+'<div class="hm-hb"><div class="hm-pbar"><span class="hm-pav">♚</span><b>'+esc(t('h_black'))+'</b></div><div id="hmBoard"></div><div class="hm-pbar"><span class="hm-pav">♔</span><b>'+esc(t('h_white'))+'</b></div><p class="hm-cap">'+esc(t('h_demo'))+'</p></div>'+
- '<div class="hm-hc">'+welcome+'<h1>'+esc(t('h_title'))+'<br><span>'+esc(t('h_title2'))+'</span></h1><p>'+esc(t('h_sub'))+'</p>'+
+ '<section class="hm-hero"><div class="hm-top">'+(lg?'<div class="hm-logo"><img alt="ChessPuzzles" src="'+esc(lg)+'"></div>':'')+welcome+'</div>'+'<div class="hm-hb"><div class="hm-pbar"><span class="hm-pav">♚</span><b>'+esc(t('h_black'))+'</b></div><div id="hmBoard"></div><div class="hm-pbar"><span class="hm-pav">♔</span><b>'+esc(t('h_white'))+'</b></div><p class="hm-cap">'+esc(t('h_demo'))+'</p></div>'+
+ '<div class="hm-hc"><h1>'+esc(t('h_title'))+'<br><span>'+esc(t('h_title2'))+'</span></h1><p>'+esc(t('h_sub'))+'</p>'+
  '<a class="hm-big" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b><small>'+esc(t('h_play_s'))+'</small></span></a>'+
  '<a class="hm-big d" href="#/play" id="hmBot"><span class="hm-bi">🤖</span><span><b>'+esc(t('h_bot'))+'</b><small>'+esc(t('h_bot_s'))+'</small></span></a>'+
  '<a class="hm-big d" href="#/puzzles" id="hmPz"><span class="hm-bi">🧩</span><span><b>'+esc(t('h_puz'))+'</b><small>'+esc(t('h_puz_s'))+'</small></span></a>'+
