@@ -3163,7 +3163,11 @@ function lkPick(cb,max,type,q,sq){
   try{const d=await lkReadImg(file,max,type,q,sq);cb(d)}catch(e){toast(t('lk_badimg'))}};
  f.click();
 }
-function lkCommit(){if(!saveLook())toast(t('lk_full'));applyTheme()}
+let lkSaveT=0;
+function lkCommit(part){
+ clearTimeout(lkSaveT);lkSaveT=setTimeout(()=>{if(!saveLook())toast(t('lk_full'))},60);
+ if(part==='colours')applyColours();else if(part==='board')applyBoard();else if(part==='bg')applyBg();else applyTheme();
+}
 const lkHex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#808080';
 function lkPanel(sel,mode){
  const box=$('#lkPanel');if(!box)return;
@@ -3178,7 +3182,7 @@ function lkPanel(sel,mode){
   box.innerHTML='<h4>'+t('lk_board')+'</h4>'+row(t('lk_light'),'light',th[0])+row(t('lk_dark'),'dark',th[1])+
    '<div class="lk-row"><b>'+t('lk_bpic')+'</b><button type="button" class="lk-btn" id="lkBP">📷 '+t('lk_picture')+'</button>'+(LOOK.bimg?'<span class="lk-thumb" style="background-image:url(\''+LOOK.bimg+'\')"></span><button type="button" class="lk-btn r" id="lkBPX">✕</button>':'')+'</div>'+
    '<div class="lk-hint" style="text-align:left;margin:0">'+t('lk_bpic_h')+'</div><div class="lk-row"><button type="button" class="lk-btn r" id="lkRB">'+t('lk_reset_board')+'</button></div>';
-  $$('#lkPanel input[type=color]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.k]=i.value;applyBoard()};i.onchange=()=>{LOOK[i.dataset.k]=i.value;lkCommit()}});
+  $$('#lkPanel input[type=color]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.k]=i.value;applyBoard()};i.onchange=()=>{LOOK[i.dataset.k]=i.value;lkCommit('board')}});
   $('#lkBP').onclick=()=>lkPick(d=>{LOOK.bimg=d;lkCommit();lkPanel(null,'board')},900,'image/jpeg',.85,true);
   const bx=$('#lkBPX');if(bx)bx.onclick=()=>{LOOK.bimg='';lkCommit();lkPanel(null,'board')};
   $('#lkRB').onclick=()=>{LOOK.light=LOOK.dark=LOOK.bimg='';lkCommit();lkPanel(null,'board')};
@@ -3200,10 +3204,10 @@ R.settings=()=>{
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
   $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
    if(p){lkPanel(p,'piece');lkPick(d=>{LOOK.p[p]=d;lkCommit();lkPanel(p,'piece')},256,'image/png')}else lkPanel(null,'board')};
-  $$('#pg-settings [data-th]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.th]=i.value;applyColours()};i.onchange=()=>{LOOK[i.dataset.th]=i.value;lkCommit()}});
+  $$('#pg-settings [data-th]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.th]=i.value;applyColours()};i.onchange=()=>{LOOK[i.dataset.th]=i.value;lkCommit('colours')}});
   $('#lkThR').onclick=()=>{LOOK.acc=LOOK.box=LOOK.btn='';lkCommit();R.settings()};
   $('#lkRP').onclick=()=>{LOOK.p={};lkCommit();lkPanel(null,'')};
-  $('#lkBgC').oninput=e=>{LOOK.bg=e.target.value;applyBg()};$('#lkBgC').onchange=e=>{LOOK.bg=e.target.value;lkCommit();R.settings()};
+  $('#lkBgC').oninput=e=>{LOOK.bg=e.target.value;applyBg()};$('#lkBgC').onchange=e=>{LOOK.bg=e.target.value;lkCommit('bg');setTimeout(()=>{if(location.hash==='#/settings')R.settings()},30)};
   $('#lkBgUp').onclick=()=>lkPick(d=>{LOOK.bgimg=d;lkCommit();R.settings()},1600,'image/jpeg',.8);
   const rm=$('#lkBgRm');if(rm)rm.onclick=()=>{LOOK.bgimg='';lkCommit();R.settings()};
   const rs=$('#lkBgRst');if(rs)rs.onclick=()=>{LOOK.bg=LOOK.bgimg='';lkCommit();R.settings()};}
@@ -5170,11 +5174,11 @@ function hsv2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g
  return[(r+m)*255,(g+m)*255,(b+m)*255]}
 const css=document.createElement('style');
 css.textContent=`
-#cpOv{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;text-shadow:none;-webkit-tap-highlight-color:transparent}
-#cpCard{width:min(340px,100%);max-height:94vh;overflow:auto;background:#262421;color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+#cpOv{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s ease-out;display:flex;align-items:center;justify-content:center;padding:14px;text-shadow:none;-webkit-tap-highlight-color:transparent}
+#cpOv.in{opacity:1}#cpCard{transform:translate3d(0,70px,0);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.25,1),opacity .2s ease-out;will-change:transform;width:min(340px,100%);max-height:94vh;overflow:auto;background:#262421;color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
 #cpCard h4{margin:0;font-size:16px}
 #cpWheelBox{position:relative;width:220px;height:220px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-#cpWheel{width:220px;height:220px;display:block;border-radius:50%;box-shadow:0 0 0 3px #1d1c1a}#cpShade{position:absolute;inset:0;border-radius:50%;background:#000;pointer-events:none}
+#cpWheel{width:220px;height:220px;display:block;border-radius:50%;box-shadow:0 0 0 3px #1d1c1a;background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient(from 90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}#cpShade{position:absolute;inset:0;border-radius:50%;background:#000;pointer-events:none}
 #cpDot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);pointer-events:none}
 .cp-sl{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:11px;outline:none;margin:0;touch-action:none;border:1px solid rgba(255,255,255,.15)}
 .cp-sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #444;box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:pointer}
@@ -5191,34 +5195,24 @@ css.textContent=`
 .cp-btns button.ok{background:#81b64c;border-bottom:3px solid #5d8a35}
 .cp-btns button:active{transform:scale(.98)}
 .lk-sw{width:46px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.22);padding:0;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);flex:none}
-@media(max-width:520px){#cpOv{align-items:flex-end;padding:0}#cpCard{width:100%;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+#cpOv.in #cpCard{transform:none;opacity:1}
+@media(max-width:520px){#cpOv{align-items:flex-end;padding:0}#cpCard{transform:translate3d(0,100%,0);width:100%;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 `;
 document.head.appendChild(css);
 let open=null;
 function pick(startHex,onLive,onDone,onCancel){
- if(open)open.close(true);
+ if(open)open.close(true,()=>{});
  const start=parseHex(startHex)||[128,128,128];let[h,s,v]=rgb2hsv(...start);let rgb=start.slice();
  const ov=document.createElement('div');ov.id='cpOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  ov.innerHTML='<div id="cpCard"><div class="cp-top"><h4 style="flex:1">Pick a colour</h4><div class="cp-pv"><i id="cpOld" title="Original"></i><i id="cpNew"></i></div></div>'+
-  '<div id="cpWheelBox"><canvas id="cpWheel"></canvas><span id="cpShade"></span><span id="cpDot"></span></div>'+
+  '<div id="cpWheelBox"><div id="cpWheel"></div><span id="cpShade"></span><span id="cpDot"></span></div>'+
   '<div class="cp-r"><b>☀</b><input type="range" class="cp-sl" id="cpV" min="0" max="100" step="0.1"></div>'+
   ['R','G','B'].map((c,i)=>'<div class="cp-r"><b>'+c+'</b><input type="range" class="cp-sl" id="cpS'+i+'" min="0" max="255" step="1"><input class="cp-n" id="cpN'+i+'" inputmode="numeric" maxlength="3"></div>').join('')+
   '<div class="cp-r"><b style="width:auto">Hex</b><input class="cp-n" id="cpHex" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off"></div>'+
   '<div class="cp-btns"><button type="button" id="cpCancel">Cancel</button><button type="button" class="ok" id="cpOk">Done</button></div></div>';
- document.body.appendChild(ov);
+ document.body.appendChild(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));
  const $=i=>ov.querySelector('#'+i),cv=$('cpWheel'),box=$('cpWheelBox'),dot=$('cpDot'),S=220,dpr=Math.min(2,window.devicePixelRatio||1);
- cv.width=cv.height=S*dpr;const cx=cv.getContext('2d');
- function drawWheel(){
-  const W=S*dpr,img=cx.createImageData(W,W),d=img.data,R=W/2;
-  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
-   const dx=x+.5-R,dy=y+.5-R,r=Math.sqrt(dx*dx+dy*dy),i=(y*W+x)*4;
-   if(r>R){d[i+3]=0;continue}
-   let hh=Math.atan2(dy,dx)*180/Math.PI;if(hh<0)hh+=360;
-   const c=hsv2rgb(hh,r/R,1);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=r>R-1.2?Math.round(255*(R-r)/1.2):255;
-  }
-  cx.putImageData(img,0,0);
- }
- drawWheel();let liveHex=null,raf=0,dragging=false;
+  let liveHex=null,raf=0,dragging=false;
  function flushLive(){if(raf){clearTimeout(raf);raf=0}if(liveHex!=null)onLive(liveHex)}
  function sync(skip){
   rgb=hsv2rgb(h,s,v).map(Math.round);const hex=toHex(...rgb);
@@ -5244,9 +5238,9 @@ function pick(startHex,onLive,onDone,onCancel){
  function keepHue(c){const t=rgb2hsv(...c);if(t[1]===0||t[2]===0)return[h,t[1],t[2]];return t}
  $('cpHex').oninput=e=>{const p=parseHex(e.target.value);if(!p)return;[h,s,v]=keepHue(p);sync('hex')};
  $('cpHex').onblur=()=>sync();
- function close(cancel){if(raf){clearTimeout(raf);raf=0}document.removeEventListener('keydown',key,true);ov.remove();open=null;if(cancel)onCancel&&onCancel()}
+ function close(cancel,then){if(raf){clearTimeout(raf);raf=0}document.removeEventListener('keydown',key,true);open=null;ov.classList.remove('in');ov.style.pointerEvents='none';setTimeout(()=>{ov.remove();if(then)then();else if(cancel&&onCancel)onCancel()},240)}
  function key(e){if(e.key==='Escape'){e.stopPropagation();close(true)}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();done()}}
- function done(){const hex=toHex(...rgb);close(false);onLive(hex);onDone(hex)}
+ function done(){const hex=toHex(...rgb);close(false,()=>{onLive(hex);onDone(hex)})}
  $('cpOk').onclick=done;$('cpCancel').onclick=()=>close(true);
  ov.addEventListener('pointerdown',e=>{if(e.target===ov)close(true)});
  document.addEventListener('keydown',key,true);
