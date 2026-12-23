@@ -547,7 +547,7 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 .hm-why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .hm-why>div{background:#262421;border-radius:14px;padding:20px}.hm-why i{font-style:normal;font-size:30px}.hm-why b{display:block;font-size:19px;margin:8px 0 6px}.hm-why p{margin:0;color:#bababa;font-size:15px}
 .hm-final{text-align:center;background:linear-gradient(135deg,#33402a,#262421);border-radius:18px;padding:36px 16px;margin-top:20px}
-.hm-final h2{font-size:30px;margin:0 0 6px}.hm-final p{color:#bababa;margin:0 0 18px}.hm-bigc{margin:0 auto;justify-content:center;max-width:340px}
+.hm-final h2{font-size:30px;margin:0 0 18px}.hm-final p{color:#bababa;margin:0 0 18px}.hm-bigc{margin:0 auto;justify-content:center;max-width:340px}
 @media(max-width:980px){
  .hm-hero{grid-template-columns:1fr;gap:26px;justify-items:center}.hm-hc{width:100%;max-width:520px}
  .hm-hc h1{text-align:center}.hm-hc>p{text-align:center;margin-left:auto;margin-right:auto}.hm-who{margin-left:auto;margin-right:auto}.hm-big{max-width:none}.hm-acc{justify-content:center}
@@ -561,12 +561,25 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 .hm-guest{flex-direction:column;align-items:stretch;gap:8px;justify-content:center}.hm-guest>div{width:100%;text-align:center}.hm-guest b{font-size:15px;line-height:1.3;text-align:center}.hm-gb{display:flex;gap:8px;margin-top:8px}
 .hm-gl{flex:1;text-align:center;padding:9px 12px;border-radius:9px;background:#3c3a37;color:#fff;text-decoration:none;font-weight:700;border-bottom:3px solid #2b2a28}.hm-gl.p{background:var(--sxg);border-bottom-color:#45753c}
 @media(max-width:980px){.hm-top{order:1;flex-direction:column-reverse;gap:10px;margin-bottom:0}.hm-logo{width:min(250px,70vw)}}
+/* phones: bring the controls people need to the top of each panel */
+@media(max-width:900px) and (not ((orientation:landscape) and (max-height:520px))){
+ #t-play:not([hidden]){display:flex;flex-direction:column}
+ #t-play #newg{order:-5}#t-play #status{order:-4}#t-play #moves{order:-3;max-height:96px;overflow-y:auto}
+ #t-analysis:not([hidden]){display:flex;flex-direction:column}
+ #anOut:not([hidden]){display:flex;flex-direction:column}
+ #anOut .an-nav{order:-4;margin-bottom:6px}#anOut #anNote{order:-3;margin-bottom:6px}#anOut .acc{order:-2}#anOut .cls{order:-1}
+ #t-setup:not([hidden]){display:flex;flex-direction:column}
+ #t-setup #start{order:-6}#t-setup #err{order:-5}#t-setup>.row:has(#stm){order:-4}
+}
 /* narrow phones: let the (wider) logo shrink so it never runs into the messages / profile buttons */
 @media(max-width:430px){
  #sxh #sxLogo{min-width:0;flex:0 1 auto;padding-left:2px;padding-right:2px}
  #sxh #sxLogo img{height:auto!important;width:calc(100vw - 218px)!important;max-width:186px;min-width:96px}
  #sxh .sx-right{gap:0}#sxh .sx-right .sx-nl{padding-left:7px;padding-right:7px}
 }
+.sx-gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:10px;padding:11px 14px;font:600 15px/1.2 Roboto,Arial,sans-serif;cursor:pointer}
+.sx-gbtn:hover{background:#f6f8fb}.sx-gbtn:disabled{opacity:.6;cursor:default}
+body{top:0!important}.goog-te-banner-frame,iframe.goog-te-banner-frame,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
 /* let a finger scroll the page when it starts on the demo boards */
 .hm-hb .ob,.pzl-b .ob{touch-action:pan-y}
 .hm-stats{text-align:center;color:#989795;font-size:13px;margin:-14px 0 14px;display:flex;gap:6px 14px;justify-content:center;flex-wrap:wrap}
@@ -888,7 +901,7 @@ body.fs #evv{display:none!important}
 <div id="app">
  <div id="left" style="position:relative"><div id="pockT" class="pocket" hidden></div><div id="pockB" class="pocket" hidden></div><div id="evv" hidden><div class="evw"></div><span></span></div>
   <div class="bar" id="topbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
-  <div id="board"><div id="sq"></div><div id="pcs"></div><div id="ghost"></div><canvas id="fog" width="160" height="160" style="display:none"></canvas><svg id="arrows" viewBox="0 0 8 8"></svg><div id="fx"></div><div id="idleov" hidden></div><div id="over" hidden></div><div id="cover" hidden></div><div id="pdo" hidden></div><div id="ldg" hidden><b>Loading<i>.</i><i>.</i><i>.</i></b></div></div>
+  <div id="board" translate="no"><div id="sq"></div><div id="pcs"></div><div id="ghost"></div><canvas id="fog" width="160" height="160" style="display:none"></canvas><svg id="arrows" viewBox="0 0 8 8"></svg><div id="fx"></div><div id="idleov" hidden></div><div id="over" hidden></div><div id="cover" hidden></div><div id="pdo" hidden></div><div id="ldg" hidden><b>Loading<i>.</i><i>.</i><i>.</i></b></div></div>
   <div class="bar" id="botbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
  </div>
  <div id="panel">
@@ -911,7 +924,7 @@ body.fs #evv{display:none!important}
    <div class="row"><label class="chk2"><input type="checkbox" id="chat" checked> Bot chat</label><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
    <button class="btn" id="playb" hidden>▶ Play</button>
    <div id="status"></div>
-   <div class="moves" id="moves"></div>
+   <div class="moves" id="moves" translate="no"></div>
    <div class="small" id="pmnote">Premoves: while the bot is thinking, click or drag a piece to a square (queue as many as you like). Right-click or Esc clears them. Right-drag on the board draws arrows (Shift = red, Ctrl = green, Alt = blue); left-click clears them.</div>
   </div>
   <div id="playfoot">
@@ -925,7 +938,7 @@ body.fs #evv{display:none!important}
     <canvas id="graph" width="720" height="220"></canvas>
     <div class="acc"><div><span id="accWn">White</span><b id="accW">–</b></div><div><span id="accBn">Black</span><b id="accB">–</b></div></div>
     <div class="cls" id="clsT"></div>
-    <div class="row" style="justify-content:center"><button class="btn g s" id="aFirst">⏮</button><button class="btn g s" id="aPrev">◀</button><button class="btn g s" id="aNext">▶</button><button class="btn g s" id="aLast">⏭</button></div>
+    <div class="row an-nav" style="justify-content:center"><button class="btn g s" id="aFirst">⏮</button><button class="btn g s" id="aPrev">◀</button><button class="btn g s" id="aNext">▶</button><button class="btn g s" id="aLast">⏭</button></div>
     <div class="small" id="anNote" style="text-align:center"></div>
    </div>
    <div class="small" id="anHint">Play a game (or a few moves), then analyze it. Moves are rated by the built-in engine.</div>
@@ -2094,6 +2107,8 @@ en:{
  e_locked:'Too many attempts. Try again in {s} seconds.',e_gen:'Something went wrong. Please try again.',
  e_required:'This field is required.',
  sign_first:'Please sign in to see your profile.',
+ btn_google:'Continue with Google',or:'or',btn_continue:'Continue',uname_t:'Choose your username',uname_b:'Signed in with Google as {e}. Pick the username other players will see.',
+ lang_fail:'Could not load Google Translate.',lang_more:'More languages',lang_pick:'Translate with Google…',lang_off:'Back to original',lang_note:'Other languages use Google Translate automatically, so some wording may be off. Boards and moves stay as they are.',
  toast_welcome:'Welcome, {n}! Your account is ready.',toast_bye:'You have been logged out.',toast_saved:'Saved.',toast_deleted:'Your account was deleted.',
  // profile
  member_since:'Member since {d}',rating:'Rating',rating_prov:'Provisional',online_games:'Online games',stat_since:'Joined',
@@ -2171,6 +2186,8 @@ tr:{
  e_locked:'Çok fazla deneme. {s} saniye sonra tekrar dene.',e_gen:'Bir şeyler ters gitti. Lütfen tekrar dene.',
  e_required:'Bu alan zorunlu.',
  sign_first:'Profilini görmek için lütfen giriş yap.',
+ btn_google:'Google ile devam et',or:'ya da',btn_continue:'Devam',uname_t:'Kullanıcı adını seç',uname_b:'{e} ile Google üzerinden giriş yaptın. Diğer oyuncuların göreceği kullanıcı adını seç.',
+ lang_fail:'Google Çeviri yüklenemedi.',lang_more:'Daha fazla dil',lang_pick:'Google ile çevir…',lang_off:'Orijinale dön',lang_note:'Diğer diller otomatik olarak Google Çeviri ile çevrilir, bazı ifadeler hatalı olabilir. Tahta ve hamleler değişmez.',
  toast_welcome:'Hoş geldin, {n}! Hesabın hazır.',toast_bye:'Çıkış yaptın.',toast_saved:'Kaydedildi.',toast_deleted:'Hesabın silindi.',
  member_since:'Üyelik: {d}',rating:'Puan',rating_prov:'Geçici',online_games:'Çevrimiçi oyun',stat_since:'Katılım',
  avatar:'Avatar',bio:'Hakkında',bio_ph:'Kısa bir tanıtım yaz (isteğe bağlı)',save:'Kaydet',account:'Hesap',logout:'Çıkış yap',
@@ -2588,7 +2605,8 @@ const S={
 
 /* ---------- preferences, language, theme ---------- */
 const THEMES={green:['#ebecd0','#779556'],brown:['#f0d9b5','#b58863'],blue:['#dee3e6','#8ca2ad'],grey:['#d9d9d9','#8a8a8a']};
-let prefs=Object.assign({lang:'en',theme:'green',sound:true,chat:true},S.get('cs_prefs',{}));
+let prefs=Object.assign({lang:'en',theme:'green',sound:true,chat:true,gt:''},S.get('cs_prefs',{}));
+setTimeout(()=>{if(prefs.gt&&typeof gtActivate==='function')gtActivate(prefs.gt)},900);
 const savePrefs=()=>S.set('cs_prefs',prefs);
 const t=(k,v)=>{let s=(D[prefs.lang]&&D[prefs.lang][k]);if(s==null)s=D.en[k];if(s==null)s=k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 function applyTheme(){const th=THEMES[prefs.theme]||THEMES.green;document.documentElement.style.setProperty('--light',th[0]);document.documentElement.style.setProperty('--dark',th[1])}
@@ -2748,7 +2766,7 @@ const FBK={
  current(){return this.user},
  async loadProfile(u){
   const f=await loadFB(),snap=await f.F.getDoc(f.F.doc(f.db,'users',u.uid));
-  const p=snap.exists()?profFrom(u.uid,snap.data(),u.email):partial(u);
+  const p=snap.exists()?profFrom(u.uid,snap.data(),u.email):partial(u);if(!snap.exists())p.noProfile=true;
   const bs=await Promise.all([loadMods(),fetchBan(u.uid)]);p.ban=banActive(bs[1])?bs[1]:null;
   return p;
  },
@@ -2801,6 +2819,26 @@ const FBK={
    if(!sn.exists()||sn.data().uid!==u.uid)return;
    const cur=sn.data().enc;if(cur&&await decEmail(cur,pw,lower)===email)return;
    await F.setDoc(ref,{uid:u.uid,enc:await encEmail(email,pw,lower)})}catch(e){}
+ },
+ async logInGoogle(){
+  const f=await loadFB(),Au=f.Au;this.busy=true;let cred;
+  try{const pr=new Au.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});cred=await Au.signInWithPopup(f.auth,pr)}catch(e){this.busy=false;throw wrap(e)}
+  try{this.user=await this.loadProfile(cred.user)}catch(e){this.user=partial(cred.user)}finally{this.busy=false}
+  return this.user;
+ },
+ /* a first-time Google sign-in has no profile yet: claim the username and create it */
+ async completeProfile(name){
+  const f=await loadFB(),F=f.F,u=this.user;if(!u||!u.noProfile)throw{code:'gen'};
+  const lower=name.toLowerCase();
+  try{const ex=await F.getDoc(F.doc(f.db,'usernames',lower));if(ex.exists())throw{code:'taken'}}catch(e){if(e&&e.code==='taken')throw e;throw wrap(e)}
+  const ur=F.doc(f.db,'usernames',lower);this.busy=true;
+  try{
+   await F.setDoc(ur,{uid:u.uid});
+   await F.setDoc(F.doc(f.db,'users',u.uid),{username:name,usernameLower:lower,avatar:'🙂',bio:'',rating:100,games:0,wins:0,losses:0,draws:0,created:F.serverTimestamp(),lastSeen:F.serverTimestamp()});
+   try{await f.Au.updateProfile(f.auth.currentUser,{displayName:name})}catch(_){}
+  }catch(e){try{await F.deleteDoc(ur)}catch(_){}this.busy=false;throw wrap(e)}
+  try{this.user=await this.loadProfile(f.auth.currentUser)}finally{this.busy=false}
+  return this.user;
  },
  async logOut(){const f=await loadFB();await f.Au.signOut(f.auth);this.user=null},
  async update(p){
@@ -3007,15 +3045,45 @@ R.notifications=()=>{
  $$('#pg-notifications [data-dec]').forEach(x=>x.onclick=()=>doRemove(x.dataset.dec));
 };
 
+const GT_LANGS=[['es','Español'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['pt','Português'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['fa','فارسی'],['zh-CN','中文 (简体)'],['zh-TW','中文 (繁體)'],['ja','日本語'],['ko','한국어'],['vi','Tiếng Việt'],['th','ไทย'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['nl','Nederlands'],['pl','Polski'],['uk','Українська'],['cs','Čeština'],['ro','Română'],['hu','Magyar'],['el','Ελληνικά'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['sv','Svenska'],['da','Dansk'],['no','Norsk'],['fi','Suomi'],['he','עברית'],['az','Azərbaycanca'],['ka','ქართული'],['sq','Shqip']];
+const GT={on:false,loading:false};
+function gtPatchDom(){
+ if(window.__gtPatched)return;window.__gtPatched=true;
+ const rc=Node.prototype.removeChild;Node.prototype.removeChild=function(c){if(c&&c.parentNode!==this)return c;return rc.apply(this,arguments)};
+ const ib=Node.prototype.insertBefore;Node.prototype.insertBefore=function(n,r){if(r&&r.parentNode!==this)return n;return ib.apply(this,arguments)};
+}
+function gtCookie(code){const v=code?'/en/'+code:'';const host=location.hostname;
+ const set=(d)=>{document.cookie='googtrans='+v+';path=/'+(d?';domain='+d:'')+(v?'':';expires=Thu, 01 Jan 1970 00:00:00 GMT')};set();set(host);set('.'+host)}
+function gtLoad(cb){
+ if(window.google&&google.translate&&google.translate.TranslateElement){cb();return}
+ if(GT.loading){GT.q.push(cb);return}
+ GT.loading=true;GT.q=[cb];
+ let box=document.getElementById('sxGTbox');if(!box){box=document.createElement('div');box.id='sxGTbox';box.className='skiptranslate';box.style.display='none';document.body.appendChild(box)}
+ window.__gtInit=()=>{try{new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false,includedLanguages:GT_LANGS.map(x=>x[0]).join(',')},'sxGTbox')}catch(e){}GT.loading=false;GT.q.forEach(f=>f());GT.q=[]};
+ const sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=__gtInit';sc.async=true;sc.onerror=()=>{GT.loading=false;toast(t('lang_fail'))};document.head.appendChild(sc);
+}
+function gtApply(code,tries){
+ tries=tries||0;const sel=document.querySelector('.goog-te-combo');
+ if(!sel){if(tries<40)setTimeout(()=>gtApply(code,tries+1),150);return}
+ sel.value=code;sel.dispatchEvent(new Event('change'));
+}
+function gtActivate(code){
+ if(!code){return}
+ prefs.gt=code;if(prefs.lang!=='en'){prefs.lang='en';savePrefs();try{applyI18n();updateHeader()}catch(e){}}savePrefs();gtPatchDom();gtCookie(code);
+ gtLoad(()=>gtApply(code));
+}
+function gtOff(){prefs.gt='';savePrefs();gtCookie('');location.reload()}
 R.settings=()=>{
  const th=Object.keys(THEMES);
  $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card">'+
   '<div class="sx-set-row"><span>'+t('lang')+'</span><div class="sx-seg" id="sxLang"><button data-v="en" class="'+(prefs.lang==='en'?'on':'')+'">English</button><button data-v="tr" class="'+(prefs.lang==='tr'?'on':'')+'">Türkçe</button></div></div>'+
+  '<div class="sx-set-row"><span>'+t('lang_more')+'</span><select id="sxGT" class="sx-sel" translate="no"><option value="">'+esc(prefs.gt?t('lang_off'):t('lang_pick'))+'</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div><p class="sx-note" style="margin:-4px 0 10px">'+t('lang_note')+'</p>'+
   '<div class="sx-set-row"><span>'+t('theme')+'</span><div class="sx-seg" id="sxTheme">'+th.map(k=>'<button data-v="'+k+'" class="'+(prefs.theme===k?'on':'')+'"><span class="sx-sw"><i style="background:'+THEMES[k][0]+'"></i><i style="background:'+THEMES[k][1]+'"></i></span>'+t('th_'+k)+'</button>').join('')+'</div></div>'+
   '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
   '<div class="sx-set-row"><span>'+t('botchat')+'</span><input type="checkbox" class="sx-tog" id="sxChat" '+(prefs.chat?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
- $$('#sxLang button').forEach(b=>b.onclick=()=>{prefs.lang=b.dataset.v;savePrefs();applyI18n();updateHeader();R.settings()});
+ $$('#sxLang button').forEach(b=>b.onclick=()=>{if(prefs.gt){prefs.gt='';savePrefs();gtCookie('');prefs.lang=b.dataset.v;savePrefs();location.reload();return}prefs.lang=b.dataset.v;savePrefs();applyI18n();updateHeader();R.settings()});
+ $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  $$('#sxTheme button').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.v;savePrefs();applyTheme();R.settings()});
  $$('#sxPriv button').forEach(b=>b.onclick=async()=>{try{await Auth.update({msgPriv:b.dataset.v});toast(t('toast_saved'));R.settings()}catch(e){toast(errText(e))}});
  $('#sxSnd').onchange=e=>{prefs.sound=e.target.checked;savePrefs();applyGameToggles()};
@@ -3193,7 +3261,33 @@ R.friends=()=>{
 };
 
 /* ----- sign up / log in ----- */
+const gBtn=()=>Auth.logInGoogle?'<button type="button" class="sx-gbtn" id="sxG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.7-9.9 6.7-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.300-5.700c-2 1.400-4.600 2.200-8.600 2.200-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>'+t('btn_google')+'</span></button><div class="sx-e" id="sxGE" style="text-align:center"></div><div class="sx-or" style="margin:12px 0">'+t('or')+'</div>':'';
+async function googleGo(box){
+ const fe=$('#sxGE',box),b=$('#sxG',box);if(fe)fe.textContent='';b.disabled=true;
+ try{
+  const u=await Auth.logInGoogle();authFail=null;
+  if(u.noProfile){updateHeader();location.hash='#/account/username';return}
+  seedFor(u);toast(t('toast_welcome',{n:u.username}));stopSocial();startSocial();updateHeader();location.hash='#/home';
+ }catch(e){b.disabled=false;if(e&&(e.raw==='auth/popup-closed-by-user'||e.raw==='auth/cancelled-popup-request'))return;if(fe)fe.innerHTML=errHtml(e)}
+}
 R.account=(sub)=>{
+ if(sub==='username'){
+  const u=me(),box=$('#pg-account');
+  if(!u||!u.noProfile){location.replace('#/account/login');return}
+  box.innerHTML='<div class="sx-wrap sx-narrow"><form class="sx-form" id="sxF" novalidate><h2 style="color:#fff;margin:0 0 6px">'+t('uname_t')+'</h2><p class="sx-note" style="margin:0 0 10px">'+esc(t('uname_b',{e:u.email||''}))+'</p>'+
+   '<div class="sx-f" data-f="username"><label for="sxU">'+t('username')+'</label><input id="sxU" type="text" maxlength="16" autocapitalize="none" spellcheck="false" autocomplete="off"><div class="sx-h">'+t('user_h')+'</div><div class="sx-e"></div></div>'+
+   '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_continue')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div><div class="sx-or"><button type="button" class="sx-link" id="sxSO">'+t('logout')+'</button></div></form></div>';
+  const setE=m=>{const f=$('[data-f="username"]',box);f.classList.toggle('bad',!!m);$('.sx-e',f).textContent=m||''};
+  $('#sxSO').onclick=async()=>{try{await Auth.logOut()}catch(e){}stopSocial();updateHeader();location.hash='#/home'};
+  $('#sxF').onsubmit=async ev=>{
+   ev.preventDefault();const v=$('#sxU').value.trim();
+   if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){setE(t('e_user'));return}
+   const btn=$('#sxGo');btn.disabled=true;setE('');$('#sxFE').textContent='';
+   try{const nu=await Auth.completeProfile(v);seedFor(nu);toast(t('toast_welcome',{n:nu.username}));stopSocial();startSocial();updateHeader();location.hash='#/profile'}
+   catch(e){btn.disabled=false;if(e&&e.code==='taken')setE(t('e_taken'));else $('#sxFE').innerHTML=errHtml(e)}
+  };
+  return;
+ }
  const mode=sub==='login'?'login':'signup',box=$('#pg-account'),fbm=Auth.social;
  const demo=Auth.name==='demo'?'<div class="sx-demo">'+t('demo_note')+'</div>':'';
  const tabs='<div class="sx-tabs"><a href="#/account/signup" class="'+(mode==='signup'?'on':'')+'">'+t('acc_signup')+'</a><a href="#/account/login" class="'+(mode==='login'?'on':'')+'">'+t('acc_login')+'</a></div>';
@@ -3201,7 +3295,7 @@ R.account=(sub)=>{
  const fe0=(authFail&&fbm)?'<div class="sx-err-box" style="margin-bottom:12px">'+errHtml(authFail)+'</div>':'';
  const pwScore=p=>{let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;if(/^(.)\1+$/.test(p)||/^(12345678|password|qwertyui)/i.test(p))s=Math.min(s,1);return Math.min(4,s)};
  if(mode==='signup'){
-  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+'<form class="sx-form" id="sxF" novalidate autocomplete="on">'+
+  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+gBtn()+'<form class="sx-form" id="sxF" novalidate autocomplete="on">'+
    '<div class="sx-f" data-f="username"><label for="sxU">'+t('username')+'</label><input id="sxU" type="text" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false"><div class="sx-h">'+t('user_h')+'</div><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="email"><label for="sxM">'+t('email')+'</label><input id="sxM" type="email" autocomplete="email" maxlength="120" autocapitalize="none"><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-str" id="sxStr" data-s="0"><i></i><i></i><i></i><i></i></div><div class="sx-h" id="sxStrT">'+t('pw_h')+'</div><div class="sx-e"></div></div>'+
@@ -3212,6 +3306,7 @@ R.account=(sub)=>{
    '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_signup')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div>'+
    '<div class="sx-or">'+t('have_acc')+' <a href="#/account/login">'+t('acc_login')+'</a></div></form></div>';
   capObj=makeCaptcha($('#sxCap'));
+  if($('#sxG'))$('#sxG').onclick=()=>googleGo(box);
   const t0=Date.now(),fld=n=>$('[data-f="'+n+'"]',box),setE=(n,m)=>{const f=fld(n);f.classList.toggle('bad',!!m);$('.sx-e',f).textContent=m||''};
   $('#sxP').oninput=e=>{const s=e.target.value?Math.max(1,pwScore(e.target.value)):0;$('#sxStr').dataset.s=s;$('#sxStrT').textContent=s?t('str_'+s):t('pw_h')};
   $('.sx-eye',box).onclick=()=>{const i=$('#sxP'),j=$('#sxP2'),sh=i.type==='password';i.type=j.type=sh?'text':'password'};
@@ -3238,13 +3333,14 @@ R.account=(sub)=>{
    }
   };
  }else{
-  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+'<form class="sx-form" id="sxF" novalidate>'+
+  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+gBtn()+'<form class="sx-form" id="sxF" novalidate>'+
    '<div class="sx-f" data-f="id"><label for="sxI">'+t('id_label')+'</label><input id="sxI" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="current-password"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-e"></div></div>'+
    '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_login')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div>'+
    (Auth.resetPassword?'<div class="sx-or"><button type="button" class="sx-link" id="sxForgot">'+t('forgot')+'</button></div>':'')+
    '<div class="sx-or">'+t('no_acc')+' <a href="#/account/signup">'+t('acc_signup')+'</a></div></form></div>';
   $('.sx-eye',box).onclick=()=>{const i=$('#sxP');i.type=i.type==='password'?'text':'password'};
+  if($('#sxG'))$('#sxG').onclick=()=>googleGo(box);
   let fails=S.get('cs_fails',0),lock=S.get('cs_lock',0);
   $('#sxF').onsubmit=async ev=>{
    ev.preventDefault();const id=$('#sxI').value.trim(),pw=$('#sxP').value,fe=$('#sxFE');
@@ -3324,10 +3420,11 @@ function parse(){const h=location.hash.replace(/^#\/?/,'').split('?')[0].split('
 function closeMenus(){$('#sxdd').classList.remove('open');$('#sxMenuBtn').setAttribute('aria-expanded','false');$('#sxh').classList.remove('open','sxs');$('#sxBurger').setAttribute('aria-expanded','false')}
 function route(){
  const r=parse(),u=me();
+ if(u&&u.noProfile&&r.page!=='account'){location.replace('#/account/username');return}
  if((r.page==='profile'||r.page==='friends'||r.page==='online'||r.page==='game'||r.page==='messages'||r.page==='players')&&!u){
   if(Auth.pending){app.hidden=true;pagesBox.hidden=false;$$('.sx-page').forEach(p=>p.hidden=(p.id!=='pg-'+r.page));$('#pg-'+r.page).innerHTML='<div class="sx-loading">'+t('loading')+'</div>';return}
   flash=t('sign_first');location.replace('#/account/login');return}
- if(r.page==='account'&&u&&!flash){location.replace('#/profile');return}
+ if(r.page==='account'&&u&&!flash&&!(u.noProfile&&r.sub==='username')){location.replace(u.noProfile?'#/account/username':'#/profile');return}
  const pz=r.page==='puzzles'&&r.sub==='solve',play=r.page==='play'||pz;
  document.body.classList.toggle('pzmode',pz);
  app.hidden=!play;pagesBox.hidden=play;
@@ -3723,8 +3820,8 @@ X.R.game=async(id)=>{
  if(G&&G.id===id&&$('#ogRoot')){return}
  resetG();
  const box=$('#pg-game');
- box.innerHTML='<div class="og" id="ogRoot"><div class="og-main">'+bar('ogTop','')+'<div id="ogBoard"></div>'+bar('ogBot','')+'</div>'+
-  '<aside class="og-side"><div class="og-hd" id="ogHd"></div><div class="og-moves" id="ogMoves"></div>'+
+ box.innerHTML='<div class="og" id="ogRoot"><div class="og-main">'+bar('ogTop','')+'<div id="ogBoard" translate="no"></div>'+bar('ogBot','')+'</div>'+
+  '<aside class="og-side"><div class="og-hd" id="ogHd"></div><div class="og-moves" id="ogMoves" translate="no"></div>'+
   '<div class="og-nav" id="ogNav"><button data-a="first" aria-label="first">⏮</button><button data-a="prev" aria-label="prev">◀</button><button data-a="next" aria-label="next">▶</button><button data-a="last" aria-label="last">⏭</button><button data-a="flip" title="'+esc(t('o_flip'))+'">⇅</button></div>'+
   '<div class="og-msg" id="ogMsg"></div><div class="og-ctl" id="ogCtl"></div><div id="ogChatHost"></div></aside></div>';
  G={id,doc:null,st:Rules.start(),hist:[Rules.start()],keys:[],ucis:[],sans:[],lasts:[],my:null,flip:false,view:-1,recvAt:Date.now(),first:true,busy:false,over:false,applied:false,shown:false,confirmResign:false};
@@ -4271,7 +4368,7 @@ Object.assign(D.en,{
  h_demo:'Watch: Morphy vs. the Duke and the Count, 1858',h_white:'Paul Morphy',h_black:'Duke & Count',
  h_bots:'Play a bot',h_bots_s:'Warm up or test yourself. Pick a strength and start.',h_bot1:'Beginner',h_bot2:'Casual',h_bot3:'Club player',h_bot4:'Expert',h_elo:'Elo',
  h_why:'Why you will like it',h_w1_t:'Real opponents',h_w1_d:'Rated and casual matchmaking with live clocks, from 1 minute to 30 minutes.',h_w2_t:'Climb the ladder',h_w2_d:'Everyone starts at 100. Win rated games to climb.',h_w3_t:'Train every day',h_w3_d:'Mate puzzles right here on the homepage, plus 7 game variants against bots.',
- h_cta_t:'Ready for your first game?',h_cta_d:'It takes ten seconds to get matched.',
+ h_cta_t:'Ready for your first game?',
  pz_title:'Puzzles',pz_sub:'Find the checkmate.',pz_m1:'Mate in 1',pz_m2:'Mate in 2',pz_w:'White to move',pz_b:'Black to move',pz_good:'Correct! Now deliver the mate.',pz_ok:'Checkmate! Puzzle solved.',pz_bad:'Not that one. Try again!',
  pz_next:'Next puzzle',pz_hint:'Hint',pz_hint_t:'Look at the piece on {s}.',pz_solved:'Solved',pz_streak:'Streak',pz_wait:'Opponent replies…'
 });
@@ -4284,7 +4381,7 @@ Object.assign(D.tr,{
  h_demo:'İzle: Morphy - Dük ve Kont, 1858',h_white:'Paul Morphy',h_black:'Dük ve Kont',
  h_bots:'Bota karşı oyna',h_bots_s:'Isın ya da kendini dene. Bir güç seç ve başla.',h_bot1:'Acemi',h_bot2:'Sıradan',h_bot3:'Kulüp oyuncusu',h_bot4:'Uzman',h_elo:'Elo',
  h_why:'Neden seveceksin',h_w1_t:'Gerçek rakipler',h_w1_d:'1 dakikadan 30 dakikaya canlı saatli dereceli ve dostane eşleştirme.',h_w2_t:'Merdiveni tırman',h_w2_d:'Herkes 100 puanla başlar. Dereceli oyunları kazanıp yüksel.',h_w3_t:'Her gün antrenman',h_w3_d:'Ana sayfada mat bulmacaları, ayrıca botlara karşı 7 oyun çeşidi.',
- h_cta_t:'İlk oyununa hazır mısın?',h_cta_d:'Eşleşmek on saniye sürer.',
+ h_cta_t:'İlk oyununa hazır mısın?',
  pz_title:'Bulmacalar',pz_sub:'Matı bul.',pz_m1:'1 hamlede mat',pz_m2:'2 hamlede mat',pz_w:'Sıra beyazda',pz_b:'Sıra siyahta',pz_good:'Doğru! Şimdi matı ver.',pz_ok:'Şah mat! Bulmaca çözüldü.',pz_bad:'O değil. Tekrar dene!',
  pz_next:'Sonraki bulmaca',pz_hint:'İpucu',pz_hint_t:'{s} karesindeki taşa bak.',pz_solved:'Çözülen',pz_streak:'Seri',pz_wait:'Rakip karşılık veriyor…'
 });
@@ -4389,7 +4486,7 @@ X.R.home=(sub)=>{
  '<section class="hm-sec" id="puzzles">'+pzCard()+'</section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+b[1]+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_why'))+'</h2><div class="hm-why">'+[['⚡','h_w1'],['📈','h_w2'],['🎯','h_w3']].map(w=>'<div><i>'+w[0]+'</i><b>'+esc(t(w[1]+'_t'))+'</b><p>'+esc(t(w[1]+'_d'))+'</p></div>').join('')+'</div></section>'+
- '<section class="hm-final"><h2>'+esc(t('h_cta_t'))+'</h2><p>'+esc(t('h_cta_d'))+'</p><a class="hm-big hm-bigc" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b></span></a></section>'+
+ '<section class="hm-final"><h2>'+esc(t('h_cta_t'))+'</h2><a class="hm-big hm-bigc" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b></span></a></section>'+
  '</div>';
  demo($('#hmBoard'));
  pzTeaser(box);
