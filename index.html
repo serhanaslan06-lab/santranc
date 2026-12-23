@@ -551,6 +551,10 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
  .hm-quick{grid-template-columns:repeat(3,1fr)}.hm-bots{grid-template-columns:repeat(2,1fr)}.hm-why{grid-template-columns:1fr}
 }
 
+/* let a finger scroll the page when it starts on the demo boards */
+.hm-hb .ob,.pzl-b .ob{touch-action:pan-y}
+.hm-stats{text-align:center;color:#989795;font-size:13px;margin:-14px 0 14px;display:flex;gap:6px 14px;justify-content:center;flex-wrap:wrap}
+.hm-stats b{color:#e6e5e3;font-weight:700}.hm-stats .dot{color:#4ade80}
 /* mobile home: play buttons above the demo board */
 @media(max-width:980px){
  .hm-hc{display:contents}
@@ -1732,6 +1736,7 @@ $('newg').onclick=playNow;
 {const mq=matchMedia('(max-width:900px)'),ls=matchMedia('(orientation:landscape) and (max-height:520px)');
  const place=()=>{const f=$('playfoot'),n=$('newg');if((mq.matches&&!ls.matches)||document.body.classList.contains('fs')){if(f.firstChild!==n)f.prepend(n)}else{const b=$('t-play');if(n.parentNode!==b)b.prepend(n)}};
  mq.addEventListener('change',place);ls.addEventListener('change',place);window.__placeNewg=place;place()}
+window.__botPlaying=()=>{try{return !!(game&&game.started&&!game.over&&!game.idle)}catch(e){return false}};
 function previewVar(){PREV960=null;newGame();game.idle=true;game.started=false;if(VAR=='960')PREV960={b:game.init.slice(),cf:Object.assign({},CF)};render()}
 $('variant').onchange=()=>{showVarNote();applyBlind();if(game&&(game.idle||game.over)&&tab=='play')previewVar()};showVarNote();
 $('playb').onclick=()=>{game.started=true;render();maybeBot();armIdle()};
@@ -3589,6 +3594,7 @@ X.leave.online=()=>{liveStop();if(sch&&!sch.failed)stopSearch(false);else sch=nu
 
 /* ---------------- GAME ---------------- */
 let G=null;
+X.isPlaying=()=>{try{return !!(G&&G.doc&&G.doc.status==='active'&&!G.over)}catch(e){return false}};
 function resetG(){Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
 X.leave.game=()=>{resetG();const m=$('#ogModal');if(m)m.remove()};
 
@@ -4131,6 +4137,7 @@ Object.assign(D.en,{
  h_title:'Play Chess Online',h_title2:'on ChessPuzzles',h_sub:'Match with real players, climb the rating ladder, and sharpen your tactics with free puzzles.',
  h_play:'Play Online',h_play_s:'Play someone at your level',h_bot:'Play Computer',h_bot_s:'Challenge a bot',h_puz:'Solve Puzzles',h_puz_s:'Train your tactics',
  h_quick:'Jump straight into a game',h_welcome:'Welcome back, {n}',h_rating:'Rating',h_games:'Games',h_signup:'Create free account',h_signin:'Log in',
+ st_on:'online now',st_pl:'playing now',st_all:'visitors all time',
  h_demo:'Watch: Morphy vs. the Duke and the Count, 1858',h_white:'Paul Morphy',h_black:'Duke & Count',
  h_bots:'Play a bot',h_bots_s:'Warm up or test yourself. Pick a strength and start.',h_bot1:'Beginner',h_bot2:'Casual',h_bot3:'Club player',h_bot4:'Expert',h_elo:'Elo',
  h_why:'Why you will like it',h_w1_t:'Real opponents',h_w1_d:'Rated and casual matchmaking with live clocks, from 1 minute to 30 minutes.',h_w2_t:'Climb the ladder',h_w2_d:'Everyone starts at 100. Win rated games to climb.',h_w3_t:'Train every day',h_w3_d:'Mate puzzles right here on the homepage, plus 7 game variants against bots.',
@@ -4142,6 +4149,7 @@ Object.assign(D.tr,{
  h_title:'Çevrimiçi Satranç Oyna',h_title2:'ChessPuzzles\'ta',h_sub:'Gerçek oyuncularla eşleş, puan merdiveninde yüksel ve ücretsiz bulmacalarla taktiklerini geliştir.',
  h_play:'Çevrimiçi Oyna',h_play_s:'Seviyene yakın biriyle oyna',h_bot:'Bilgisayara Karşı',h_bot_s:'Bir bota meydan oku',h_puz:'Bulmaca Çöz',h_puz_s:'Taktiklerini geliştir',
  h_quick:'Hemen bir oyuna atla',h_welcome:'Tekrar hoş geldin, {n}',h_rating:'Puan',h_games:'Oyun',h_signup:'Ücretsiz hesap oluştur',h_signin:'Giriş yap',
+ st_on:'şu an sitede',st_pl:'şu an oynuyor',st_all:'toplam ziyaretçi',
  h_demo:'İzle: Morphy - Dük ve Kont, 1858',h_white:'Paul Morphy',h_black:'Dük ve Kont',
  h_bots:'Bota karşı oyna',h_bots_s:'Isın ya da kendini dene. Bir güç seç ve başla.',h_bot1:'Acemi',h_bot2:'Sıradan',h_bot3:'Kulüp oyuncusu',h_bot4:'Uzman',h_elo:'Elo',
  h_why:'Neden seveceksin',h_w1_t:'Gerçek rakipler',h_w1_d:'1 dakikadan 30 dakikaya canlı saatli dereceli ve dostane eşleştirme.',h_w2_t:'Merdiveni tırman',h_w2_d:'Herkes 100 puanla başlar. Dereceli oyunları kazanıp yüksel.',h_w3_t:'Her gün antrenman',h_w3_d:'Ana sayfada mat bulmacaları, ayrıca botlara karşı 7 oyun çeşidi.',
@@ -4177,6 +4185,45 @@ X.R.puzzles=(sub)=>{
 };
 
 /* ---- play against a bot ---- */
+/* ---- live stats: online now / playing now / all-time visitors (Firestore: presence/{id} and stats/visits) ---- */
+X.stats=(()=>{
+ const on=()=>X.Auth&&X.Auth.name==='firebase';
+ let sid='';try{sid=localStorage.getItem('cpSid')||''}catch(e){}
+ if(!/^[a-f0-9]{24}$/.test(sid)){sid='';for(let i=0;i<24;i++)sid+=Math.floor(Math.random()*16).toString(16);try{localStorage.setItem('cpSid',sid)}catch(e){}}
+ const playing=()=>{try{return !!((X.isPlaying&&X.isPlaying())||(window.__botPlaying&&window.__botPlaying()))}catch(e){return false}};
+ async function ping(){
+  if(!on()||document.visibilityState!=='visible')return;
+  try{const f=await X.loadFB(),F=f.F,d={t:F.serverTimestamp(),exp:F.Timestamp.fromMillis(Date.now()+86400000)};
+   if(playing())d.gt=F.serverTimestamp();
+   await F.setDoc(F.doc(f.db,'presence',sid),d)}catch(e){}
+ }
+ async function countVisit(){
+  if(!on())return;let seen=false;try{seen=!!localStorage.getItem('cpVisited')}catch(e){}
+  if(seen)return;
+  try{const f=await X.loadFB(),F=f.F,ref=F.doc(f.db,'stats','visits');
+   try{await F.updateDoc(ref,{n:F.increment(1)})}catch(e){if(e&&e.code==='not-found')await F.setDoc(ref,{n:1});else throw e}
+   try{localStorage.setItem('cpVisited','1')}catch(e){}}catch(e){}
+ }
+ async function fetch1(){
+  const f=await X.loadFB(),F=f.F,cut=F.Timestamp.fromMillis(Date.now()-100000),P=F.collection(f.db,'presence');
+  const cnt=async q=>{try{return(await F.getCountFromServer(q)).data().count}catch(e){return(await F.getDocs(q)).size}};
+  const r=await Promise.all([cnt(F.query(P,F.where('t','>',cut))),cnt(F.query(P,F.where('gt','>',cut))),F.getDoc(F.doc(f.db,'stats','visits'))]);
+  return{on:r[0],pl:r[1],all:r[2].exists()?(+r[2].data().n||0):0};
+ }
+ function paint(root){
+  const el=X.$('#hmStats',root);if(!el||!on())return;
+  const fmt=n=>Number(n).toLocaleString();
+  const run=async()=>{
+   if(!document.body.contains(el)){clearInterval(tm);return}
+   if(document.visibilityState!=='visible')return;
+   try{await ping();const d=await fetch1();
+    el.innerHTML='<span><span class="dot">●</span> <b>'+fmt(Math.max(1,d.on))+'</b> '+X.esc(X.t('st_on'))+'</span><span><b>'+fmt(d.pl)+'</b> '+X.esc(X.t('st_pl'))+'</span><span><b>'+fmt(Math.max(d.all,d.on))+'</b> '+X.esc(X.t('st_all'))+'</span>';el.hidden=false}catch(e){}
+  };
+  const tm=setInterval(run,30000);run();
+ }
+ if(on()){countVisit().then(ping);setInterval(ping,40000);document.addEventListener('visibilitychange',ping)}
+ return{paint:paint};
+})();
 X.playBot=elo=>{
  const go=()=>{const n=document.getElementById('eloN');if(n){n.value=elo;n.dispatchEvent(new Event('change'))}const b=document.getElementById('newg');if(b)b.click()};
  if(location.hash==='#/play')go();else{location.hash='#/play';setTimeout(go,450)}
@@ -4198,6 +4245,7 @@ X.R.home=(sub)=>{
  '<a class="hm-big d" href="#/puzzles" id="hmPz"><span class="hm-bi">🧩</span><span><b>'+esc(t('h_puz'))+'</b><small>'+esc(t('h_puz_s'))+'</small></span></a>'+
  (u?'':'<div class="hm-acc"><a href="#/account/signup">'+esc(t('h_signup'))+'</a><span>·</span><a href="#/account/login">'+esc(t('h_signin'))+'</a></div>')+
  '</div></section>'+
+ '<p class="hm-stats" id="hmStats" hidden></p>'+
  (X.Auth.social?'<section class="hm-sec"><h2>'+esc(t('h_quick'))+'</h2><div class="hm-quick">'+TCQ.map(q=>'<a href="#/online/'+q[0]+'"><b>'+esc(q[1])+'</b><small>'+esc(q[2])+'</small></a>').join('')+'</div></section>':'')+
  '<section class="hm-sec" id="puzzles">'+pzCard()+'</section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+b[1]+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
@@ -4206,6 +4254,7 @@ X.R.home=(sub)=>{
  '</div>';
  demo($('#hmBoard'));
  pzTeaser(box);
+ X.stats.paint(box);
  $$('.hm-bot',box).forEach(b=>b.onclick=()=>X.playBot(+b.dataset.e));
  $('#hmBot').onclick=e=>{e.preventDefault();X.playBot(800)};
 };

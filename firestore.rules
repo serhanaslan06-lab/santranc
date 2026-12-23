@@ -278,6 +278,26 @@ service cloud.firestore {
                     && request.auth.uid in get(/databases/$(database)/documents/games/$(gid)).data.users;
     }
 
+    // ---- homepage live stats (readable by anyone, signed in or not) ----
+    // presence/{id}: one document per browser, refreshed every ~40 s. t = last seen, gt = last seen while playing.
+    // Tip: in Firebase -> Firestore -> Indexes -> TTL, add a policy on collection "presence", field "exp", so old documents are removed automatically.
+    match /presence/{sid} {
+      allow read: if true;
+      allow create, update: if sid.matches('^[a-f0-9]{24}$')
+                            && request.resource.data.keys().hasOnly(['t','gt','exp'])
+                            && request.resource.data.t == request.time
+                            && (!('gt' in request.resource.data) || request.resource.data.gt == request.time)
+                            && request.resource.data.exp > request.time
+                            && request.resource.data.exp < request.time + duration.value(2, 'd');
+    }
+    // stats/visits: number of different browsers that ever opened the site; each browser adds 1, once
+    match /stats/visits {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n'])
+                    && request.resource.data.n == resource.data.n + 1;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
