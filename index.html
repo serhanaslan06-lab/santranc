@@ -156,7 +156,7 @@ input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .bp{max-width:560px;margin:0 auto;padding:8px 16px 190px}
 .bp-top{display:flex;align-items:center;gap:6px;margin:6px 0 10px}.bp-top h1{flex:1;text-align:center;font-size:26px;margin:0}.bp-back,.bp-sp{width:44px;height:44px;display:grid;place-items:center;color:#a8a6a3;flex:none;border-radius:10px}.bp-back:hover{background:rgba(255,255,255,.07);color:#fff}
 .bp-modes{display:flex;gap:6px;margin:0 0 14px}.bp-modes button{flex:1;padding:9px 6px;border-radius:999px;border:0;background:var(--btnc,#3c3a37);color:#ddd;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.bp-modes button.on{background:var(--green);color:#fff}
-.bp-hero{display:flex;align-items:flex-end;gap:12px;margin:4px 0 10px;min-height:112px}.bp-hav{width:104px;height:104px;border-radius:16px;overflow:hidden;flex:none;display:block}.bp-hav svg{width:100%;height:100%;display:block}
+.bp-hero{display:flex;align-items:flex-end;gap:12px;margin:4px 0 10px;min-height:128px}.bp-hav{width:124px;height:124px;border-radius:0;overflow:hidden;flex:none;display:block}.bp-eh{align-items:center}.bp-eh .bp-hav{border-radius:16px}.bp-hav svg{width:100%;height:100%;display:block}
 .bp-bub{position:relative;background:#fff;color:#1c1b19;text-shadow:none;font-weight:800;font-size:17px;line-height:1.3;padding:14px 16px;border-radius:14px;margin-bottom:34px;max-width:330px}.bp-bub:before{content:"";position:absolute;left:-9px;bottom:16px;border:9px solid transparent;border-right-color:#fff;border-left:0}
 .bp-bub.pop{animation:bpPop .28s cubic-bezier(.2,1.4,.4,1)}@keyframes bpPop{from{transform:scale(.8) translateX(-10px);opacity:0}to{transform:none;opacity:1}}
 .bp-nm{display:flex;align-items:baseline;gap:10px;margin:2px 2px 14px}.bp-nm b{font-size:26px}.bp-nm span{font-size:22px;color:#b5b3b0}
@@ -177,7 +177,52 @@ input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .bp-play{height:56px;border-radius:12px;border:0;border-bottom:5px solid var(--sxg2,#5d8a35);background:var(--green);color:#fff;font:inherit;font-weight:900;font-size:22px;cursor:pointer}.bp-play:active{transform:translateY(2px);border-bottom-width:3px}
 .bp-op{background:var(--box2c,#21201d);border-radius:12px;padding:12px 14px;max-height:50vh;overflow:auto}.bp-op[hidden]{display:none}.bp-op h4{margin:2px 0 8px;color:#b5b3b0}.bp-op select{width:100%}
 .bp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.bp-chips button{padding:9px 12px;border-radius:9px;border:0;background:var(--btnc,#3c3a37);color:#ddd;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.bp-chips button.on{background:var(--green);color:#fff}
-@media(max-width:420px){.bp-hav{width:88px;height:88px}.bp-bub{font-size:15px;margin-bottom:26px}.bp-top h1{font-size:22px}.bp-sd button{width:50px}.bp-k{width:36px;height:36px}}
+@media(max-width:420px){.bp-hav{width:104px;height:104px}.bp-bub{font-size:15px;margin-bottom:26px}.bp-top h1{font-size:22px}.bp-sd button{width:50px}.bp-k{width:36px;height:36px}}
+
+/* mobile board layout */
+#mvStrip,.sh-h,.sh-acts,#optBack{display:none}.pf-ic,.mv-ic{display:none}#optBtn,#hintBtn{display:none}
+@media(max-width:980px) and (not ((orientation:landscape) and (max-height:520px))){
+body[data-gt=play]:not(.fs):not(.pzmode) #app{padding:4px 6px calc(96px + env(safe-area-inset-bottom));--bs:max(220px,min(calc(100vw - 12px),calc(100dvh - var(--hh) - 104px - 52px - 100px - 12px)))}
+body[data-gt=play]:not(.fs) #panel{background:none;box-shadow:none;animation:none;height:auto;min-height:0;overflow:visible;flex:none;width:0;border:0}
+body[data-gt=play]:not(.fs) #panel .tabs,body[data-gt=play]:not(.fs) #status{display:none}
+body[data-gt=play]:not(.fs) #topbar.hero{height:auto;min-height:104px;display:flex;align-items:flex-end;gap:10px;padding:0 2px 4px;width:var(--bs)}
+body[data-gt=play]:not(.fs) #topbar.hero .av{width:96px;height:96px;flex:none;order:0;border-radius:0;animation:none}
+body[data-gt=play]:not(.fs) #topbar.hero .av.pa>svg{border-radius:0}
+body[data-gt=play]:not(.fs) #topbar.hero .nm,body[data-gt=play]:not(.fs) #topbar.hero .capt,body[data-gt=play]:not(.fs) #topbar.hero .vx{display:none}
+body[data-gt=play]:not(.fs) #topbar.hero .say{display:block!important;position:relative;right:auto;top:auto;transform:none;max-width:none;flex:1;order:1;margin-bottom:20px;min-height:46px;padding:12px 15px;border-radius:14px;font-size:16px;font-weight:800;line-height:1.3;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+body[data-gt=play]:not(.fs) #topbar.hero .say::before{left:-8px;top:auto;bottom:14px;margin:0;border-width:8px}
+body[data-gt=play]:not(.fs) #topbar.hero .clk{order:2;align-self:flex-start;min-width:0;font-size:16px;padding:5px 8px}
+body[data-gt=play]:not(.fs) #mvStrip{display:flex;align-items:center;gap:4px;width:var(--bs);height:48px;margin-top:4px}
+body[data-gt=play]:not(.fs) #mvStrip>button{width:40px;height:44px;flex:none;background:none;border:0;color:#a8a6a3;padding:0;display:grid;place-items:center;cursor:pointer}
+body[data-gt=play]:not(.fs) #mvSlot{flex:1;min-width:0;height:100%}
+body[data-gt=play]:not(.fs) .mv-ic{display:block;width:28px;height:28px}
+body[data-gt=play]:not(.fs) #mvSlot .moves{display:flex;flex-wrap:nowrap;white-space:nowrap;background:none;min-height:0;height:100%;max-height:none;overflow-x:auto;overflow-y:hidden;align-items:center;font-size:18px;scrollbar-width:none}
+body[data-gt=play]:not(.fs) #mvSlot .moves::-webkit-scrollbar{display:none}
+body[data-gt=play]:not(.fs) #mvSlot .moves div{padding:5px 8px;font-size:18px;font-weight:800;flex:none}
+body[data-gt=play]:not(.fs) #mvSlot .moves .n{background:none;color:#8a8886;font-weight:600;padding-left:12px;padding-right:2px}
+body[data-gt=play]:not(.fs) #mvSlot .moves .cur{background:none;box-shadow:inset 0 -3px 0 #8a8886;border-radius:0}
+body[data-gt=play]:not(.fs) #playfoot{background:var(--boxs,#262421);border-top:0;box-shadow:0 -8px 24px rgba(0,0,0,.4);flex-wrap:wrap;padding:4px 4px calc(8px + env(safe-area-inset-bottom));gap:0}
+body[data-gt=play]:not(.fs) #playfoot .btns{display:flex;width:100%;gap:0}
+body[data-gt=play]:not(.fs) #playfoot .btn.pf{background:none!important;border:0!important;box-shadow:none!important;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#cfcdca;font-size:15px;font-weight:800;padding:8px 2px;min-height:68px;border-radius:10px;text-shadow:none}
+body[data-gt=play]:not(.fs) #playfoot .btn.pf:active{background:rgba(255,255,255,.08)!important}
+body[data-gt=play]:not(.fs) #playfoot .btn.pf:disabled{opacity:.35}
+body[data-gt=play]:not(.fs) #playfoot .pf-ic{display:block;width:32px;height:32px}
+body[data-gt=play]:not(.fs) #playfoot #optBtn,body[data-gt=play]:not(.fs) #playfoot #hintBtn{display:flex}
+body[data-gt=play]:not(.fs) #playfoot #drawb,body[data-gt=play]:not(.fs) #playfoot #flipb,body[data-gt=play]:not(.fs) #playfoot #fsBtn{display:none}
+body[data-gt=play]:not(.fs) #playfoot #pause[hidden]{display:none}
+body[data-gt=play]:not(.fs) #playfoot #newg{display:none!important}
+body[data-gt=play]:not(.fs) #playfoot.pf-idle #newg{display:block!important;flex:1 1 100%;order:-1;margin:6px 6px 4px!important;padding:14px;font-size:18px}
+body[data-gt=play]:not(.fs) #t-play{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:82vh;overflow-y:auto;background:var(--boxs,#262421);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:flex!important;flex-direction:column;gap:10px;transform:translate3d(0,105%,0);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s .45s;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
+body.opts[data-gt=play]:not(.fs) #t-play{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s}
+body[data-gt=play]:not(.fs) #optBack{display:block;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .45s ease-out}
+body.opts[data-gt=play]:not(.fs) #optBack{opacity:1;pointer-events:auto}
+body[data-gt=play]:not(.fs) #t-play .sh-h{display:flex;align-items:center;justify-content:space-between;font-size:19px;margin-bottom:2px}
+body[data-gt=play]:not(.fs) #t-play .sh-h button{background:none;border:0;color:#a8a6a3;padding:4px;cursor:pointer}
+body[data-gt=play]:not(.fs) #t-play .sh-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body[data-gt=play]:not(.fs) #t-play .sh-acts button{display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:10px;border:0;background:var(--btnc,#3c3a37);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-align:left}
+body[data-gt=play]:not(.fs) #t-play .sh-acts svg{display:block!important;width:24px;height:24px;flex:none}
+body[data-gt=play]:not(.fs) #t-play .sh-acts #shNew{grid-column:1/-1;background:var(--green)}
+}
 h4{margin:6px 0 0;color:#fff;font-size:14px}.small{font-size:12px;color:#989795;line-height:1.4}
 #err{color:#ff9d92;background:#3a2523;border:1px solid #6b3b36;padding:9px 11px;border-radius:6px;font-size:13px;font-weight:600;animation:shake .3s}
 .chk2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.chk2 label{display:flex;gap:5px;align-items:center;cursor:pointer}
@@ -959,6 +1004,7 @@ body.fs #evv{display:none!important}
  <a class="sx-nl" href="#/home" data-r="home"><i>🏠</i><span class="sx-nt" data-i18n="nv_home">Home</span></a>
  <a class="sx-nl sx-playnav" href="#/online" data-r="online" id="sxPlayNav"><i>⚔</i><span class="sx-nt" data-i18n="nv_online">Online</span></a>
  <a class="sx-nl" href="#/bots" data-r="bots"><i>♟</i><span class="sx-nt" data-i18n="nv_bot">Bots</span></a>
+ <a class="sx-nl" href="#/versus" data-r="versus"><i>🤖</i><span class="sx-nt">Versus</span></a>
  <a class="sx-nl" href="#/puzzles" data-r="puzzles"><i>🧩</i><span class="sx-nt" data-i18n="nv_puzzles">Puzzles</span></a>
  <a class="sx-nl" href="#/analysis" data-r="analysis"><i>📊</i><span class="sx-nt" data-i18n="nv_analysis">Analysis</span></a>
  <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="nv_friends">Friends</span></a>
@@ -974,6 +1020,7 @@ body.fs #evv{display:none!important}
   <div class="bar" id="topbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
   <div id="board" translate="no"><div id="sq"></div><div id="pcs"></div><div id="ghost"></div><canvas id="fog" width="160" height="160" style="display:none"></canvas><svg id="arrows" viewBox="0 0 8 8"></svg><div id="fx"></div><div id="idleov" hidden></div><div id="over" hidden></div><div id="cover" hidden></div><div id="pdo" hidden></div><div id="ldg" hidden><b>Loading<i>.</i><i>.</i><i>.</i></b></div></div>
   <div class="bar" id="botbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
+  <div id="mvStrip"><button type="button" id="mvPrev" aria-label="Back"></button><div id="mvSlot"></div><button type="button" id="mvNext" aria-label="Forward"></button></div>
  </div>
  <div id="panel">
   <div class="tabs"><div class="tab on" data-t="play">Play</div><div class="tab" data-t="analysis">Analysis</div><div class="tab" data-t="setup">Setup</div><div class="tab" data-t="puzzle">Puzzle</div><div class="tab" data-t="pieces">Pieces</div></div>
@@ -1063,6 +1110,7 @@ body.fs #evv{display:none!important}
 <div id="pages" hidden>
  <section class="sx-page" id="pg-home" hidden></section>
 <section class="sx-page" id="pg-bots" hidden></section>
+<section class="sx-page" id="pg-versus" hidden></section>
  <section class="sx-page" id="pg-profile" hidden></section>
  <section class="sx-page" id="pg-friends" hidden></section>
  <section class="sx-page" id="pg-user" hidden></section>
@@ -1197,113 +1245,170 @@ lz:{hello:["*yawn* Oh, hi. Let's play.","Mmm... okay, I'm awake. Mostly."],captu
 ck:{hello:["Ready to lose? Let's go.","You picked the wrong opponent."],capture:["Thanks for the gift.","Too easy. Next."],check:["Check. Run, little king.","Check! Scary, right?"],hurt:["Lucky. It won't happen twice.","Okay, that one stung. Barely."],good:["Not bad. For you.","Alright, I'll give you that one."],winning:["I'm basically already winning.","Just a matter of time now."],losing:["This is temporary. I'm just warming up.","Don't get cocky. That's my job."],win:["Told you. Checkmate.","GG. I make it look easy."],lose:["...Lucky game. Rematch. Now.","Fine. You got me this time."],draw:["A draw? I let you have that.","Tie. I was being nice."],idle:["Any day now...","Tick tock, champ."],pointless:["What was that supposed to be?","Was that a joke move?"],trap:["Right into my trap. Classic.","Called it."],plan:["Watch this.","Everything is going to plan. My plan."]},
 pl:{hello:["A pleasure to meet you. Shall we?","Good day! May the best player win."],capture:["My apologies, I'll take that.","Forgive me, that piece is mine."],check:["Check, if you please.","Pardon me, your king is in check."],hurt:["Well played, that was a good capture.","Ah, a fine blow indeed."],good:["Splendid move!","Excellent. I did not see that coming."],winning:["Things are going rather well.","I believe I have a small advantage."],losing:["Hmm, I may be in a spot of trouble.","A difficult position, I admit."],win:["Checkmate. Thank you for the lovely game.","A good game. Well fought."],lose:["Congratulations! Beautifully played.","You have bested me. Well done."],draw:["A draw. A fair result, I think.","Honours even."],idle:["Do take your time.","No rush at all."],pointless:["Curious. I am not sure of the idea.","Hm. Bold, if a little unclear."],trap:["I fear that was a trap, my friend.","Ah, you walked into that one."],plan:["I have something modest in mind.","Allow me to develop my plan."]},
 py:{hello:["Arr, ready to walk the plank?","Ahoy! Let's see what ye be made of."],capture:["Yo ho ho! Plunder!","That piece be mine, matey!"],check:["Check, ye scallywag!","Yer king be in peril!"],hurt:["Shiver me timbers!","Blast! Ye took me piece!"],good:["Arr, a clever move!","Ye sail a tight ship, matey."],winning:["Smooth sailing from here!","The treasure be mine!"],losing:["Storm be brewing, argh...","I be taking on water!"],win:["Checkmate! The treasure be mine!","Yarr! Better luck next voyage!"],lose:["Ye win, ye scurvy dog!","Davy Jones take me! Well played!"],draw:["A draw? Calm seas.","Neither ship sinks. Arr."],idle:["Me parrot be getting restless...","Arr, move yer piece!"],pointless:["What in Davy Jones' locker was that?","Arr, yer move makes no sense."],trap:["Ye sailed right into me trap!","Har har har!"],plan:["Aye, a cunning plan be brewing.","Set the sails for attack!"]},
-rb:{hello:["INITIALIZING GAME. BEEP BOOP.","Greetings, human. Calculating victory."],capture:["CAPTURE PROTOCOL EXECUTED.","Material acquired."],check:["WARNING: YOUR KING IS UNDER ATTACK.","CHECK. BEEP."],hurt:["ERROR! PIECE LOST.","Recalculating..."],good:["Impressive move. Updating my model.","Unexpected output. Interesting."],winning:["Win probability: high.","Evaluation: favourable."],losing:["Evaluation: unfavourable.","Warning: advantage declining."],win:["CHECKMATE. GAME COMPLETE.","Victory confirmed. Beep."],lose:["System defeated. Well played.","Defeat logged. Rematch?"],draw:["Result: draw. Acceptable.","Stalemate in strategy. Zero loss."],idle:["Waiting for input...","Processing... still waiting."],pointless:["That move does not compute.","Evaluation of your move: confusing."],trap:["Trap sequence complete.","Pattern detected. You fell for it."],plan:["Running plan.exe...","Calculating deeper..."]},
+rb:{hello:["Let me run the numbers. Shall we?","Opening book loaded. Ready when you are."],capture:["Material gained. Noted.","Captured. The numbers improve."],check:["Check. My numbers say so.","Check. Your king is exposed."],hurt:["Hm. That changes the evaluation.","Recalculating..."],good:["Impressive. Not in my calculations.","That was the engine move. Well found."],winning:["Evaluation: clearly in my favour.","The numbers look good."],losing:["The evaluation has dropped. Interesting.","I may have miscalculated."],win:["Checkmate. The numbers don't lie.","Game over. Final evaluation: mate."],lose:["Defeat logged. Well played.","I did not calculate that. Impressive."],draw:["A draw. Statistically fair.","Equal evaluation. A draw it is."],idle:["Still calculating... take your time.","Waiting on your move."],pointless:["That move lowers your evaluation.","I'm not sure the numbers support that."],trap:["That was a calculated trap.","Exactly as the numbers predicted."],plan:["Running the lines...","I see a forcing sequence."]},
 my:{hello:["The stars say we should play.","Welcome. Fate has brought us to this board."],capture:["The board gives, and I take.","As foreseen."],check:["Your king trembles. Check.","The omens say check."],hurt:["A ripple in the pattern.","You surprise the stars."],good:["Ah, you saw that. Impressive.","The pieces whisper of your skill."],winning:["The outcome is written.","The stars align for me."],losing:["The omens turn dark...","Something shifts against me."],win:["It was written. Checkmate.","The stars were right."],lose:["You have rewritten the stars.","Fate favours you today."],draw:["A balance. As the universe intended.","Neither light nor shadow wins."],idle:["The moment stretches...","Patience is also a move."],pointless:["Even the stars cannot read that move.","A mystery indeed."],trap:["You walked the path I laid.","Everything is as I foresaw."],plan:["I can see three moves ahead... or four.","The pattern is forming."]},
 cd:{hello:["Let's begin.","Sit. Play. Try to keep up."],capture:["Noted.","Taken."],check:["Check.","Your king is in danger."],hurt:["Acceptable. I will adjust.","A fair exchange. For now."],good:["Good move. Don't repeat it.","You have some skill."],winning:["Your position is collapsing.","This is going as calculated."],losing:["Unexpected. I will recover.","A rare difficult position."],win:["Checkmate. Study the game.","It is over."],lose:["You played well. It will not happen again.","Impressive. Truly."],draw:["Draw. We are evenly matched.","A draw. Acceptable."],idle:["Time is on my side.","Move."],pointless:["That accomplishes nothing.","A wasted move."],trap:["You walked right into it.","Exactly as expected."],plan:["The plan is already in motion.","Every move has a purpose."]}
 };
+const T1='#f6d6b8',T2='#efc39b',T3='#e0a97b',T4='#c78a5b',T5='#a96d44',T6='#80502f',T7='#5e3924';
 const BOTS=[
-/* name, avatar spec, archetype, tagline, hello, win, lose, check, capture */
-['Pip','chick,#ffd54a,#ff9800,-,-,-,s,#cfe8ff','ch','Just hatched. Moves by vibes.',"Peep! Is this chess? I love chess!","Peep peep! I won! Mama, look!","Peep... you're too good for me.","Peep! Is that a check?","Peep! I got your piece!"],
-['Mochi','cat,#f3d9b1,#e5a86b,-,-,blush,f,#d8cfe8','lz','A cat that naps between moves.',"Meow. Hello. Please be gentle.","Purr... checkmate. I'm so sleepy.","Meow. You win. Pet me?","Mrrow. Check.","Mine. Like this sunny spot."],
-['Bubbles','frog,#7cc576,#ffffff,-,-,blush,s,#bde3f7','ch','Hops around the board.',"Ribbit! Let's play!","Ribbit! I won! Hop hop hooray!","Ribbit... you win. I'll hop away.","Ribbit! Check!","Ribbit! Gotcha, piece!"],
-['Lil Sam','h,#f1c9a0,#6b3e1e,s,cap,blush,g,#ffe0a3','ch','Learned the rules yesterday.',"Hi! I'm Sam. I know how the horsey moves!","I WON! Dad, I won!","Aw man! Can I try again?","Check! My teacher said to say that!","I took it! Is that okay?"],
-['Grandpa Joe','h,#e8b98a,#e9e9e9,s,-,glass,s,#cfd8c4','pl','Plays slowly. Forgets his queen.',"Well hello there, young one. Mind if I sit?","Ha! Checkmate, kiddo. Fancy that.","Oh my, you got me. Sharp as a tack!","Check, my dear. Let me find my glasses.","Oh, I took one! Hang on, where was I?"],
-['Biscuit','bear,#b5835a,#e8c9a0,-,-,-,s,#f3e2b8','lz','Hungry. Thinking about snacks.',"Hi. Do you have snacks? ...Oh, chess. Sure.","Checkmate. Can we get lunch now?","You win. I want a sandwich.","Check. Hmm, was that a cookie?","Mine. Om nom nom."],
-['Casper','ghost,#f5f7ff,#222222,-,-,-,o,#7a6bb5','my','A friendly ghost who haunts pawns.',"Boo! Just kidding. Let's play!","Boooo! Checkmate!","Oooh... you got me. I'll go haunt someone else.","Whoooo... check!","Boo! That piece is haunted now."],
-['Zippy','alien,#8be28b,#ff6ec7,-,-,-,s,#1d1b3a','ch','From Mars. First game ever.',"Greetings, Earth friend! What is 'chess'?","Zip zap! I conquered you! Friendly!","Beep! On Mars we'd call that a fluke!","Zorp! Your king is in danger!","Zorp! I'm taking this for science!"],
-['Ruby','h,#e8b98a,#b8321c,l,bow,blush,m,#f7c1d2','ck','Beats her big brother. Often.',"Hi! Prepare to lose. Nicely, though.","Checkmate! My brother will hear about this.","Okay, that was good. Rematch!","Check! Ha!","Yoink! Mine now."],
-['Sir Waffles','cat,#eeeeee,#ffb3c1,-,-,mono,s,#8aa6c8','pl','A very polite cat.',"Good day. I am Sir Waffles. Do play gently.","Checkmate, I'm afraid. How embarrassing for us both.","Most excellent. Tea after this?","Check, if I may.","I shall be taking this one, thank you."],
-['Captain Plank','h,#d9a27a,#2b2b2b,-,pir,patch,g,#38618c','py','Plunders your pawns, matey.',"Ahoy! I be Captain Plank. Ready fer battle?","Yo ho ho! The treasure be mine!","Arr! Ye be the better captain today.","Check, ye landlubber!","Plunder! Pawns be me favourite!"],
-['Hootie','owl,#a67c52,#f2e2c4,-,-,glass,f,#cfe3d0','pl','Wise-ish. Hoots at blunders.',"Hoo! Good evening. Shall we play?","Hoo hoo! Checkmate!","Hoo... a wise move indeed, yours.","Hoo! Check!","Hoo, a tasty mouse... I mean pawn."],
-['Bolt','robot,#9fb3c8,#5ad1ff,-,-,-,f,#273044','rb','Beep boop. Calculating, slowly.',"BEEP BOOP. LET US PLAY.","CHECKMATE. BEEP BOOP VICTORY.","DEFEAT ACCEPTED. BEEP.","CHECK. BEEEEP.","PIECE ABSORBED."],
-['Maya','h,#c68642,#2a1b12,l,band,-,m,#ffb74d','ck','Fast, fearless, a little reckless.',"Let's go! No time to waste.","Checkmate! That was fun!","Whoa, nice. I got a bit reckless.","Check! Keep up!","Snatched! Too slow."],
-['Fennel','fox,#e8793a,#ffffff,-,-,-,m,#2f4858','ck','Sneaky tricks and clever traps.',"Heh heh. Want to see a trick?","Checkmate! Tricked you, didn't I?","Hmph. You saw through me. Impressive.","Check! Sly, right?","Got it! Foxes always get what we want."],
-['Professor Quill','h,#f1c9a0,#f4f4f4,s,-,glass,s,#a7b8d1','pl','Explains exactly why you are losing.',"Welcome, student. Let us begin the lesson.","Checkmate. Note the mistakes for next time.","Remarkable! The student becomes the teacher.","Check. Observe how the bishop works.","Ah, the capture. A classic textbook idea."],
-['Zed','h,#8d5524,#111111,k,-,shade,m,#3b2a6b','ck','Trash talk champion.',"Yo. You're gonna need a miracle.","EZ. Checkmate. Say hi to the floor.","...I wasn't even trying. Run it back.","Check. Cry about it.","Sit down. That piece is mine."],
-['Luna','h,#f1c9a0,#3b2f6b,l,hood,-,m,#241f3d','my','Plays by moonlight. Mysterious.',"The moon is bright tonight. Let us begin.","The moon was on my side. Checkmate.","You have a strong light, traveler.","The shadows say... check.","The moon claims this piece."],
-['Chef Marco','h,#e8b98a,#4a2c17,-,chef,must,g,#ffd9a6','ch','Cooks up forks and double attacks.',"Benvenuto! Today's special: a good chess game!","Checkmate! Perfetto! Mamma mia!","Bravissimo! You cooked me!","Check! Hot and fresh, eh?","Mmm! A delicious capture!"],
-['Sir Barnaby','h,#e8b98a,#7b4a21,-,helm,must,s,#6f7f92','pl','A knight of the long diagonal.',"Hail, friend! Let honour guide this game.","Checkmate! A noble battle.","I yield! Thou art a worthy foe.","Check! Defend thy king!","I claim this piece for the crown."],
-['Nova','alien,#a6c7ff,#fffb8a,-,-,-,s,#14183a','rb','Calculates five moves ahead.',"Greetings. I have already calculated our game.","Checkmate. As calculated.","Anomaly detected: you out-calculated me.","Check. Probability of escape: low.","Resource captured."],
-['Dante','h,#d9a27a,#1b1b1b,s,-,must,f,#3a2230','cd','Cold, patient, unhurried.',"Let us see what you are made of.","Checkmate. Patience wins.","Well fought. I respect that.","Check.","Taken. Quietly."],
-['Ingrid','h,#f6d7b5,#e8c872,l,crown,-,m,#4a6fa5','cd','The queen of the endgame.',"Bow your head. Or at least, your king.","Checkmate. Long live the queen.","Well played. The throne is yours today.","Check. Kneel, king.","This piece joins my court."],
-['Kenji','h,#e8b98a,#111111,k,band,-,f,#2a2a2a','cd','Silent. Strikes fast.',"...Begin.","...Checkmate.","...Well played.","...Check.","...Taken."],
-['Madame Vega','h,#f1c9a0,#7a1f1f,b,beret,blush,m,#5e2a4a','ck','Elegant sacrifices, dramatic flair.',"Darling, you have chosen the wrong opponent.","Checkmate, mon cher. What a performance.","Magnifique! You have outdone me.","Check, darling. How dramatic!","Mine, darling. Do keep up."],
-['Oracle','ghost,#d9d2ff,#4b2f8a,-,-,-,f,#2b1f52','my','Sees your plans before you do.',"I saw this game before it began.","As I foresaw. Checkmate.","Even I cannot see everything.","I saw this check three moves ago.","I knew you would leave it there."],
-['Rook-E','robot,#c0c8d0,#ff6b6b,-,-,-,u,#2a2d35','rb','Never blunders twice.',"RULES LOADED. OPPONENT SCANNED.","CHECKMATE. EFFICIENCY 100 PERCENT.","DEFEAT LOGGED. WILL NOT REPEAT.","CHECK. KING AT RISK.","TARGET CAPTURED."],
-['Viktor','h,#e8b98a,#7a7a7a,s,hood,shade,f,#33414d','cd','Grinds you down, slowly.',"Let's play. I'm in no hurry.","Checkmate. Slow and certain.","You earned it. Good game.","Check. The pressure builds.","Another small step."],
-['Zara','h,#a56a3c,#1a1a1a,c,-,shade,g,#d9577d','ck','Tactical wizard.',"Let's see if you can handle a real attack.","Checkmate! Tactics win games.","Wow. A sharp defence. Respect.","Check! The attack begins.","Boom! A tactic."],
-['Merlin','h,#e8b98a,#ededed,-,wiz,beard,s,#3a2f6b','my','Magic in the middlegame.',"Ah, a challenger. Let the magic begin.","Checkmate! A little magic, a little skill.","Remarkable. Even a wizard can lose.","Abracadabra: check!","Poof! That piece vanishes."],
-['Shadow','h,#c9a58b,#0d0d0d,-,hood,-,f,#15161c','cd','You never see it coming.',"You won't see my moves coming.","Checkmate. You never had a chance.","Impressive. You saw me.","Check. From the dark.","Gone. Like a shadow."],
-['Duke Ironclad','h,#d9a27a,#5a3a1a,-,helm,beard,f,#4a5568','cd','Unbreakable defence.',"Prepare to break against my walls.","Checkmate. The walls held.","The walls fell. A rare thing.","Check! The siege begins.","A defender falls."],
-['Cassandra','h,#f1c9a0,#222222,l,crown,-,m,#7a2c4a','my','Predicts the future. Correctly.',"I already know how this ends.","Checkmate. I did warn you.","How? I did not see this.","Check. I warned you.","I knew you would leave it hanging."],
-['Blitz Titan','robot,#e5b94a,#ff3b3b,-,-,-,g,#2b2323','rb','Calculates millions of lines. Fast.',"LOADING TITAN MODE. LET US PLAY.","CHECKMATE. 99.9 PERCENT PROBABILITY.","SYSTEM DEFEATED. WELL DONE.","CHECK. ESCAPE ROUTES: ZERO.","PIECE REMOVED."],
-['Grim','skull,#f2efe6,#222222,-,hood,-,f,#201a22','cd','The reaper of pawns.',"Your time has come. Or at least your king's.","Checkmate. Everything ends.","You cheated death. This time.","Check. Death approaches.","Another soul. Another piece."],
-['Eclipse','cat,#2c2c34,#f5d742,-,-,-,m,#4b2b73','my','A black cat who darkens the board.',"The sun dims when I play.","Checkmate. The light fades.","The sun returns. Well played.","Check. Darkness falls.","Taken. Into the shadow."],
-['Nikolai','h,#e8b98a,#8a8a8a,s,-,beard,f,#37424f','cd','Old-school grandmaster.',"We shall play. Quietly. Carefully.","Checkmate. Chess is simple, no?","Good. You play like a master.","Check. Quietly.","A small material gain."],
-['Aurora','h,#f6d7b5,#f2e6b8,l,halo,-,s,#b8dcff','pl','Calm, perfect and merciless.',"Welcome. Let us play beautifully.","Checkmate. A beautiful game.","What a beautiful loss. Thank you.","Check, with all due grace.","I will take this, gracefully."],
-['Singularity','robot,#7aa2ff,#ffffff,-,-,-,f,#0b0e1a','rb','Learned everything. Forgot mercy.',"I HAVE ALREADY SOLVED THIS GAME.","CHECKMATE. AS PREDICTED.","IMPOSSIBLE. WELL PLAYED.","CHECK. THIS WAS INEVITABLE.","ASSET ACQUIRED."],
-['Caissa','h,#f6d7b5,#c9a227,l,crown,-,s,#fff1c4','cd','Goddess of chess. Final boss.',"Mortal, you dare challenge me? Come.","Checkmate. The goddess is pleased.","Magnificent. You have earned my respect.","Check. Even gods fear a king hunt.","Taken. The board is mine."]
+/* name, look, archetype, tagline, hello, win, lose, check, capture */
+['Penny',{s:T2,h:'bun',hc:'#c0581f',m:'open',x:'h',c:'#e8a13a',k:'crew',t:'band',tc:'#e84a5f',blush:1},'ch','Just learned the rules today.',"Hi! I'm Penny! Is the horsey the one that jumps?","I won?! Wait, really?!","You're so good! Can you teach me?","Check! I think that's what it's called!","I got one! Hooray!"],
+['Mochi',{s:T3,h:'short',hc:'#2b211a',m:'flat',x:'s',br:'f',c:'#6b7f9a',k:'hoodie',t:'beanie',tc:'#8d6e63'},'lz','Naps between moves.',"Hey... *yawn*... let's play.","Checkmate... now nap.","You win. Wake me up for lunch.","Check. Zzz.","Mine. Back to napping."],
+['Bubbles',{s:T1,h:'curly',hc:'#2f9be0',m:'open',x:'w',c:'#f2c230',k:'collar',nose:'#e53935',blush:1},'ch','The clown who honks at blunders.',"Honk honk! Let's play!","Honk! I won! Hooray!","Aww, you win! Honk!","Honk! Check!","Honk! Got your piece!"],
+['Lil Sam',{s:T2,h:'short',hc:'#6b3e1e',m:'open',x:'w',c:'#4aa3df',k:'crew',t:'cap',tc:'#e53935',freck:1},'ch','Learned the rules yesterday.',"Hi! I'm Sam. I know how the horsey moves!","I WON! Dad, I won!","Aw man! Can I try again?","Check! My teacher said to say that!","I took it! Is that okay?"],
+['Grandpa Joe',{s:T1,h:'side',hc:'#dcdcdc',m:'smile',g:'round',br:'k',c:'#8d6e63',k:'v'},'pl','Plays slowly. Forgets his queen.',"Well hello there, young one. Mind if I sit?","Ha! Checkmate, kiddo. Fancy that.","Oh my, you got me. Sharp as a tack!","Check, my dear. Let me find my glasses.","Oh, I took one! Hang on, where was I?"],
+['Biscuit',{s:T3,h:'short',hc:'#5a3a22',m:'smile',x:'s',c:'#c0763a',k:'hoodie',wide:1,blush:1},'lz','Hungry. Thinking about snacks.',"Hi. Do you have snacks? ...Oh, chess. Sure.","Checkmate. Can we get lunch now?","You win. I want a sandwich.","Check. Hmm, was that a cookie?","Mine. Om nom nom."],
+['Casper',{s:'#f3e6df',h:'long',hc:'#161616',m:'flat',br:'a',c:'#3a3a45',k:'hoodie'},'my','Quiet, pale and slightly spooky.',"Boo! Just kidding. Let's play.","Checkmate. Boo.","Oooh... you got me. I'll go haunt someone else.","Whoooo... check.","Boo! That piece is mine now."],
+['Zippy',{s:T2,h:'spiky',hc:'#3ddc84',m:'grin',x:'w',c:'#ff7043',k:'crew',g:'goggles'},'ch','Hyper. Moves at lightning speed.',"Hi hi hi! Ready? Go go go!","Zoom! Checkmate!","Whoa, you're fast too!","Zap! Check!","Zip! Taken!"],
+['Ruby',{s:T3,h:'long',hc:'#b8321c',m:'smirk',br:'r',c:'#e91e8c',k:'crew',t:'bow'},'ck','Beats her big brother. Often.',"Hi! Prepare to lose. Nicely, though.","Checkmate! My brother will hear about this.","Okay, that was good. Rematch!","Check! Ha!","Yoink! Mine now."],
+['Sir Waffles',{s:T1,h:'side',hc:'#c9b79c',m:'smile',b:'must',g:'mono',c:'#3d4a63',k:'jacket'},'pl','A very polite gentleman who loves waffles.',"Good day. I am Sir Waffles. Do play gently.","Checkmate, I'm afraid. How embarrassing for us both.","Most excellent. Waffles after this?","Check, if I may.","I shall be taking this one, thank you."],
+['Captain Plank',{s:T4,h:'long',hc:'#2b2b2b',b:'full',m:'grin',g:'patch',t:'pirate',c:'#7a2323',k:'jacket'},'py','Plunders your pawns, matey.',"Ahoy! I be Captain Plank. Ready fer battle?","Yo ho ho! The treasure be mine!","Arr! Ye be the better captain today.","Check, ye landlubber!","Plunder! Pawns be me favourite!"],
+['Hootie',{s:T2,h:'curly',hc:'#8d6e63',m:'smile',g:'round',br:'k',c:'#6a8f5a',k:'v'},'pl','Wise-ish. Hoots at blunders.',"Hoo! Good evening. Shall we play?","Hoo hoo! Checkmate!","Hoo... a wise move indeed, yours.","Hoo! Check!","Hoo, a tasty pawn."],
+['Bolt',{s:T3,h:'short',hc:'#222222',m:'smile',g:'square',c:'#546e7a',k:'collar'},'rb','Calculates everything. Slowly.',"Let me run the numbers. Shall we?","Checkmate. Numbers don't lie.","Unexpected. Recalculating.","Check. My numbers say so.","Material up. Nice."],
+['Maya',{s:T5,h:'long',hc:'#1b1210',m:'smirk',t:'band',tc:'#e53935',c:'#fb8c00',k:'crew'},'ck','Fast, fearless, a little reckless.',"Let's go! No time to waste.","Checkmate! That was fun!","Whoa, nice. I got a bit reckless.","Check! Keep up!","Snatched! Too slow."],
+['Fennel',{s:T1,h:'quiff',hc:'#d9541e',b:'goatee',m:'smirk',br:'r',c:'#2f4858',k:'jacket'},'ck','Sneaky tricks and clever traps.',"Heh heh. Want to see a trick?","Checkmate! Tricked you, didn't I?","Hmph. You saw through me. Impressive.","Check! Sly, right?","Got it! I always get what I want."],
+['Professor Quill',{s:T1,h:'side',hc:'#eeeeee',b:'goatee',m:'smile',g:'round',c:'#7a5c3a',k:'jacket'},'pl','Explains exactly why you are losing.',"Welcome, student. Let us begin the lesson.","Checkmate. Note the mistakes for next time.","Remarkable! The student becomes the teacher.","Check. Observe how the bishop works.","Ah, the capture. A classic textbook idea."],
+['Zed',{s:T6,h:'mohawk',hc:'#111111',g:'shades',m:'smirk',c:'#7e57c2',k:'hoodie'},'ck','Trash talk champion.',"Yo. You're gonna need a miracle.","EZ. Checkmate. Say hi to the floor.","...I wasn't even trying. Run it back.","Check. Cry about it.","Sit down. That piece is mine."],
+['Luna',{s:T1,h:'long',hc:'#3b2f6b',t:'hood',tc:'#241f3d',m:'smile',c:'#241f3d',k:'hoodie'},'my','Plays by moonlight. Mysterious.',"The moon is bright tonight. Let us begin.","The moon was on my side. Checkmate.","You have a strong light, traveler.","The shadows say... check.","The moon claims this piece."],
+['Chef Marco',{s:T2,h:'short',hc:'#4a2c17',b:'must',m:'grin',t:'chef',c:'#f5f5f5',k:'collar'},'ch','Cooks up forks and double attacks.',"Benvenuto! Today's special: a good chess game!","Checkmate! Perfetto! Mamma mia!","Bravissimo! You cooked me!","Check! Hot and fresh, eh?","Mmm! A delicious capture!"],
+['Sir Barnaby',{s:T2,h:'short',hc:'#7b4a21',b:'must',t:'helm',m:'smile',c:'#8a96a3',k:'armor'},'pl','A knight of the long diagonal.',"Hail, friend! Let honour guide this game.","Checkmate! A noble battle.","I yield! Thou art a worthy foe.","Check! Defend thy king!","I claim this piece for the crown."],
+['Nova',{s:T4,h:'pony',hc:'#1b1b1b',g:'square',m:'smile',c:'#26a69a',k:'collar'},'rb','Calculates five moves ahead.',"Hello. I've already simulated our game.","Checkmate. As simulated.","A deviation I did not model. Well played.","Check. Escape probability: low.","Resource acquired."],
+['Dante',{s:T3,h:'side',hc:'#1b1b1b',b:'must',m:'flat',br:'a',c:'#3a2230',k:'jacket'},'cd','Cold, patient, unhurried.',"Let us see what you are made of.","Checkmate. Patience wins.","Well fought. I respect that.","Check.","Taken. Quietly."],
+['Ingrid',{s:T1,h:'long',hc:'#e8c872',t:'crown',m:'smirk',c:'#4a6fa5',k:'v'},'cd','The queen of the endgame.',"Bow your head. Or at least, your king.","Checkmate. Long live the queen.","Well played. The throne is yours today.","Check. Kneel, king.","This piece joins my court."],
+['Kenji',{s:T2,h:'spiky',hc:'#111111',t:'band',tc:'#c62828',m:'flat',br:'a',c:'#222222',k:'crew'},'cd','Silent. Strikes fast.',"...Begin.","...Checkmate.","...Well played.","...Check.","...Taken."],
+['Madame Vega',{s:T2,h:'bun',hc:'#7a1f1f',t:'beret',tc:'#b3262e',m:'smirk',blush:1,c:'#5e2a4a',k:'v'},'ck','Elegant sacrifices, dramatic flair.',"Darling, you have chosen the wrong opponent.","Checkmate, mon cher. What a performance.","Magnifique! You have outdone me.","Check, darling. How dramatic!","Mine, darling. Do keep up."],
+['Oracle',{s:T4,h:'long',hc:'#d0d0d8',t:'hood',tc:'#4b2f8a',m:'smile',c:'#4b2f8a',k:'hoodie'},'my','Sees your plans before you do.',"I saw this game before it began.","As I foresaw. Checkmate.","Even I cannot see everything.","I saw this check three moves ago.","I knew you would leave it there."],
+['Rooke',{s:T5,h:'buzz',hc:'#111111',g:'square',m:'flat',br:'a',c:'#37474f',k:'jacket'},'rb','Never blunders twice.',"Opening book loaded. Begin.","Checkmate. Efficiency noted.","Loss noted. It will not repeat.","Check. Your king is exposed.","Captured."],
+['Viktor',{s:T2,h:'short',hc:'#777777',g:'shades',m:'flat',t:'ushanka',tc:'#5a5f66',c:'#33414d',k:'turtle'},'cd','Grinds you down, slowly.',"Let's play. I'm in no hurry.","Checkmate. Slow and certain.","You earned it. Good game.","Check. The pressure builds.","Another small step."],
+['Zara',{s:T5,h:'curly',hc:'#1a1a1a',g:'shades',m:'grin',c:'#d9577d',k:'crew'},'ck','Tactical wizard.',"Let's see if you can handle a real attack.","Checkmate! Tactics win games.","Wow. A sharp defence. Respect.","Check! The attack begins.","Boom! A tactic."],
+['Merlin',{s:T1,h:'long',hc:'#ededed',b:'long',t:'wiz',tc:'#5b3fa0',m:'smile',c:'#3a2f6b',k:'robe'},'my','Magic in the middlegame.',"Ah, a challenger. Let the magic begin.","Checkmate! A little magic, a little skill.","Remarkable. Even a wizard can lose.","Abracadabra: check!","Poof! That piece vanishes."],
+['Shadow',{s:T3,h:'short',hc:'#0d0d0d',t:'hood',tc:'#15161c',m:'flat',br:'a',c:'#15161c',k:'hoodie'},'cd',"You never see it coming.","You won't see my moves coming.","Checkmate. You never had a chance.","Impressive. You saw me.","Check. From the dark.","Gone. Like a shadow."],
+['Duke Ironclad',{s:T3,h:'short',hc:'#5a3a1a',b:'full',t:'helm',m:'flat',c:'#4a5568',k:'armor'},'cd','Unbreakable defence.',"Prepare to break against my walls.","Checkmate. The walls held.","The walls fell. A rare thing.","Check! The siege begins.","A defender falls."],
+['Cassandra',{s:T4,h:'wavy',hc:'#222222',t:'crown',m:'smirk',c:'#7a2c4a',k:'v'},'my','Predicts the future. Correctly.',"I already know how this ends.","Checkmate. I did warn you.","How? I did not see this.","Check. I warned you.","I knew you would leave it hanging."],
+['Titan',{s:T6,h:'bald',b:'full',bc:'#1a1a1a',m:'flat',br:'a',c:'#e5b94a',k:'crew',wide:1},'rb','Millions of lines. Zero mercy.',"Let's go. I've seen every opening.","Checkmate. Ninety-nine percent.","Impressive. Truly.","Check. No escape squares.","Removed."],
+['Grim',{s:'#e8e1d6',h:'long',hc:'#111111',t:'hood',tc:'#201a22',m:'flat',x:'s',br:'a',c:'#201a22',k:'hoodie'},'cd','The reaper of pawns.',"Your time has come. Or at least your king's.","Checkmate. Everything ends.","You cheated death. This time.","Check. Death approaches.","Another soul. Another piece."],
+['Eclipse',{s:T6,h:'long',hc:'#0d0d12',e:'#f5d742',m:'smirk',c:'#4b2b73',k:'v'},'my','Darkens the board.',"The sun dims when I play.","Checkmate. The light fades.","The sun returns. Well played.","Check. Darkness falls.","Taken. Into the shadow."],
+['Nikolai',{s:T1,h:'side',hc:'#9a9a9a',b:'full',m:'flat',c:'#37424f',k:'jacket'},'cd','Old-school grandmaster.',"We shall play. Quietly. Carefully.","Checkmate. Chess is simple, no?","Good. You play like a master.","Check. Quietly.","A small material gain."],
+['Aurora',{s:T1,h:'long',hc:'#f2e6b8',t:'halo',m:'smile',c:'#b8dcff',k:'crew'},'pl','Calm, perfect and merciless.',"Welcome. Let us play beautifully.","Checkmate. A beautiful game.","What a beautiful loss. Thank you.","Check, with all due grace.","I will take this, gracefully."],
+['Doctor Vale',{s:T2,h:'side',hc:'#f0f0f0',g:'round',m:'flat',br:'a',c:'#e0e0e0',k:'collar'},'rb','Solved chess. Forgot mercy.',"I have already solved this game.","Checkmate. As predicted.","Impossible. Well played.","Check. This was inevitable.","Asset acquired."],
+['Caissa',{s:T4,h:'long',hc:'#c9a227',t:'crown',m:'smile',e:'#3b82c4',c:'#caa24d',k:'v'},'cd','Goddess of chess. Final boss.',"Mortal, you dare challenge me? Come.","Checkmate. The goddess is pleased.","Magnificent. You have earned my respect.","Check. Even gods fear a king hunt.","Taken. The board is mine."]
 ];
-const ARCH2={
-ch:{open:["Here we go! First move!","Ooh, which piece should I move?"],castle:["Castle time! Choo choo!","King goes in the safe house!"],promote:["I made a queen! So cool!","Look, my pawn grew up!"],think:["Hmm, let me think...","Um... where does this one go?"]},
-lz:{open:["Okay... moving a pawn. Effort.","First move. Don't rush me."],castle:["Tucking in the king. Cozy.","Castle: a nice place to nap."],promote:["A queen. More work for me.","Pawn promoted. Fancy."],think:["Hmm... zzz... oh, my move.","Give me a second..."]},
-ck:{open:["Watch and learn.","Let's make this quick."],castle:["King's safe. Now I attack.","Castled. Your turn to panic."],promote:["Say hello to my new queen.","Promoted. Obviously."],think:["Let me pick the best move. Obviously.","Hm, so many winning options."]},
-pl:{open:["I shall begin modestly.","A classical opening, if you please."],castle:["A little safety first.","Castling, with your permission."],promote:["A new queen joins the board.","Promotion! How delightful."],think:["Allow me a moment.","Let me consider this carefully."]},
-py:{open:["Hoist the sails!","Cast off, me hearties!"],castle:["Hide the king in the hold!","Battening down the hatches!"],promote:["A pawn made admiral! Arr!","Behold, me new queen!"],think:["Arr, let me chart a course...","Hmm, where be the treasure?"]},
-rb:{open:["OPENING BOOK LOADED.","EXECUTING FIRST MOVE."],castle:["KING SAFETY PROTOCOL ENGAGED.","CASTLING SEQUENCE COMPLETE."],promote:["PAWN UPGRADED TO QUEEN.","PROMOTION COMPLETE."],think:["PROCESSING...","COMPUTING BEST MOVE..."]},
-my:{open:["The first step of a long journey.","The game begins as foretold."],castle:["The king retreats behind stone.","A fortress rises."],promote:["A humble pawn ascends.","From pawn to queen. As foretold."],think:["The pieces whisper...","Let me read the board."]},
-cd:{open:["Opening.","The first move sets the tone."],castle:["The king is safe.","Castled."],promote:["A new queen.","Promotion. As planned."],think:["Calculating.","One moment."]}};
-for(const k in ARCH2)Object.assign(ARCH[k],ARCH2[k]);
+const ARCH3={
+ch:{checked:["Eek! Check! Where does my king go?","Hey! That's scary!"],chat:["This is so much fun!","Chess is the best game ever!"]},
+lz:{checked:["Ugh. Fine. Moving the king.","Check? Rude. I was relaxing."],chat:["...is it my turn already?","Mmm. Chess is tiring."]},
+ck:{checked:["Cute. Check. Won't help you.","Annoying. I'll deal with it."],chat:["This is too easy.","You're doing... okay. For you."]},
+pl:{checked:["Ah, check. Well found.","A bold check. I shall respond."],chat:["A lovely position, don't you think?","I'm enjoying this game."]},
+py:{checked:["Arr! Ye threaten me captain!","Shiver me timbers, check!"],chat:["The seas be rough today!","Arr, a fine battle this be!"]},
+rb:{checked:["Check detected. Responding.","Your check was in my analysis. Barely."],chat:["Position evaluation updating.","Interesting structure."]},
+my:{checked:["The omen of check. I see it.","Your king-hunt begins early."],chat:["The pieces shift like the tides.","I can feel the position changing."]},
+cd:{checked:["A check. Predictable.","Noted. I'll respond."],chat:["Stay focused.","Every move counts."]}};
+for(const k in ARCH3)Object.assign(ARCH[k],ARCH3[k]);
 BOTS.forEach((b,i)=>{b.id=i;b.name=b[0];b.sp=b[1];b.a=b[2];b.tag=b[3];b.e=Math.round((100+i*3100/(BOTS.length-1))/50)*50;
  b.L={hello:[b[4]],win:[b[5]],lose:[b[6]],check:[b[7]],capture:[b[8]]}});
-/* vector avatars drawn from a short spec: kind,main,second,hair,hat,accessory,mouth,background */
-function botAv(sp){const[k,c1,c2,st,hat,ac,mo,bg]=sp.split(',');let s='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" fill="'+bg+'"/>';
- const E=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||2.2)+'" fill="#222"/>',D='#222';let eyes=E(25.5,33)+E(38.5,33);
- s+='<path d="M6 64c0-11 11-16 26-16s26 5 26 16z" fill="#000" opacity=".22"/>';
- if(k=='h'){if(st=='l')s+='<rect x="13" y="15" width="38" height="42" rx="17" fill="'+c2+'"/>';
-  s+='<circle cx="16.5" cy="35" r="3.5" fill="'+c1+'"/><circle cx="47.5" cy="35" r="3.5" fill="'+c1+'"/><ellipse cx="32" cy="33" rx="15" ry="17" fill="'+c1+'"/>';
-  if(st=='s'||st=='l'||st=='b'||st=='k'||st=='c')s+='<path d="M16.5 31C16 19 23 14 32 14s16 5 15.5 17c-3-6-8-9-15.5-9s-12.500 3-15.5 9z" fill="'+c2+'"/>';
-  if(st=='b')s+='<circle cx="32" cy="11" r="6" fill="'+c2+'"/>';if(st=='k')s+='<path d="M17 22l3-11 6 8 6-10 6 10 6-8 3 11z" fill="'+c2+'"/>';
-  if(st=='c')for(const x of[20,26,32,38,44])s+='<circle cx="'+x+'" cy="17" r="5" fill="'+c2+'"/>'}
- else if(k=='cat'){s+='<path d="M14 30l2-17 12 8zM50 30l-2-17-12 8z" fill="'+c1+'"/><path d="M18 26l1-8 6 4zM46 26l-1-8-6 4z" fill="'+c2+'"/><ellipse cx="32" cy="36" rx="19" ry="16" fill="'+c1+'"/><path d="M32 38l-2.500-2h5z" fill="'+c2+'"/><path d="M10 38h10M10 42l10-2M54 38H44M54 42l-10-2" stroke="'+D+'" stroke-width="1" opacity=".5"/>'}
- else if(k=='bear'){s+='<circle cx="17" cy="21" r="7" fill="'+c1+'"/><circle cx="47" cy="21" r="7" fill="'+c1+'"/><circle cx="17" cy="21" r="3.5" fill="'+c2+'"/><circle cx="47" cy="21" r="3.5" fill="'+c2+'"/><circle cx="32" cy="35" r="19" fill="'+c1+'"/><ellipse cx="32" cy="42" rx="8" ry="6" fill="'+c2+'"/><ellipse cx="32" cy="39.500" rx="2.800" ry="2" fill="'+D+'"/>'}
- else if(k=='robot'){s+='<path d="M32 18V9" stroke="#888" stroke-width="2"/><circle cx="32" cy="8" r="3.500" fill="'+c2+'"/><rect x="10" y="29" width="5" height="12" rx="2" fill="#777"/><rect x="49" y="29" width="5" height="12" rx="2" fill="#777"/><rect x="14" y="18" width="36" height="34" rx="7" fill="'+c1+'"/><rect x="19" y="27" width="26" height="12" rx="5" fill="#1b1f27"/>';eyes='<circle cx="26" cy="33" r="3.500" fill="'+c2+'"/><circle cx="38" cy="33" r="3.500" fill="'+c2+'"/>'}
- else if(k=='alien'){s+='<path d="M24 20L18 8M40 20l6-12" stroke="'+c1+'" stroke-width="2"/><circle cx="18" cy="8" r="3" fill="'+c2+'"/><circle cx="46" cy="8" r="3" fill="'+c2+'"/><ellipse cx="32" cy="35" rx="17" ry="19" fill="'+c1+'"/>';eyes='<ellipse cx="25" cy="34" rx="4.500" ry="7" transform="rotate(18 25 34)" fill="#111"/><ellipse cx="39" cy="34" rx="4.500" ry="7" transform="rotate(-18 39 34)" fill="#111"/><circle cx="23.500" cy="31" r="1.300" fill="#fff"/><circle cx="37.500" cy="31" r="1.300" fill="#fff"/>'}
- else if(k=='ghost'){s+='<path d="M14 55V31a18 18 0 0 1 36 0v24l-6-5-6 5-6-5-6 5-6-5z" fill="'+c1+'"/>';eyes='<ellipse cx="25.500" cy="31" rx="3" ry="4.500" fill="'+D+'"/><ellipse cx="38.500" cy="31" rx="3" ry="4.500" fill="'+D+'"/>'}
- else if(k=='owl'){s+='<path d="M15 24l-1-11 10 6zM49 24l1-11-10 6z" fill="'+c1+'"/><ellipse cx="32" cy="35" rx="19" ry="18" fill="'+c1+'"/><circle cx="24.500" cy="32" r="8" fill="'+c2+'"/><circle cx="39.500" cy="32" r="8" fill="'+c2+'"/><path d="M29.500 38h5l-2.500 5z" fill="#f2a33a"/>';eyes='<circle cx="25" cy="32" r="3.200" fill="'+D+'"/><circle cx="39" cy="32" r="3.200" fill="'+D+'"/>'}
- else if(k=='chick'){s+='<path d="M28 20l2-7 2 5 3-6 1 8z" fill="'+c1+'"/><circle cx="32" cy="36" r="18" fill="'+c1+'"/><path d="M28 39h8l-4 5z" fill="'+c2+'"/>'}
- else if(k=='fox'){s+='<path d="M10 20l12 8 10-3 10 3 12-8-4 24-18 12-18-12z" fill="'+c1+'"/><path d="M14 26l6 4-4 8zM50 26l-6 4 4 8zM22 46l10 6 10-6-10-4z" fill="'+c2+'"/><ellipse cx="32" cy="44" rx="2.800" ry="2.200" fill="'+D+'"/>'}
- else if(k=='frog'){s+='<ellipse cx="32" cy="40" rx="20" ry="14" fill="'+c1+'"/><circle cx="21" cy="26" r="9" fill="'+c1+'"/><circle cx="43" cy="26" r="9" fill="'+c1+'"/><circle cx="21" cy="26" r="5.500" fill="#fff"/><circle cx="43" cy="26" r="5.500" fill="#fff"/>';eyes='<circle cx="21.500" cy="26.500" r="2.800" fill="'+D+'"/><circle cx="42.500" cy="26.500" r="2.800" fill="'+D+'"/>'}
- else if(k=='skull'){s+='<path d="M14 34C14 20 22 14 32 14s18 6 18 20c0 6-3 9-6 11v7H20v-7c-3-2-6-5-6-11z" fill="'+c1+'"/><circle cx="25" cy="33" r="5" fill="'+D+'"/><circle cx="39" cy="33" r="5" fill="'+D+'"/><path d="M32 38l-2.500 5h5z" fill="'+D+'"/><path d="M26 47v5M32 47v5M38 47v5" stroke="'+D+'" stroke-width="1.400"/>';eyes=''}
- s+=eyes;
- if(k!='skull'&&k!='robot'){const brow=mo=='m'||mo=='u';if(brow)s+='<path d="M21 27l8 2.500M43 27l-8 2.500" stroke="'+D+'" stroke-width="2" stroke-linecap="round"/>'}
- const my=k=='frog'?48:k=='robot'?45:43;
- if(mo=='s')s+='<path d="M26 '+my+'q6 5 12 0" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
- else if(mo=='g')s+='<path d="M25 '+(my-1)+'h14q-1 8-7 8t-7-8z" fill="#7a1f1f"/><path d="M26 '+(my-1)+'h12v2.500H26z" fill="#fff"/>';
- else if(mo=='f')s+='<path d="M27 '+(my+1)+'h10" stroke="'+D+'" stroke-width="2" stroke-linecap="round"/>';
- else if(mo=='m')s+='<path d="M27 '+(my+2)+'q6 2 11-2.500" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
- else if(mo=='o')s+='<ellipse cx="32" cy="'+(my+1)+'" rx="3" ry="4" fill="'+D+'"/>';
- else if(mo=='u')s+='<path d="M26 '+(my+4)+'q6-5 12 0" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
- if(ac=='blush')s+='<circle cx="20" cy="40" r="3.500" fill="#ff7a8a" opacity=".45"/><circle cx="44" cy="40" r="3.500" fill="#ff7a8a" opacity=".45"/>';
- if(ac=='glass')s+='<circle cx="25.500" cy="33" r="5.500" fill="#fff" fill-opacity=".15" stroke="'+D+'" stroke-width="1.600"/><circle cx="38.500" cy="33" r="5.500" fill="#fff" fill-opacity=".15" stroke="'+D+'" stroke-width="1.600"/><path d="M31 33h2" stroke="'+D+'" stroke-width="1.600"/>';
- if(ac=='shade')s+='<path d="M18 30h12v6c0 2-2 3-6 3s-6-1-6-3zM34 30h12v6c0 2-2 3-6 3s-6-1-6-3z" fill="#111"/><path d="M30 31h4" stroke="#111" stroke-width="2"/>';
- if(ac=='mono')s+='<circle cx="38.500" cy="33" r="5.500" fill="#fff" fill-opacity=".2" stroke="#d4a72c" stroke-width="1.600"/><path d="M44 36l5 12" stroke="#d4a72c" stroke-width="1"/>';
- if(ac=='patch')s+='<path d="M16 24l32 12" stroke="#111" stroke-width="1.500"/><ellipse cx="38.500" cy="33" rx="5.500" ry="5" fill="#111"/>';
- if(ac=='must')s+='<path d="M32 41c-3-3-9-3-11 0 4 1 8 1 11 0 3 1 7 1 11 0-2-3-8-3-11 0z" fill="'+c2+'"/>';
- if(ac=='beard')s+='<path d="M17 40c0 12 7 17 15 17s15-5 15-17c-3 5-7 6-15 6s-12-1-15-6z" fill="'+c2+'"/>';
- if(hat=='top')s+='<rect x="22" y="3" width="20" height="14" fill="#222"/><rect x="16" y="16" width="32" height="4" rx="2" fill="#222"/><rect x="22" y="12" width="20" height="3" fill="#c0392b"/>';
- if(hat=='wiz')s+='<path d="M33 -3L17 20h30z" fill="#5b3fa0"/><rect x="13" y="18" width="38" height="4" rx="2" fill="#5b3fa0"/><circle cx="31" cy="11" r="2" fill="#ffd54a"/>';
- if(hat=='pir')s+='<path d="M10 21c4-11 13-14 22-14s18 3 22 14c-8-4-13-4-22-4s-14 0-22 4z" fill="#222"/><circle cx="32" cy="13" r="3" fill="#eee"/>';
- if(hat=='cap')s+='<path d="M16 24a16 15 0 0 1 32 0z" fill="#2f80c8"/><rect x="30" y="21" width="26" height="4" rx="2" fill="#1d5f99"/>';
- if(hat=='crown')s+='<path d="M20 20l-3-13 9 6 6-10 6 10 9-6-3 13z" fill="#f1c40f"/><circle cx="32" cy="9" r="1.500" fill="#c0392b"/>';
- if(hat=='helm')s+='<path d="M15 36V22a17 17 0 0 1 34 0v14h-5V25H20v11z" fill="#9aa3ab"/><path d="M30 5h4v8h-4z" fill="#c0392b"/>';
- if(hat=='hood')s+='<path d="M10 44C8 24 18 10 32 10s24 14 22 34h-8c0-14-5-22-14-22s-14 8-14 22z" fill="#4a4a55"/>';
- if(hat=='bow')s+='<path d="M32 17l-10-6v12zM32 17l10-6v12z" fill="#ff6fa3"/><circle cx="32" cy="17" r="3" fill="#e04884"/>';
- if(hat=='band')s+='<rect x="16" y="22" width="32" height="4" fill="#e53935"/><path d="M47 24l8 4-8 1z" fill="#e53935"/>';
- if(hat=='beret')s+='<ellipse cx="34" cy="17" rx="17" ry="6" fill="#b3262e"/><circle cx="34" cy="10" r="2" fill="#b3262e"/>';
- if(hat=='chef')s+='<circle cx="22" cy="13" r="7" fill="#fff"/><circle cx="32" cy="9" r="8" fill="#fff"/><circle cx="42" cy="13" r="7" fill="#fff"/><rect x="20" y="15" width="24" height="6" fill="#fff"/>';
- if(hat=='halo')s+='<ellipse cx="32" cy="9" rx="12" ry="3.500" fill="none" stroke="#ffd54a" stroke-width="2.500"/>';
- return s+'</svg>'}
+/* illustrated portraits: head and shoulders, drawn from a small spec object */
+function _mx(c,t,a){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(c),y=p(t);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*a).toString(16).padStart(2,'0')).join('')}
+const _dk=(c,a)=>_mx(c,'#000000',a),_lt=(c,a)=>_mx(c,'#ffffff',a);
+function botAv(o){const S=o.s,Sd=_dk(S,.16),Ss=_dk(S,.3),H=o.hc||'#3a2a1c',Hl=_lt(H,.25),Hd=_dk(H,.3),C=o.c||'#5a6b7d',Cd=_dk(C,.22),Cl=_lt(C,.18),B=o.bc||H,TC=o.tc||'#2f80c8',EC=o.e||'#3b2a1c',LIP=_dk('#e08a7a',o.s=='#5e3924'||o.s=='#80502f'?.25:0),INK=_dk(H,.55);
+ const P=(d,f,x)=>'<path d="'+d+'" fill="'+f+'"'+(x||'')+'/>',E=(cx,cy,rx,ry,f,x)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"'+(x||'')+'/>',L=(d,s,w,x)=>'<path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(x||'')+'/>';
+ let back='',body='',face='',hairF='',top='';
+ const hs=o.h||'short';
+ /* hair back layer */
+ if(hs=='long'||hs=='wavy')back+=P('M27 46C21 20 36 10 50 10C64 10 79 20 73 46L77 84L23 84Z',H)+P('M27 60C25 72 26 80 23 84L34 84Z M73 60C75 72 74 80 77 84L66 84Z',Hd,' opacity=".35"');
+ if(hs=='afro')back+=E(50,34,30,29,H)+E(50,34,30,29,Hl,' opacity=".08"');
+ if(hs=='bun')back+=E(50,11,8.5,7.5,H)+L('M44 10C47 7 53 7 56 10',Hl,1.2,' opacity=".6"');
+ if(hs=='pony')back+=P('M68 28C84 26 90 44 82 60C80 52 78 44 70 40Z',H);
+ /* body */
+ const k=o.k||'crew';
+ body+=P('M5 100C5 84 20 76 42 74L58 74C80 76 95 84 95 100Z',C)+P('M5 100C5 90 10 84 18 80L26 100Z M95 100C95 90 90 84 82 80L74 100Z',Cd,' opacity=".5"');
+ body+=P('M43 60L43 78Q50 83 57 78L57 60Z',Sd);
+ if(k=='crew')body+=P('M40 74Q50 90 60 74Q50 80 40 74Z',Sd)+L('M39 74Q50 88 61 74',Cd,3.2)+L('M39 74Q50 86 61 74',Cl,1,' opacity=".5"');
+ if(k=='v')body+=P('M40 74L50 94L60 74Q50 80 40 74Z',Sd)+L('M40 74L50 94L60 74',Cd,3.4)+L('M38 75L50 97',Cl,1,' opacity=".4"');
+ if(k=='turtle')body+=P('M39 64Q50 70 61 64L62 80Q50 87 38 80Z',C)+L('M39 70Q50 76 61 70',Cd,1.5)+L('M38.5 75Q50 82 61.5 75',Cd,1.5)+L('M39 65Q50 71 61 65',Cl,1.2,' opacity=".5"');
+ if(k=='collar')body+=P('M40 74Q50 90 60 74Q50 80 40 74Z',Sd)+P('M39 71L49 88L42 90Z',_lt(C,.55))+P('M61 71L51 88L58 90Z',_lt(C,.55))+P('M49 86L51 86L52 100L48 100Z',Cd);
+ if(k=='jacket')body+=P('M40 74Q50 90 60 74Q50 80 40 74Z',Sd)+P('M42 75L50 100L58 75L50 86Z','#f4f1ea')+P('M36 76L47 100L40 100L30 82Z M64 76L53 100L60 100L70 82Z',Cl,' opacity=".6"')+L('M36 76L47 100M64 76L53 100',Cd,1.4);
+ if(k=='hoodie')body+=P('M33 66Q50 90 67 66L72 80Q50 100 28 80Z',Cd)+P('M36 68Q50 86 64 68Q50 82 36 68Z',Sd)+L('M45 84L44 98M55 84L56 98',Cl,1.6,' opacity=".6"');
+ if(k=='scarf')body+=P('M32 68Q50 84 68 68L72 82Q50 98 28 82Z',TC)+L('M34 76Q50 90 66 76',_dk(TC,.3),1.6);
+ if(k=='robe')body+=P('M40 74Q50 90 60 74Q50 80 40 74Z',Sd)+L('M40 74Q50 90 60 74',_dk(C,.4),3.4)+'<circle cx="24" cy="92" r="1.6" fill="#ffd54a"/><circle cx="76" cy="90" r="1.6" fill="#ffd54a"/><circle cx="50" cy="98" r="1.6" fill="#ffd54a"/>';
+ if(k=='armor')body=P('M5 100C5 84 20 76 42 74L58 74C80 76 95 84 95 100Z','#8a96a3')+P('M12 100C12 88 22 82 34 80L40 100Z M88 100C88 88 78 82 66 80L60 100Z','#aab4bf')+P('M40 74Q50 82 60 74L62 100L38 100Z','#5d6672')+L('M50 78V100','#cfd6de',1.6)+P('M43 60L43 78Q50 83 57 78L57 60Z',Sd);
+ /* head */
+ const wide=o.wide?1.12:1;
+ face+=E(31.5,47,3.4,5.2,S)+E(68.5,47,3.4,5.2,S)+E(31.5,47,1.4,3,Sd)+E(68.5,47,1.4,3,Sd);
+ face+=P('M31 42C31 26 39 20 50 20C61 20 69 26 69 42C69 57 61 68 50 68C39 68 31 57 31 42Z',S);
+ face+=P('M31 42C31 54 36 63 44 67C36 64 32 56 31 48Z',Ss,' opacity=".35"')+P('M69 42C69 54 64 63 56 67C64 64 68 56 69 48Z',Ss,' opacity=".25"');
+ face+=E(50,61,9,3,Sd,' opacity=".25"');
+ if(o.blush)face+=E(37,54,4.6,3,'#ff6b6b',' opacity=".28"')+E(63,54,4.6,3,'#ff6b6b',' opacity=".28"');
+ if(o.freck)for(const[x,y]of[[39,51],[42,53],[37,53],[58,51],[61,53],[63,53]])face+='<circle cx="'+x+'" cy="'+y+'" r=".8" fill="'+Ss+'"/>';
+ /* beard */
+ const bd=o.b;
+ if(bd=='full')face+=P('M31 46C30 62 39 74 50 74C61 74 70 62 69 46C66 54 62 53 58 52C54 56 46 56 42 52C38 53 34 54 31 46Z',B)+P('M38 66C44 72 56 72 62 66',_lt(B,.2),' opacity=".25"');
+ if(bd=='long')face+=P('M31 46C28 70 40 94 50 96C60 94 72 70 69 46C66 54 62 53 58 52C54 56 46 56 42 52C38 53 34 54 31 46Z',B)+L('M42 74Q50 90 50 94M58 74Q52 90 50 94',_lt(B,.25),1.2,' opacity=".6"');
+ if(bd=='stub')face+=P('M31 46C30 62 39 74 50 74C61 74 70 62 69 46C66 54 62 53 58 52C54 56 46 56 42 52C38 53 34 54 31 46Z','#000',' opacity=".22"');
+ if(bd=='goatee')face+=P('M43 62C44 72 56 72 57 62C54 65 46 65 43 62Z',B);
+ /* mouth */
+ const m=o.m||'smile',ML=bd=='full'||bd=='long'?_lt(LIP,.2):LIP;
+ if(m=='smile')face+=L('M42.500 59Q50 66 57.500 59',_dk(LIP,.45),1.9)+L('M44 61.500Q50 65 56 61.500',ML,1.3,' opacity=".7"');
+ else if(m=='open')face+=P('M41.500 58.500Q50 69 58.500 58.500Q50 61 41.500 58.500Z','#5e1f22')+P('M42.500 58.800Q50 61.200 57.500 58.800L57 60.600Q50 63 43 60.600Z','#fff')+E(50,64.500,4.200,1.800,'#d8584f');
+ else if(m=='grin')face+=P('M40.500 58Q50 70 59.500 58Q50 61.500 40.500 58Z','#fff',' stroke="'+_dk(LIP,.5)+'" stroke-width="1"')+L('M40.500 58Q50 70 59.500 58',_dk(LIP,.55),1.4);
+ else if(m=='smirk')face+=L('M43.500 61Q50 62.500 57 58',_dk(LIP,.45),1.9)+L('M57 58l1.800-1.200',_dk(S,.25),1.1);
+ else if(m=='flat')face+=L('M44 61H56',_dk(LIP,.5),2);
+ else if(m=='frown')face+=L('M43.500 63Q50 58.500 56.500 63',_dk(LIP,.5),1.9);
+ else if(m=='o')face+=E(50,62,3,3.800,'#5e1f22');
+ if(bd=='must'||bd=='goatee'||bd=='long'||bd=='full'){face+=P('M39 58C43 54 48 56.500 50 57.500C52 56.500 57 54 61 58C57 61.500 52 59 50 59C48 59 43 61.500 39 58Z',B)}
+ /* nose */
+ face+=P('M48.500 45C47 53 44.500 55.500 46.500 57.500C48.500 59 51.500 59 53.500 57.500C55.500 55.500 53 53 51.500 45Z',_dk(S,.1))+E(50,57,3.600,2.200,_lt(S,.05))+L('M46.800 57Q48 59 50 59Q52 59 53.200 57',Ss,1.1,' opacity=".6"');
+ if(o.nose)face+='<circle cx="50" cy="56.500" r="4.600" fill="'+o.nose+'"/><circle cx="48.600" cy="55" r="1.300" fill="#fff" opacity=".5"/>';
+ /* eyes */
+ const ex=o.x||'n';
+ for(const sx of[42,58]){
+  if(ex=='h')face+=L('M'+(sx-4)+' 46Q'+sx+' 40.500 '+(sx+4)+' 46',INK,2);
+  else{const rr=ex=='w'?3.600:3.100;face+=E(sx,45,4,rr,'#fff')+'<circle cx="'+sx+'" cy="45" r="'+(ex=='w'?2.600:2.300)+'" fill="'+EC+'"/><circle cx="'+sx+'" cy="45" r="1.100" fill="#000"/><circle cx="'+(sx+.9)+'" cy="44" r=".7" fill="#fff"/>';
+   face+=L('M'+(sx-4.300)+' 45Q'+sx+' '+(ex=='w'?39.500:41)+' '+(sx+4.300)+' 45',INK,1.5);
+   if(ex=='s')face+=P('M'+(sx-4.200)+' 44.500Q'+sx+' 38 '+(sx+4.200)+' 44.500L'+(sx+4.200)+' 45.800Q'+sx+' 43.500 '+(sx-4.200)+' 45.800Z',S)+L('M'+(sx-4.200)+' 45.500Q'+sx+' 43.500 '+(sx+4.200)+' 45.500',INK,1.6)}}
+ /* brows */
+ const br=o.br||'n',bw=br=='k'?3.400:2.200;
+ if(br=='n'||br=='k'||br=='f')face+=L('M37 39.500Q42 '+(br=='f'?39.500:37)+' 47 39',INK,bw)+L('M53 39Q58 '+(br=='f'?39.500:37)+' 63 39.500',INK,bw);
+ if(br=='a')face+=L('M37 37.500L47 40.500',INK,3)+L('M63 37.500L53 40.500',INK,3);
+ if(br=='r')face+=L('M37 39.500Q42 37 47 39',INK,2.400)+L('M53 36Q58 33.500 63 36.500',INK,2.400);
+ /* hair front */
+ const fr={
+ short:P('M31 44C28 24 39 15 50 15C62 15 72 24 69 44C66 33 60 28 50 28C40 28 34 33 31 44Z',H)+L('M38 22C44 18 54 18 61 22',Hl,1.6,' opacity=".6"'),
+ side:P('M30 46C26 24 38 13 52 14C65 15 73 26 69 46C67 35 62 28 54 27C46 32 38 32 30 46Z',H)+L('M36 22C44 15 56 15 64 21',Hl,1.6,' opacity=".55"'),
+ quiff:P('M30 44C25 22 35 9 52 9C67 9 75 22 70 44C67 33 62 27 52 27C42 27 34 33 30 44Z',H)+P('M38 16C44 4 60 4 66 15C58 11 46 11 38 16Z',Hl,' opacity=".35"'),
+ spiky:P('M30 44C27 30 30 24 33 22L33 12L40 20L44 8L50 18L56 8L60 20L67 12L67 22C71 26 72 34 70 44C66 34 60 28 50 28C40 28 34 34 30 44Z',H),
+ curly:[[34,24],[41,19],[50,17],[59,19],[66,24],[30,33],[70,33],[34,30],[66,30]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="7" fill="'+H+'"/>').join('')+P('M33 36C34 29 41 25 50 25C59 25 66 29 67 36C62 31 56 30 50 30C44 30 38 31 33 36Z',H),
+ afro:P('M31 40C31 28 38 22 50 22C62 22 69 28 69 40C65 32 58 29 50 29C42 29 35 32 31 40Z',H),
+ long:P('M30 48C26 24 38 13 52 14C65 15 73 26 70 48C68 36 63 28 52 26C44 32 36 34 30 48Z',H)+L('M36 21C44 15 56 15 64 21',Hl,1.6,' opacity=".55"'),
+ wavy:P('M30 48C26 24 38 13 52 14C65 15 73 26 70 48C68 36 63 28 52 26C44 32 36 34 30 48Z',H)+L('M36 21C44 15 56 15 64 21',Hl,1.6,' opacity=".55"'),
+ bun:P('M31 44C28 24 39 16 50 16C62 16 72 24 69 44C66 33 60 28 50 28C40 28 34 33 31 44Z',H),
+ pony:P('M31 44C28 24 39 16 50 16C62 16 72 24 69 44C66 33 60 28 50 28C40 28 34 33 31 44Z',H)+L('M38 22C44 18 54 18 61 22',Hl,1.6,' opacity=".6"'),
+ buzz:P('M31 42C29 26 38 19 50 19C62 19 71 26 69 42C66 32 60 27 50 27C40 27 34 32 31 42Z',H,' opacity=".75"'),
+ mohawk:P('M44 30L44 6Q50 0 56 6L56 30Q50 24 44 30Z',H)+P('M31 38C32 30 38 27 44 28L44 32C38 31 34 33 31 38Z M69 38C68 30 62 27 56 28L56 32C62 31 66 33 69 38Z',H,' opacity=".55"'),
+ bald:P('M40 24C46 20 56 20 62 24',_lt(S,.35),' opacity=".7"').replace('fill="'+_lt(S,.35)+'"','fill="none" stroke="'+_lt(S,.4)+'" stroke-width="1.6"')
+ };hairF=fr[hs]||'';
+ /* glasses */
+ const g=o.g;
+ if(g=='round')top+='<circle cx="42" cy="45" r="6.600" fill="#fff" fill-opacity=".12" stroke="#2a2a2a" stroke-width="1.700"/><circle cx="58" cy="45" r="6.600" fill="#fff" fill-opacity=".12" stroke="#2a2a2a" stroke-width="1.700"/>'+L('M48.600 44.500Q50 43 51.400 44.500','#2a2a2a',1.500)+L('M35.400 44L31 43M64.600 44L69 43','#2a2a2a',1.500);
+ if(g=='square')top+='<rect x="34.500" y="39.500" width="14" height="11" rx="2.800" fill="#fff" fill-opacity=".12" stroke="#2a2a2a" stroke-width="1.700"/><rect x="51.500" y="39.500" width="14" height="11" rx="2.800" fill="#fff" fill-opacity=".12" stroke="#2a2a2a" stroke-width="1.700"/>'+L('M48.500 43.500H51.500','#2a2a2a',1.500)+L('M34.500 42L31 41M65.500 42L69 41','#2a2a2a',1.500);
+ if(g=='shades')top+=P('M33 41H49V47Q49 51.500 44 51.500H38Q33 51.500 33 47Z M51 41H67V47Q67 51.500 62 51.500H56Q51 51.500 51 47Z','#161616')+L('M49 42.500H51','#161616',2)+L('M33 42L31 41M67 42L69 41','#161616',1.800)+L('M36 43.500L40 43.500M54 43.500L58 43.500','#fff',1.200,' opacity=".35"');
+ if(g=='mono')top+='<circle cx="58" cy="45" r="6.800" fill="#fff" fill-opacity=".14" stroke="#d4a72c" stroke-width="1.700"/>'+L('M64 50Q68 60 64 74','#d4a72c',.9);
+ if(g=='patch')top+=L('M32 38L68 50','#161616',1.400)+E(42,45,6,5.400,'#161616');
+ if(g=='goggles')top+='<rect x="33" y="22" width="34" height="9" rx="4" fill="#3b3b44" transform="translate(0 -2)"/><circle cx="41" cy="24.500" r="5" fill="#8fd3f4" stroke="#2a2a2a" stroke-width="1.800"/><circle cx="59" cy="24.500" r="5" fill="#8fd3f4" stroke="#2a2a2a" stroke-width="1.800"/>';
+ /* hats */
+ const t=o.t;
+ if(t=='cap')top+=P('M30 36C29 20 39 13 50 13C61 13 71 20 70 36Z',TC)+P('M27 36L80 36Q78 41 62 39L28 39Z',_dk(TC,.2))+L('M50 14V35',_dk(TC,.25),1.2,' opacity=".5"')+'<circle cx="50" cy="13" r="1.800" fill="'+_dk(TC,.2)+'"/>';
+ if(t=='beanie')top+=P('M30 36C29 17 40 11 50 11C60 11 71 17 70 36Z',TC)+P('M29 31H71V38H29Z',_dk(TC,.18))+L('M36 31V38M43 31V38M50 31V38M57 31V38M64 31V38',_dk(TC,.4),1,' opacity=".6"')+'<circle cx="50" cy="9" r="5" fill="'+_lt(TC,.3)+'"/>';
+ if(t=='wiz')top+=P('M52 -6L33 30H67Z',TC)+P('M28 31Q50 40 72 31L70 36Q50 44 30 36Z',_dk(TC,.2))+P('M52 -6L58 12L46 12Z',_lt(TC,.15),' opacity=".4"')+'<circle cx="46" cy="22" r="2" fill="#ffd54a"/><circle cx="56" cy="14" r="1.500" fill="#ffd54a"/>';
+ if(t=='pirate')top+=P('M26 34C28 18 38 10 50 10C62 10 72 18 74 34C66 28 58 27 50 27C42 27 34 28 26 34Z','#1c1c1f')+P('M22 34Q50 24 78 34Q76 38 50 31Q24 38 22 34Z','#2a2a30')+'<circle cx="50" cy="20" r="3.400" fill="#eee"/><path d="M47.500 23L52.500 23" stroke="#1c1c1f" stroke-width="1.200"/>';
+ if(t=='crown')top+=P('M31 28L29 8L40 17L50 4L60 17L71 8L69 28Z','#f1c40f')+P('M31 28L69 28L69 32L31 32Z','#d4a017')+'<circle cx="50" cy="12" r="2.200" fill="#e53935"/><circle cx="35" cy="14" r="1.500" fill="#3b82c4"/><circle cx="65" cy="14" r="1.500" fill="#2e9e5b"/>';
+ if(t=='helm')top+=P('M29 46V28C29 14 39 8 50 8C61 8 71 14 71 28V46H65V30H35V46Z','#a7b1bc')+P('M44 8L56 8L56 30L44 30Z','#8a96a3')+P('M47 -2Q50 -6 53 -2L53 8L47 8Z','#c0392b')+L('M33 20Q40 12 50 12','#e9eef2',1.6,' opacity=".7"');
+ if(t=='hood')top+=P('M24 62C18 30 30 10 50 10C70 10 82 30 76 62L68 62C70 44 66 28 50 27C34 28 30 44 32 62Z',TC)+P('M32 62C30 44 34 30 50 29C50 29 40 34 38 62Z',_dk(TC,.3),' opacity=".4"');
+ if(t=='beret')top+=P('M26 30C28 16 40 12 52 14C66 14 76 22 72 32C62 28 40 26 26 30Z',TC)+'<circle cx="54" cy="11.500" r="2.200" fill="'+_dk(TC,.3)+'"/>';
+ if(t=='chef')top+='<circle cx="35" cy="16" r="9" fill="#fff"/><circle cx="50" cy="11" r="10" fill="#fff"/><circle cx="65" cy="16" r="9" fill="#fff"/>'+P('M32 18H68V32H32Z','#fff')+L('M36 24V30M44 22V30M56 22V30M64 24V30','#dcdcdc',1.2);
+ if(t=='halo')top+='<ellipse cx="50" cy="9" rx="14" ry="4" fill="none" stroke="#ffd54a" stroke-width="2.800"/><ellipse cx="50" cy="9" rx="14" ry="4" fill="none" stroke="#fff3b0" stroke-width="1" opacity=".7"/>';
+ if(t=='band')top+=P('M30 31C34 26 66 26 70 31L70 36C66 31 34 31 30 36Z',TC)+P('M69 32L80 38L76 41L67 36Z',TC);
+ if(t=='bow')top+=P('M50 22L36 14L36 30Z M50 22L64 14L64 30Z','#ff6fa3')+'<circle cx="50" cy="22" r="4" fill="#e04884"/>';
+ if(t=='ushanka')top+=P('M28 40C26 20 38 12 50 12C62 12 74 20 72 40L66 40L66 30C60 26 40 26 34 30L34 40Z',TC)+P('M26 44L34 44L34 30L26 32Z M74 44L66 44L66 30L74 32Z',_lt(TC,.15))+'<circle cx="50" cy="19" r="2.500" fill="#d4a72c"/>';
+ return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(-7.5 -4) scale(1.15)">'+back+body+face+hairF+top+'</g></svg>'}
 const ENG_AV='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" fill="#3b4048"/><g fill="none" stroke="#cfd6de" stroke-width="3.500" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M32 10v8M32 46v8M10 32h8M46 32h8M16.500 16.500l5.600 5.600M41.900 41.900l5.600 5.600M16.500 47.500l5.600-5.600M41.900 22.100l5.600-5.600"/></g></svg>';
 const HUM_AV='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" fill="#4a4845"/><circle cx="32" cy="25" r="10" fill="#cfcdca"/><path d="M12 58c0-12 9-18 20-18s20 6 20 18z" fill="#cfcdca"/></svg>';
 /* personality */
@@ -1325,8 +1430,8 @@ draw:["A draw. I'll take it, I guess.","Nobody wins... how boring."],
 time:["Tick tock... your clock is running!","Flag's falling!"],timewin:["Time! That's the game.","Your flag fell. Better luck next time!"],timelose:["My clock... I ran out of time!"],
 lv1:["I have no idea what I'm doing, but it's fun!","Random move go!","Let's see where this piece wanders."],
 idle:["Take your time... I have all day.","Still thinking? Me too, actually.","Tick tock...","Don't worry, I'm not going anywhere."],
-think:["Hmm, let me think...","Let me see...","Interesting position..."]};
-const MOOD={trap:'😏',check:'😈',capture:'😋',plan:'😏',open:'🙂',promote:'🤩',winning:'😎',losing:'😬',hurt:'😮',pointless:'🤨',good:'😮',lv1:'🤪',idle:'🥱',castle:'🙂',think:'🤔',win:'😎',lose:'😵',draw:'😐',hello:'👋',time:'⏰',timewin:'😎',timelose:'😵'};
+think:["Hmm, let me think...","Let me see...","Interesting position..."],checked:["Hey! Watch my king!","A check! I'll handle it."],chat:["Interesting game so far.","Good position."]};
+const MOOD={checked:'😮',chat:'🙂',trap:'😏',check:'😈',capture:'😋',plan:'😏',open:'🙂',promote:'🤩',winning:'😎',losing:'😬',hurt:'😮',pointless:'🤨',good:'😮',lv1:'🤪',idle:'🥱',castle:'🙂',think:'🤔',win:'😎',lose:'😵',draw:'😐',hello:'👋',time:'⏰',timewin:'😎',timelose:'😵'};
 let setup=std(),setupTurn='w',tool='wP',tab='play',sel=null,dropSel=null,flip=false,thinking=false,game=null,pre=[],view=null,an=null,TCAP=1e9,tcSel={k:'r10',m:10,inc:0};
 let els=Array(64).fill(null),sqEls=[];
 const T=(x,y)=>`translate(${x*100}%,${y*100}%)`;
@@ -1362,9 +1467,13 @@ setInterval(()=>{const g=game;if(!g||!g.clk||g.over||g.paused)return;const c=g.c
 /* ---------- bot chat ---------- */
 let moods={w:null,b:null},sayT={w:0,b:0},sayI={w:0,b:0},mT={w:0,b:0},idleT=0;
 const barOf=c=>c==(flip?'b':'w')?$('botbar'):$('topbar');
-function hideSay(c){clearTimeout(sayT[c]);clearInterval(sayI[c]);const bar=barOf(c);bar.querySelector('.say').classList.remove('on');bar.querySelector('.av').classList.remove('talk')}
-function hideAllSay(){hideSay('w');hideSay('b');for(const id of['topbar','botbar']){$(id).querySelector('.say').classList.remove('on');$(id).querySelector('.av').classList.remove('talk')}}
-function say(c,text){if(!chatOn(c))return;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
+const lastSay={w:'',b:''};
+const NEWLAY=()=>document.body.dataset.gt=='play'&&!document.body.classList.contains('fs')&&matchMedia('(max-width:980px) and (not ((orientation:landscape) and (max-height:520px)))').matches;
+function hideSay(c,force){clearTimeout(sayT[c]);clearInterval(sayI[c]);const bar=barOf(c),b=bar.querySelector('.say');bar.querySelector('.av').classList.remove('talk');
+ if(!force&&game&&game.persona&&game.persona[c]&&NEWLAY()){if(b.classList.contains('dots')){b.classList.remove('dots');if(lastSay[c])b.textContent=lastSay[c];else b.classList.remove('on')}return}
+ b.classList.remove('on')}
+function hideAllSay(){hideSay('w',1);hideSay('b',1);lastSay.w=lastSay.b='';for(const id of['topbar','botbar']){$(id).querySelector('.say').classList.remove('on');$(id).querySelector('.av').classList.remove('talk')}}
+function say(c,text){if(!chatOn(c))return;lastSay[c]=text;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
  clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.remove('dots');b.classList.add('on');b.textContent='';let i=0;av.classList.add('talk');
  sayI[c]=setInterval(()=>{b.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(sayI[c]);av.classList.remove('talk')}},22);
  sayT[c]=setTimeout(()=>hideSay(c),4200+text.length*22)}
@@ -1519,7 +1628,8 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   let said=false;
   if(last&&r.cls=='pointless'&&chance(.8)){sayK(side,'pointless');said=true}
   else if(last&&r.cls=='good'&&chance(.6)){sayK(side,'good');said=true}
-  else if(last&&last.cap&&val(last.cap)>=300&&r.cls!='blunder'&&chance(.85)){sayK(side,'hurt');said=true}
+  else if(last&&inCheck(g.s,side)&&chance(.7)){sayK(side,'checked');said=true}
+  else if(last&&last.cap&&val(last.cap)>=100&&r.cls!='blunder'&&chance(.7)){sayK(side,'hurt');said=true}
   if(!said){chance(.22)?sayK(side,'think'):dots(side);mood(side,'🤔',0)}
   const st0=g.sc[side],m=await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),score=lastScore;
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
@@ -1529,11 +1639,11 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
    g.sc[side]=score;
    const opp=side=='w'?'b':'w',cap=g.s.b[m.t]||m.ep,chk=inCheck(apply(g.s,m),opp);let k=null,ch=1;
    if(r.cls=='blunder'){k='trap';ch=.95}else if(chk){k='check';ch=.8}else if(m.pr)k='promote';
-   else if(m.cs){k='castle';ch=.7}else if(cap){k='capture';ch=.6}
+   else if(m.cs){k='castle';ch=.7}else if(cap){k='capture';ch=.8}
    else if(lv>=3&&st0!=null&&score-st0>=150&&score<2000){k='plan';ch=.9}
    else if(!g.hist.some(e=>e.col==side))k='open';
-   else if(lv==1){k='lv1';ch=.3}else if(score>400){k='winning';ch=.2}else if(score<-400){k='losing';ch=.2}
-   else if(g.clk&&g.clk[opp]<15000){k='time';ch=.3}
+   else if(lv==1){k='lv1';ch=.5}else if(score>400){k='winning';ch=.45}else if(score<-400){k='losing';ch=.45}
+   else if(g.clk&&g.clk[opp]<15000){k='time';ch=.3}else{k='chat';ch=.4}
    doMove(m,false);
    if(k&&chance(ch)&&!game.over)sayK(side,k);else{if(!game.over)hideSay(side);mood(side,null,0)}
   },left)},320)}
@@ -1587,7 +1697,7 @@ function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
   const pp=game.persona,pc=pp&&pp[c];
   if(pp){let h=bot?(pc?botAv(pc.sp):ENG_AV):HUM_AV;if(pc&&moods[c])h+='<i class="mb">'+moods[c]+'</i>';if(av._h!==h){av.innerHTML=h;av._h=h}}
   else{av._h=null;av.textContent=moods[c]||(bot?'🤖':(game.human=='both'?'👤':'🙂'))}
-  av.classList.toggle('pa',!!pp);av.classList.toggle('bot',bot);
+  av.classList.toggle('pa',!!pp);av.classList.toggle('bot',bot);bar.classList.toggle('hero',!!pc);
   av.classList.toggle('think',thinking&&!game.over&&game.s.turn==c&&bot);
   bar.querySelector('.nm').textContent=nm(c);bar.querySelector('.capt').innerHTML=capHTML(c);bar.querySelector('.vx').innerHTML=vxHTML(c)}refreshPockets()}
 function vxHTML(c){
@@ -1617,8 +1727,8 @@ function render(){
  const rv=!!game.over,H=game.hist,cur=view==null?H.length-1:view-1;let mh='';
  const cell=i=>{if(!H[i])return'<div></div>';const k=an&&an.cls[i],b=k?ico(k,18):'';return`<div data-k="${i+1}" class="${i==cur?'cur':''}">${esc(fogOn()&&H[i].col!==fogMe()?'· · ·':H[i].san)}${b}</div>`};
  for(let i=0;i<H.length;i+=2)mh+=`<div class="n">${i/2+1}</div>${cell(i)}${cell(i+1)}`;
- $('moves').innerHTML=mh;$('moves').classList.toggle('rv',rv);if(view==null)$('moves').scrollTop=1e9;
- $('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('undo').disabled=!!game.clk||thinking;const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
+ $('moves').innerHTML=mh;$('moves').classList.toggle('rv',rv);if(view==null){$('moves').scrollTop=1e9;$('moves').scrollLeft=1e9}
+ $('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('playfoot').classList.toggle('pf-idle',!!(game.idle||game.over));$('undo').disabled=!!game.clk||thinking;const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
  updAn();overlay()}
 function overlay(){const o=$('over');
  if(!game.over||game.dismissed||tab=='setup'||an){o.hidden=true;o.dataset.k='';return}
@@ -1921,7 +2031,7 @@ function setupErr(){const wk=setup.filter(p=>p=='wK').length,bk=setup.filter(p=>
  if(setup.some((p,i)=>p&&p[1]=='P'&&(i<8||i>55)))return"Pawns can't be on the first or last rank.";
  if(!$('illegal').checked&&$('variant').value!='fog'){const sv=FOG;FOG=false;const c=inCheck(newState(setup,setupTurn),setupTurn=='w'?'b':'w');FOG=sv;if(c)return'Illegal position: the side not to move is in check.'}return''}
 function updSetup(){const e=setupErr(),box=$('err');if(box.textContent!==e){box.textContent=e;if(e){box.style.animation='none';void box.offsetWidth;box.style.animation=''}}box.hidden=!e;$('start').disabled=!!e}
-function showTab(t){const was=tab;if(typeof PD!=='undefined'&&PD.active&&t!='pieces')pdExit();tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t==t));
+function showTab(t){const was=tab;document.body.dataset.gt=t;if(t!='play')document.body.classList.remove('opts');if(typeof PD!=='undefined'&&PD.active&&t!='pieces')pdExit();tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t==t));
  for(const x of['play','analysis','setup','puzzle','pieces'])$('t-'+x).hidden=x!=t;$('playfoot').hidden=t!='play';if(was=='puzzle'&&t!='puzzle'&&game&&game.puzzle){cancelPz();newGame();game.idle=true;game.started=false}if(t=='puzzle'&&was!='puzzle'&&!(game&&game.puzzle))startPuzzle();sel=null;
  if((t=='setup')!==(was=='setup')){if(t=='setup'){syncPieces(setup);updSetup()}else syncPieces((view==null?game.s:posAt(view)).b)}
  render()}
@@ -1964,6 +2074,31 @@ $('newg').onclick=playNow;
 {const mq=matchMedia('(max-width:900px)'),ls=matchMedia('(orientation:landscape) and (max-height:520px)');
  const place=()=>{const f=$('playfoot'),n=$('newg');if((mq.matches&&!ls.matches)||document.body.classList.contains('fs')){if(f.firstChild!==n)f.prepend(n)}else{const b=$('t-play');if(n.parentNode!==b)b.prepend(n)}};
  mq.addEventListener('change',place);ls.addEventListener('change',place);window.__placeNewg=place;place()}
+
+/* ---------- mobile board layout: bot portrait on top, move strip, bottom action row, Options sheet ---------- */
+{const IC={opt:'<path d="M4 7h16M4 12h16M4 17h16"/>',flag:'<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/>',undo:'<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>',flip:'<path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',draw:'<path d="M5 12h14M12 5v14" /><circle cx="12" cy="12" r="9"/>',an:'<path d="M5 20V10M12 20V4M19 20v-7"/>',play:'<path d="M7 4l13 8-13 8z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',chev:'<path d="M15 5l-7 7 7 7"/>',chev2:'<path d="M9 5l7 7-7 7"/>',bot:'<circle cx="12" cy="9" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>'};
+ const svg=(k,c)=>'<svg class="'+(c||'pf-ic')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+ const btns=document.querySelector('#playfoot .btns'),mk=(id,k,l)=>{const b=document.createElement('button');b.type='button';b.className='btn g pf';b.id=id;b.innerHTML=svg(k)+'<span>'+l+'</span>';return b};
+ btns.prepend(mk('optBtn','opt','Options'));btns.insertBefore(mk('hintBtn','bulb','Hint'),$('undo'));
+ for(const[id,k,l]of[['resign','flag','Resign'],['undo','undo','Take back'],['drawb','draw','Draw'],['flipb','flip','Flip'],['pause','an','Pause']]){const b=$(id);b.classList.add('pf');b.innerHTML=svg(k)+'<span>'+l+'</span>'}
+ $('fsBtn').classList.add('pf');$('fsBtn').innerHTML=svg('fs')+'<span>Full</span>';
+ $('mvPrev').innerHTML=svg('chev','mv-ic');$('mvNext').innerHTML=svg('chev2','mv-ic');
+ const sh=document.createElement('div');sh.className='sh-h';sh.innerHTML='<b>Options</b><button type="button" id="shX" aria-label="Close">'+svg('x','mv-ic')+'</button>';
+ const ac=document.createElement('div');ac.className='sh-acts';ac.innerHTML=[['shNew','play','New game'],['shFlip','flip','Flip board'],['shFs','fs','Full screen'],['shDraw','draw','Offer draw'],['shAn','an','Analyze game']].map(a=>'<button type="button" id="'+a[0]+'">'+svg(a[1])+'<span>'+a[2]+'</span></button>').join('');
+ const tp=$('t-play');tp.prepend(ac);tp.prepend(sh);
+ const bk=document.createElement('div');bk.id='optBack';document.body.appendChild(bk);
+ const close=()=>document.body.classList.remove('opts');
+ $('optBtn').onclick=()=>document.body.classList.toggle('opts');bk.onclick=close;$('shX').onclick=close;
+ document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});window.addEventListener('hashchange',close);
+ $('shNew').onclick=()=>{close();playNow()};$('shFlip').onclick=()=>{close();$('flipb').click()};$('shFs').onclick=()=>{close();$('fsBtn').click()};
+ $('shDraw').onclick=()=>{close();$('drawb').click()};$('shAn').onclick=()=>{close();const t=document.querySelector('.tab[data-t="analysis"]');if(t)t.click()};
+ $('hintBtn').onclick=async()=>{const g=game,b=$('hintBtn');if(!g||g.over||g.idle||thinking||g.human=='both'||g.human=='bots'||isBot(g.s.turn)||view!=null||!(g.v=='std'||g.v=='960')||g.fog||g.ill)return;
+  b.disabled=true;try{const r=await evalPos(g.s,500),m=r&&r.best;if(g===game&&m&&!g.over&&g.s.turn==g.human){marks=[{f:m.f,t:m.t,c:'#81b64c'}];drawMarks()}}catch(e){}b.disabled=false};
+ $('mvPrev').onclick=()=>{if(game&&game.over)goView((view==null?game.hist.length:view)-1);else $('moves').scrollLeft-=140};
+ $('mvNext').onclick=()=>{if(game&&game.over)goView((view==null?game.hist.length:view)+1);else $('moves').scrollLeft+=140};
+ const mqN=matchMedia('(max-width:980px) and (not ((orientation:landscape) and (max-height:520px)))');
+ const placeM=()=>{const m=$('moves'),on=mqN.matches&&!document.body.classList.contains('fs');if(on){if(m.parentNode!==$('mvSlot'))$('mvSlot').appendChild(m)}else if(m.parentNode!==tp)tp.insertBefore(m,$('pmnote'))};
+ mqN.addEventListener('change',placeM);new MutationObserver(placeM).observe(document.body,{attributes:true,attributeFilter:['class']});placeM();document.body.dataset.gt='play'}
 window.__botPlaying=()=>{try{return !!(game&&game.started&&!game.over&&!game.idle)}catch(e){return false}};
 function previewVar(){PREV960=null;newGame();game.idle=true;game.started=false;if(VAR=='960')PREV960={b:game.init.slice(),cf:Object.assign({},CF)};render()}
 $('variant').onchange=()=>{showVarNote();applyBlind();if(game&&(game.idle||game.over)&&tab=='play')previewVar()};showVarNote();
@@ -1977,9 +2112,9 @@ function uiMode(){const m=$('who').value;
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
 /* ---------- opponent picker (characters / engine / versus) ---------- */
 let SEL={tab:'char',char:3,as:'w',vs:{mode:'bots',w:2,b:12}};
-try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o&&['char','eng','vs'].includes(o.tab)){SEL.tab=o.tab;if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
+try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o&&['char','eng'].includes(o.tab)){SEL.tab=o.tab;if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
-const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab,char:SEL.char,as:SEL.as,vs:SEL.vs}))}catch(e){}};
+const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab=='vs'?'char':SEL.tab,char:SEL.char,as:SEL.as,vs:SEL.vs}))}catch(e){}};
 function chatOn(c){return $('chat').checked&&!(game&&game.persona&&!game.persona[c])}
 function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
 function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
@@ -3261,7 +3396,7 @@ const errText=e=>{const k='e_'+((e&&e.code)||'gen'),m=t(k);return m===k?t('e_gen
 const errHtml=e=>esc(errText(e))+(e&&e.raw?'<span class="sx-code">('+esc(e.raw)+')</span>':'');
 
 /* ---------- pages ---------- */
-const PAGES=['home','bots','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis'];
+const PAGES=['home','bots','versus','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis'];
 const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
 const R={};
 let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
@@ -3747,7 +3882,7 @@ function route(){
  $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&a.dataset.r==='bots'&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
  {const sd=$('#sxSide'),cu=sd&&$('[aria-current=page]',sd);if(cu&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=Math.max(0,cu.offsetLeft-70)}
- document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
 }
 window.addEventListener('hashchange',route);
 
@@ -4826,8 +4961,9 @@ X.R.home=(sub)=>{
  $$('.hm-bot',box).forEach(b=>b.onclick=()=>X.playBot(+b.dataset.e));
 };
 /* ---------- Bots page: pick an opponent, then go to the board ---------- */
-X.R.bots=()=>{
- const box=document.getElementById('pg-bots'),g=id=>document.getElementById(id);
+const botsPage=(kind)=>{
+ const VS=kind=='versus',box=document.getElementById('pg-'+kind),g=id=>document.getElementById(id);
+ if(VS)SEL.tab='vs';else if(SEL.tab=='vs')SEL.tab='char';syncSel();
  const GR=['New to Chess','Beginner','Casual','Intermediate','Club Player','Advanced','Expert','Master'];
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const chev='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -4839,45 +4975,49 @@ X.R.bots=()=>{
  let grid='';for(let k=0;k<GR.length;k++){grid+='<h3 class="bp-gh">'+GR[k]+'</h3><div class="bp-grid">'+BOTS.slice(k*5,k*5+5).map(b=>'<button type="button" class="bp-t" data-i="'+b.id+'" title="'+b.name+' · '+b.e+'" aria-label="'+b.name+', Elo '+b.e+'">'+botAv(b.sp)+'</button>').join('')+'</div>'}
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
  box.innerHTML='<div class="bp">'+
- '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Play with Bots</h1><span class="bp-sp"></span></div>'+
- '<div class="bp-modes" role="tablist"><button type="button" data-m="char">Characters</button><button type="button" data-m="eng">Engine</button><button type="button" data-m="vs">Versus</button></div>'+
- '<div id="bpChar"><div class="bp-hero"><span class="bp-hav" id="bpAv"></span><div class="bp-bub" id="bpBub"></div></div><div class="bp-nm"><b id="bpNm"></b><span id="bpEl"></span></div>'+grid+'</div>'+
- '<div id="bpEng" hidden><div class="bp-hero"><span class="bp-hav">'+ENG_AV+'</span><div class="bp-bub">Plain engine. No chat, no personality.</div></div><div class="bp-nm"><b>Engine</b><span id="bpEEl"></span></div>'+
-  '<div class="bp-card"><div class="bp-row"><span>Strength (Elo)</span><input type="number" id="bpEN" min="100" max="3200"></div><input type="range" id="bpER" min="100" max="3200" step="50"></div></div>'+
- '<div id="bpVs" hidden><div class="bp-card"><div class="bp-row"><span>Mode</span><select id="bpVm"><option value="bots">Bot vs Bot</option><option value="both">Human vs Human</option></select></div></div>'+
+ '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>'+(VS?'Versus':'Play with Bots')+'</h1><span class="bp-sp"></span></div>'+
+ (VS?'':'<div class="bp-modes" role="tablist"><button type="button" data-m="char">Characters</button><button type="button" data-m="eng">Engine</button></div>')+
+ (VS?'':'<div id="bpChar"><div class="bp-hero"><span class="bp-hav" id="bpAv"></span><div class="bp-bub" id="bpBub"></div></div><div class="bp-nm"><b id="bpNm"></b><span id="bpEl"></span></div>'+grid+'</div>'+
+ '<div id="bpEng" hidden><div class="bp-hero bp-eh"><span class="bp-hav">'+ENG_AV+'</span></div><div class="bp-nm"><b>Engine</b><span id="bpEEl"></span></div>'+
+  '<div class="bp-card"><div class="bp-row"><span>Strength (Elo)</span><input type="number" id="bpEN" min="100" max="3200"></div><input type="range" id="bpER" min="100" max="3200" step="50"></div></div>')+
+ (VS?'<div id="bpVs">':'')+(VS?'<div class="bp-card"><div class="bp-row"><span>Mode</span><select id="bpVm"><option value="bots">Bot vs Bot</option><option value="both">Human vs Human</option></select></div></div>'+
   '<div id="bpVbox">'+['w','b'].map(c=>'<div class="bp-card"><div class="bp-row"><span>'+(c=='w'?'White':'Black')+'</span><span class="bp-vr"><span class="bp-vav" id="bpV'+c+'a"></span><select id="bpV'+c+'">'+opts+'</select></span></div><div class="bp-row" id="bpV'+c+'r"><span>Engine Elo</span><input type="number" id="bpV'+c+'n" min="100" max="3200"></div></div>').join('')+'</div>'+
-  '<div class="small bp-hint" id="bpVh"></div></div>'+
+  '<div class="small bp-hint" id="bpVh"></div></div>':'')+
  '<div class="bp-bar"><div class="bp-op" id="bpOp" hidden><h4>Time control</h4><div class="bp-chips" id="bpTc">'+TCL.map(t=>'<button type="button" data-tc="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><h4>Variant</h4><select id="bpVar">'+VAR.map(v=>'<option value="'+v[0]+'">'+v[1]+'</option>').join('')+'</select></div>'+
   '<div class="bp-r1"><button type="button" class="bp-ob" id="bpOb">'+clk+'<span id="bpOt">Options</span>'+chev+'</button><span class="bp-sd" id="bpSd"><button type="button" data-s="w" aria-label="Play as White">'+king('w')+'</button><button type="button" data-s="r" aria-label="Random side"><b>?</b></button><button type="button" data-s="b" aria-label="Play as Black">'+king('b')+'</button></span></div>'+
   '<button type="button" class="bp-play" id="bpGo">Play</button></div></div>';
  const hello=b=>b.L.hello[0];
  const paint=()=>{
-  box.querySelectorAll('.bp-modes button').forEach(b=>b.classList.toggle('on',b.dataset.m==SEL.tab));
-  g('bpChar').hidden=SEL.tab!='char';g('bpEng').hidden=SEL.tab!='eng';g('bpVs').hidden=SEL.tab!='vs';g('bpSd').hidden=SEL.tab=='vs';
-  box.querySelectorAll('.bp-t').forEach(t=>t.classList.toggle('on',+t.dataset.i==SEL.char));
-  const b=BOTS[SEL.char];g('bpAv').innerHTML=botAv(b.sp);g('bpNm').textContent=b.name;g('bpEl').textContent=b.e;
-  box.querySelectorAll('#bpSd button').forEach(x=>x.classList.toggle('on',x.dataset.s==SEL.as));
-  const e1=clamp(g('eloN').value);g('bpEN').value=e1;g('bpER').value=e1;g('bpEEl').textContent=e1;
-  g('bpVm').value=SEL.vs.mode;g('bpVbox').hidden=SEL.vs.mode!='bots';
-  for(const c of['w','b']){const v=SEL.vs[c];g('bpV'+c).value=v;g('bpV'+c+'a').innerHTML=v==='e'?ENG_AV:botAv(BOTS[v].sp);g('bpV'+c+'r').hidden=v!=='e';g('bpV'+c+'n').value=clamp(g(c=='w'?'eloN':'eloN2').value)}
-  g('bpVh').textContent=SEL.vs.mode=='both'?'Two people share one board. Press Play to start.':'Pick any two bots (or the engine) and watch them play each other.';
+  if(!VS){
+   box.querySelectorAll('.bp-modes button').forEach(b=>b.classList.toggle('on',b.dataset.m==SEL.tab));
+   g('bpChar').hidden=SEL.tab!='char';g('bpEng').hidden=SEL.tab!='eng';
+   box.querySelectorAll('.bp-t').forEach(t=>t.classList.toggle('on',+t.dataset.i==SEL.char));
+   const b=BOTS[SEL.char];g('bpAv').innerHTML=botAv(b.sp);g('bpNm').textContent=b.name;g('bpEl').textContent=b.e;
+   const e1=clamp(g('eloN').value);g('bpEN').value=e1;g('bpER').value=e1;g('bpEEl').textContent=e1}
+  else{
+   g('bpVm').value=SEL.vs.mode;g('bpVbox').hidden=SEL.vs.mode!='bots';
+   for(const c of['w','b']){const v=SEL.vs[c];g('bpV'+c).value=v;g('bpV'+c+'a').innerHTML=v==='e'?ENG_AV:botAv(BOTS[v].sp);g('bpV'+c+'r').hidden=v!=='e';g('bpV'+c+'n').value=clamp(g(c=='w'?'eloN':'eloN2').value)}
+   g('bpVh').textContent=SEL.vs.mode=='both'?'Two people share one board. Press Play to start.':'Pick any two bots (or the engine) and watch them play each other.'}
+  g('bpSd').hidden=VS;box.querySelectorAll('#bpSd button').forEach(x=>x.classList.toggle('on',x.dataset.s==SEL.as));
   g('bpOt').textContent=(tcSel?TCL.find(t=>t[0]==tcSel.k)?TCL.find(t=>t[0]==tcSel.k)[1]:tcSel.m+' min':'No limit')+(g('variant').value=='std'?'':' · '+VAR.find(v=>v[0]==g('variant').value)[1]);
   box.querySelectorAll('#bpTc button').forEach(x=>x.classList.toggle('on',(tcSel?tcSel.k:'n')==x.dataset.tc));g('bpVar').value=g('variant').value};
- const say=()=>{const b=BOTS[SEL.char],e=g('bpBub');e.textContent=hello(b);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+ const say=()=>{const b=BOTS[SEL.char],e=g('bpBub');if(!e)return;e.textContent=hello(b);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
  const setE=(which,v)=>{v=clamp(v);const a=which=='w'?['elo','eloN']:['elo2','eloN2'];g(a[0]).value=v;g(a[1]).value=v;syncSel();paint()};
- box.querySelector('.bp-modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.tab=b.dataset.m;syncSel();paint();if(SEL.tab=='char')say()};
- box.querySelectorAll('.bp-t').forEach(t=>t.onclick=()=>{SEL.char=+t.dataset.i;syncSel();paint();say()});
+ if(!VS){
+  box.querySelector('.bp-modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.tab=b.dataset.m;syncSel();paint();if(SEL.tab=='char')say()};
+  box.querySelectorAll('.bp-t').forEach(t=>t.onclick=()=>{SEL.char=+t.dataset.i;syncSel();paint();say()});
+  g('bpEN').onchange=e=>setE('w',e.target.value);g('bpER').oninput=e=>{g('bpEN').value=e.target.value;g('bpEEl').textContent=e.target.value};g('bpER').onchange=e=>setE('w',e.target.value)}
+ else{
+  g('bpVm').onchange=e=>{SEL.vs.mode=e.target.value;syncSel();paint()};
+  for(const c of['w','b']){g('bpV'+c).onchange=e=>{SEL.vs[c]=e.target.value==='e'?'e':+e.target.value;syncSel();paint()};g('bpV'+c+'n').onchange=e=>setE(c,e.target.value)}}
  g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
- g('bpEN').onchange=e=>setE('w',e.target.value);g('bpER').oninput=e=>{g('bpEN').value=e.target.value;g('bpEEl').textContent=e.target.value};g('bpER').onchange=e=>setE('w',e.target.value);
- g('bpVm').onchange=e=>{SEL.vs.mode=e.target.value;syncSel();paint()};
- for(const c of['w','b']){g('bpV'+c).onchange=e=>{SEL.vs[c]=e.target.value==='e'?'e':+e.target.value;syncSel();paint()};g('bpV'+c+'n').onchange=e=>setE(c,e.target.value)}
  g('bpOb').onclick=()=>{const o=g('bpOp');o.hidden=!o.hidden;g('bpOb').classList.toggle('open',!o.hidden)};
  g('bpTc').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;const t=document.querySelector('#tcg [data-tc="'+b.dataset.tc+'"]');if(t)t.click();paint()};
  g('bpVar').onchange=e=>{const v=g('variant');v.value=e.target.value;v.dispatchEvent(new Event('change'));paint()};
  g('bpGo').onclick=()=>{syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
- paint();say();
- const on=box.querySelector('.bp-t.on');if(on&&SEL.tab=='char')setTimeout(()=>on.scrollIntoView({block:'center'}),60);
+ paint();if(!VS){say();const on=box.querySelector('.bp-t.on');if(on&&SEL.tab=='char')setTimeout(()=>on.scrollIntoView({block:'center'}),60)}
 };
+X.R.bots=()=>botsPage('bots');X.R.versus=()=>botsPage('versus');
 X.applyI18n();
 X.route();
 })();
