@@ -149,6 +149,21 @@ input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .pal{display:flex;flex-wrap:wrap;gap:4px}
 .pb{width:48px;height:48px;background:var(--btnc,#3c3a37);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,transform .12s}
 .pb:hover{background:var(--btn2c,#4b4946);transform:translateY(-1px)}.pb.on{outline:2px solid var(--green);background:var(--btn2c,#4b4946)}.pb .pp{width:38px;height:38px;display:block}
+
+.bt{display:flex;gap:6px;margin:0 0 10px}.bt button{flex:1;padding:10px 6px;border-radius:8px;border:0;border-bottom:3px solid rgba(0,0,0,.25);background:var(--btnc,#3c3a37);color:#ddd;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.bt button.on{background:var(--green);color:#fff}
+#bList{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:3px;margin:8px 0;overscroll-behavior:contain}
+.bt-row{display:flex;align-items:center;gap:9px;padding:6px 9px 6px 6px;border-radius:9px;border:2px solid transparent;background:var(--box2c,#21201d);color:#fff;text-align:left;cursor:pointer;font:inherit;width:100%;flex:none}
+.bt-row:hover{background:var(--box3c,#2b2a27)}.bt-row.on{border-color:var(--green);background:var(--box3c,#2b2a27)}
+.bt-n{width:18px;flex:none;text-align:right;color:#77746f;font-size:11px}
+.bt-av{width:40px;height:40px;border-radius:8px;overflow:hidden;flex:none;display:block}.bt-av.big{width:54px;height:54px;border-radius:10px}.bt-av svg{width:100%;height:100%;display:block}
+.bt-t{flex:1;min-width:0}.bt-t b{display:block;font-size:14px}.bt-t b i{font-style:normal;color:#a09e9b;font-weight:600;font-size:12px;margin-left:4px}.bt-t small{display:block;color:#a09e9b;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-e{font-weight:800;font-size:13px;color:#cfcdca;flex:none}
+.bt-sel{display:flex;align-items:center;gap:11px;padding:8px;border-radius:10px;background:var(--box2c,#21201d)}.bt-sel .bt-t small{white-space:normal}
+.vsr{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0}.vsr select{flex:1;min-width:0;max-width:210px}.vsav{width:30px;height:30px;border-radius:7px;overflow:hidden;flex:none;display:block}.vsav svg{width:100%;height:100%;display:block}
+.av{position:relative}.av.pa{background:none!important;overflow:visible;padding:0;font-size:0}.av.pa>svg{width:100%;height:100%;border-radius:6px;display:block}
+.av .mb{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:12px;line-height:1;background:#262421;border-radius:50%;padding:2px;width:18px;height:18px;display:grid;place-items:center}.av .mb svg{width:14px;height:14px}
+@media(max-width:980px){#bList{max-height:300px}}
 h4{margin:6px 0 0;color:#fff;font-size:14px}.small{font-size:12px;color:#989795;line-height:1.4}
 #err{color:#ff9d92;background:#3a2523;border:1px solid #6b3b36;padding:9px 11px;border-radius:6px;font-size:13px;font-weight:600;animation:shake .3s}
 .chk2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.chk2 label{display:flex;gap:5px;align-items:center;cursor:pointer}
@@ -950,9 +965,15 @@ body.fs #evv{display:none!important}
   <div class="tabs"><div class="tab on" data-t="play">Play</div><div class="tab" data-t="analysis">Analysis</div><div class="tab" data-t="setup">Setup</div><div class="tab" data-t="puzzle">Puzzle</div><div class="tab" data-t="pieces">Pieces</div></div>
   <div class="body" id="t-play">
    <button class="btn" id="newg" style="display:block;width:100%;margin-bottom:10px">Play</button>
-   <div class="row"><span>Mode</span><select id="who"><option value="w">Human (White) vs Bot</option><option value="b">Human (Black) vs Bot</option><option value="both">Human vs Human</option><option value="bots">Bot vs Bot</option></select></div>
-   <div class="row" id="rowElo"><span id="eloLabel" style="width:78px">Bot Elo</span><input type="range" id="elo" min="100" max="3200" step="50" value="100"><input type="number" id="eloN" min="100" max="3200" value="100"></div>
-   <div class="row" id="rowElo2" hidden><span style="width:78px">Black bot</span><input type="range" id="elo2" min="100" max="3200" step="50" value="100"><input type="number" id="eloN2" min="100" max="3200" value="100"></div>
+   <div hidden><select id="who"><option value="w">Human (White) vs Bot</option><option value="b">Human (Black) vs Bot</option><option value="both">Human vs Human</option><option value="bots">Bot vs Bot</option></select></div>
+   <div class="bt" id="botTabs"><button type="button" data-bt="char">Characters</button><button type="button" data-bt="eng">Engine</button><button type="button" data-bt="vs">Versus</button></div>
+   <div class="row" id="rowAs"><span>Play as</span><select id="asSel"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></div>
+   <div id="bpChar"><div class="bt-sel" id="bSel"></div><div id="bList" role="listbox" aria-label="Bots from easiest to hardest"></div><div class="small">Easiest at the top, hardest at the bottom. Each bot has its own personality and chats while you play.</div></div>
+   <div id="bpEng" hidden><div class="small">A plain chess engine. No personality and no chat. Choose how strong it plays.</div></div>
+   <div id="bpVs" hidden><div class="row"><span>Mode</span><select id="vsMode"><option value="bots">Bot vs Bot</option><option value="both">Human vs Human</option></select></div>
+    <div id="vsBots"><div class="row"><span>White</span><span class="vsr"><span class="vsav" id="vsWav"></span><select id="vsW"></select></span></div><div class="row"><span>Black</span><span class="vsr"><span class="vsav" id="vsBav"></span><select id="vsB"></select></span></div></div></div>
+   <div class="row" id="rowElo"><span id="eloLabel" style="width:92px">Engine Elo</span><input type="range" id="elo" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN" min="100" max="3200" value="1200"></div>
+   <div class="row" id="rowElo2" hidden><span id="eloLabel2" style="width:92px">Black engine</span><input type="range" id="elo2" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN2" min="100" max="3200" value="1200"></div>
    <div class="tch">Time control</div>
    <div class="tcg" id="tcg"></div>
    <div class="row" id="rowCust" hidden><span>Custom</span><span><input type="number" id="tcm" min="0.1" step="0.5" value="7"> min + <input type="number" id="tci" min="0" value="2"> sec</span></div>
@@ -1160,6 +1181,122 @@ function assess(last,g){const s=last.s,m=last.mv,H=g.hist,n=H.length;let r={};dl
   for(const x of ms){const v=-nega(apply(s,x),1,-1e9,1e9);sc.push(v);if(x.f==m.f&&x.t==m.t&&x.pr==m.pr)pl=v}
   if(pl!=null){const so=sc.slice().sort((a,b)=>b-a),loss=so[0]-pl;r.cls=loss>=220?'blunder':loss>=60?'pointless':(loss==0&&so[0]-so[1]>=150?'good':'')}}}catch(e){}
  const pv=H[n-3];if(!r.cls&&pv&&pv.mv.f==m.t&&pv.mv.t==m.f)r.cls='pointless';return r}
+/* ---------- bot characters ---------- */
+const ARCH={
+ch:{hello:["Hi hi hi! Let's play!","Yay, a game! I love games!"],capture:["Ooh, I got one!","Yoink! Sorry, not sorry!"],check:["Ooh, check! Did I do that right?","Check! ...I think?"],hurt:["Aww, that was my favourite piece!","Hey! No fair!"],good:["Wow, that was a great move!","Whoa, how did you do that?"],winning:["Wait, am I winning?!","I think I'm doing great?"],losing:["Uh oh, this looks bad...","I'm a little bit scared now."],win:["I won?! I actually won!","Yay! Good game!"],lose:["You're so good! Can we play again?","Aww. Good game, you!"],draw:["A draw! That's like winning, right?","Nobody lost! Hooray!"],idle:["Take your time! I like waiting.","Hmm hmm hmm... la la la..."],pointless:["Hee hee, what was that move?","Um, I don't get that one."],trap:["Oops, did I just trap you?","Surprise!"],plan:["I have a plan! Probably.","This is where my plan starts."]},
+lz:{hello:["*yawn* Oh, hi. Let's play.","Mmm... okay, I'm awake. Mostly."],capture:["Mine. Now back to napping.","Free piece. Nice."],check:["Check... too tired to say more.","Oh, check. Whoops."],hurt:["Ugh. Now I have to think.","Rude. I was relaxing."],good:["Hm. Not bad. Not bad at all.","Okay, that woke me up."],winning:["This is easy. Wake me later.","Winning is tiring."],losing:["Ugh, effort...","This is too much work."],win:["Win. Nap time.","Checkmate. Goodnight."],lose:["Fine, you win. I'm napping.","Zzz... oh, I lost? Okay."],draw:["A draw. The laziest result.","Nobody wins. Perfect."],idle:["...zzz...","Take your time. Take all of it."],pointless:["Why would you do that. Zzz.","Interesting. In a confusing way."],trap:["Oops. Was that a trap? I'm too sleepy.","Gotcha. Barely tried."],plan:["I have a plan: stay comfy.","Slow and steady."]},
+ck:{hello:["Ready to lose? Let's go.","You picked the wrong opponent."],capture:["Thanks for the gift.","Too easy. Next."],check:["Check. Run, little king.","Check! Scary, right?"],hurt:["Lucky. It won't happen twice.","Okay, that one stung. Barely."],good:["Not bad. For you.","Alright, I'll give you that one."],winning:["I'm basically already winning.","Just a matter of time now."],losing:["This is temporary. I'm just warming up.","Don't get cocky. That's my job."],win:["Told you. Checkmate.","GG. I make it look easy."],lose:["...Lucky game. Rematch. Now.","Fine. You got me this time."],draw:["A draw? I let you have that.","Tie. I was being nice."],idle:["Any day now...","Tick tock, champ."],pointless:["What was that supposed to be?","Was that a joke move?"],trap:["Right into my trap. Classic.","Called it."],plan:["Watch this.","Everything is going to plan. My plan."]},
+pl:{hello:["A pleasure to meet you. Shall we?","Good day! May the best player win."],capture:["My apologies, I'll take that.","Forgive me, that piece is mine."],check:["Check, if you please.","Pardon me, your king is in check."],hurt:["Well played, that was a good capture.","Ah, a fine blow indeed."],good:["Splendid move!","Excellent. I did not see that coming."],winning:["Things are going rather well.","I believe I have a small advantage."],losing:["Hmm, I may be in a spot of trouble.","A difficult position, I admit."],win:["Checkmate. Thank you for the lovely game.","A good game. Well fought."],lose:["Congratulations! Beautifully played.","You have bested me. Well done."],draw:["A draw. A fair result, I think.","Honours even."],idle:["Do take your time.","No rush at all."],pointless:["Curious. I am not sure of the idea.","Hm. Bold, if a little unclear."],trap:["I fear that was a trap, my friend.","Ah, you walked into that one."],plan:["I have something modest in mind.","Allow me to develop my plan."]},
+py:{hello:["Arr, ready to walk the plank?","Ahoy! Let's see what ye be made of."],capture:["Yo ho ho! Plunder!","That piece be mine, matey!"],check:["Check, ye scallywag!","Yer king be in peril!"],hurt:["Shiver me timbers!","Blast! Ye took me piece!"],good:["Arr, a clever move!","Ye sail a tight ship, matey."],winning:["Smooth sailing from here!","The treasure be mine!"],losing:["Storm be brewing, argh...","I be taking on water!"],win:["Checkmate! The treasure be mine!","Yarr! Better luck next voyage!"],lose:["Ye win, ye scurvy dog!","Davy Jones take me! Well played!"],draw:["A draw? Calm seas.","Neither ship sinks. Arr."],idle:["Me parrot be getting restless...","Arr, move yer piece!"],pointless:["What in Davy Jones' locker was that?","Arr, yer move makes no sense."],trap:["Ye sailed right into me trap!","Har har har!"],plan:["Aye, a cunning plan be brewing.","Set the sails for attack!"]},
+rb:{hello:["INITIALIZING GAME. BEEP BOOP.","Greetings, human. Calculating victory."],capture:["CAPTURE PROTOCOL EXECUTED.","Material acquired."],check:["WARNING: YOUR KING IS UNDER ATTACK.","CHECK. BEEP."],hurt:["ERROR! PIECE LOST.","Recalculating..."],good:["Impressive move. Updating my model.","Unexpected output. Interesting."],winning:["Win probability: high.","Evaluation: favourable."],losing:["Evaluation: unfavourable.","Warning: advantage declining."],win:["CHECKMATE. GAME COMPLETE.","Victory confirmed. Beep."],lose:["System defeated. Well played.","Defeat logged. Rematch?"],draw:["Result: draw. Acceptable.","Stalemate in strategy. Zero loss."],idle:["Waiting for input...","Processing... still waiting."],pointless:["That move does not compute.","Evaluation of your move: confusing."],trap:["Trap sequence complete.","Pattern detected. You fell for it."],plan:["Running plan.exe...","Calculating deeper..."]},
+my:{hello:["The stars say we should play.","Welcome. Fate has brought us to this board."],capture:["The board gives, and I take.","As foreseen."],check:["Your king trembles. Check.","The omens say check."],hurt:["A ripple in the pattern.","You surprise the stars."],good:["Ah, you saw that. Impressive.","The pieces whisper of your skill."],winning:["The outcome is written.","The stars align for me."],losing:["The omens turn dark...","Something shifts against me."],win:["It was written. Checkmate.","The stars were right."],lose:["You have rewritten the stars.","Fate favours you today."],draw:["A balance. As the universe intended.","Neither light nor shadow wins."],idle:["The moment stretches...","Patience is also a move."],pointless:["Even the stars cannot read that move.","A mystery indeed."],trap:["You walked the path I laid.","Everything is as I foresaw."],plan:["I can see three moves ahead... or four.","The pattern is forming."]},
+cd:{hello:["Let's begin.","Sit. Play. Try to keep up."],capture:["Noted.","Taken."],check:["Check.","Your king is in danger."],hurt:["Acceptable. I will adjust.","A fair exchange. For now."],good:["Good move. Don't repeat it.","You have some skill."],winning:["Your position is collapsing.","This is going as calculated."],losing:["Unexpected. I will recover.","A rare difficult position."],win:["Checkmate. Study the game.","It is over."],lose:["You played well. It will not happen again.","Impressive. Truly."],draw:["Draw. We are evenly matched.","A draw. Acceptable."],idle:["Time is on my side.","Move."],pointless:["That accomplishes nothing.","A wasted move."],trap:["You walked right into it.","Exactly as expected."],plan:["The plan is already in motion.","Every move has a purpose."]}
+};
+const BOTS=[
+/* name, avatar spec, archetype, tagline, hello, win, lose, check, capture */
+['Pip','chick,#ffd54a,#ff9800,-,-,-,s,#cfe8ff','ch','Just hatched. Moves by vibes.',"Peep! Is this chess? I love chess!","Peep peep! I won! Mama, look!","Peep... you're too good for me.","Peep! Is that a check?","Peep! I got your piece!"],
+['Mochi','cat,#f3d9b1,#e5a86b,-,-,blush,f,#d8cfe8','lz','A cat that naps between moves.',"Meow. Hello. Please be gentle.","Purr... checkmate. I'm so sleepy.","Meow. You win. Pet me?","Mrrow. Check.","Mine. Like this sunny spot."],
+['Bubbles','frog,#7cc576,#ffffff,-,-,blush,s,#bde3f7','ch','Hops around the board.',"Ribbit! Let's play!","Ribbit! I won! Hop hop hooray!","Ribbit... you win. I'll hop away.","Ribbit! Check!","Ribbit! Gotcha, piece!"],
+['Lil Sam','h,#f1c9a0,#6b3e1e,s,cap,blush,g,#ffe0a3','ch','Learned the rules yesterday.',"Hi! I'm Sam. I know how the horsey moves!","I WON! Dad, I won!","Aw man! Can I try again?","Check! My teacher said to say that!","I took it! Is that okay?"],
+['Grandpa Joe','h,#e8b98a,#e9e9e9,s,-,glass,s,#cfd8c4','pl','Plays slowly. Forgets his queen.',"Well hello there, young one. Mind if I sit?","Ha! Checkmate, kiddo. Fancy that.","Oh my, you got me. Sharp as a tack!","Check, my dear. Let me find my glasses.","Oh, I took one! Hang on, where was I?"],
+['Biscuit','bear,#b5835a,#e8c9a0,-,-,-,s,#f3e2b8','lz','Hungry. Thinking about snacks.',"Hi. Do you have snacks? ...Oh, chess. Sure.","Checkmate. Can we get lunch now?","You win. I want a sandwich.","Check. Hmm, was that a cookie?","Mine. Om nom nom."],
+['Casper','ghost,#f5f7ff,#222222,-,-,-,o,#7a6bb5','my','A friendly ghost who haunts pawns.',"Boo! Just kidding. Let's play!","Boooo! Checkmate!","Oooh... you got me. I'll go haunt someone else.","Whoooo... check!","Boo! That piece is haunted now."],
+['Zippy','alien,#8be28b,#ff6ec7,-,-,-,s,#1d1b3a','ch','From Mars. First game ever.',"Greetings, Earth friend! What is 'chess'?","Zip zap! I conquered you! Friendly!","Beep! On Mars we'd call that a fluke!","Zorp! Your king is in danger!","Zorp! I'm taking this for science!"],
+['Ruby','h,#e8b98a,#b8321c,l,bow,blush,m,#f7c1d2','ck','Beats her big brother. Often.',"Hi! Prepare to lose. Nicely, though.","Checkmate! My brother will hear about this.","Okay, that was good. Rematch!","Check! Ha!","Yoink! Mine now."],
+['Sir Waffles','cat,#eeeeee,#ffb3c1,-,-,mono,s,#8aa6c8','pl','A very polite cat.',"Good day. I am Sir Waffles. Do play gently.","Checkmate, I'm afraid. How embarrassing for us both.","Most excellent. Tea after this?","Check, if I may.","I shall be taking this one, thank you."],
+['Captain Plank','h,#d9a27a,#2b2b2b,-,pir,patch,g,#38618c','py','Plunders your pawns, matey.',"Ahoy! I be Captain Plank. Ready fer battle?","Yo ho ho! The treasure be mine!","Arr! Ye be the better captain today.","Check, ye landlubber!","Plunder! Pawns be me favourite!"],
+['Hootie','owl,#a67c52,#f2e2c4,-,-,glass,f,#cfe3d0','pl','Wise-ish. Hoots at blunders.',"Hoo! Good evening. Shall we play?","Hoo hoo! Checkmate!","Hoo... a wise move indeed, yours.","Hoo! Check!","Hoo, a tasty mouse... I mean pawn."],
+['Bolt','robot,#9fb3c8,#5ad1ff,-,-,-,f,#273044','rb','Beep boop. Calculating, slowly.',"BEEP BOOP. LET US PLAY.","CHECKMATE. BEEP BOOP VICTORY.","DEFEAT ACCEPTED. BEEP.","CHECK. BEEEEP.","PIECE ABSORBED."],
+['Maya','h,#c68642,#2a1b12,l,band,-,m,#ffb74d','ck','Fast, fearless, a little reckless.',"Let's go! No time to waste.","Checkmate! That was fun!","Whoa, nice. I got a bit reckless.","Check! Keep up!","Snatched! Too slow."],
+['Fennel','fox,#e8793a,#ffffff,-,-,-,m,#2f4858','ck','Sneaky tricks and clever traps.',"Heh heh. Want to see a trick?","Checkmate! Tricked you, didn't I?","Hmph. You saw through me. Impressive.","Check! Sly, right?","Got it! Foxes always get what we want."],
+['Professor Quill','h,#f1c9a0,#f4f4f4,s,-,glass,s,#a7b8d1','pl','Explains exactly why you are losing.',"Welcome, student. Let us begin the lesson.","Checkmate. Note the mistakes for next time.","Remarkable! The student becomes the teacher.","Check. Observe how the bishop works.","Ah, the capture. A classic textbook idea."],
+['Zed','h,#8d5524,#111111,k,-,shade,m,#3b2a6b','ck','Trash talk champion.',"Yo. You're gonna need a miracle.","EZ. Checkmate. Say hi to the floor.","...I wasn't even trying. Run it back.","Check. Cry about it.","Sit down. That piece is mine."],
+['Luna','h,#f1c9a0,#3b2f6b,l,hood,-,m,#241f3d','my','Plays by moonlight. Mysterious.',"The moon is bright tonight. Let us begin.","The moon was on my side. Checkmate.","You have a strong light, traveler.","The shadows say... check.","The moon claims this piece."],
+['Chef Marco','h,#e8b98a,#4a2c17,-,chef,must,g,#ffd9a6','ch','Cooks up forks and double attacks.',"Benvenuto! Today's special: a good chess game!","Checkmate! Perfetto! Mamma mia!","Bravissimo! You cooked me!","Check! Hot and fresh, eh?","Mmm! A delicious capture!"],
+['Sir Barnaby','h,#e8b98a,#7b4a21,-,helm,must,s,#6f7f92','pl','A knight of the long diagonal.',"Hail, friend! Let honour guide this game.","Checkmate! A noble battle.","I yield! Thou art a worthy foe.","Check! Defend thy king!","I claim this piece for the crown."],
+['Nova','alien,#a6c7ff,#fffb8a,-,-,-,s,#14183a','rb','Calculates five moves ahead.',"Greetings. I have already calculated our game.","Checkmate. As calculated.","Anomaly detected: you out-calculated me.","Check. Probability of escape: low.","Resource captured."],
+['Dante','h,#d9a27a,#1b1b1b,s,-,must,f,#3a2230','cd','Cold, patient, unhurried.',"Let us see what you are made of.","Checkmate. Patience wins.","Well fought. I respect that.","Check.","Taken. Quietly."],
+['Ingrid','h,#f6d7b5,#e8c872,l,crown,-,m,#4a6fa5','cd','The queen of the endgame.',"Bow your head. Or at least, your king.","Checkmate. Long live the queen.","Well played. The throne is yours today.","Check. Kneel, king.","This piece joins my court."],
+['Kenji','h,#e8b98a,#111111,k,band,-,f,#2a2a2a','cd','Silent. Strikes fast.',"...Begin.","...Checkmate.","...Well played.","...Check.","...Taken."],
+['Madame Vega','h,#f1c9a0,#7a1f1f,b,beret,blush,m,#5e2a4a','ck','Elegant sacrifices, dramatic flair.',"Darling, you have chosen the wrong opponent.","Checkmate, mon cher. What a performance.","Magnifique! You have outdone me.","Check, darling. How dramatic!","Mine, darling. Do keep up."],
+['Oracle','ghost,#d9d2ff,#4b2f8a,-,-,-,f,#2b1f52','my','Sees your plans before you do.',"I saw this game before it began.","As I foresaw. Checkmate.","Even I cannot see everything.","I saw this check three moves ago.","I knew you would leave it there."],
+['Rook-E','robot,#c0c8d0,#ff6b6b,-,-,-,u,#2a2d35','rb','Never blunders twice.',"RULES LOADED. OPPONENT SCANNED.","CHECKMATE. EFFICIENCY 100 PERCENT.","DEFEAT LOGGED. WILL NOT REPEAT.","CHECK. KING AT RISK.","TARGET CAPTURED."],
+['Viktor','h,#e8b98a,#7a7a7a,s,hood,shade,f,#33414d','cd','Grinds you down, slowly.',"Let's play. I'm in no hurry.","Checkmate. Slow and certain.","You earned it. Good game.","Check. The pressure builds.","Another small step."],
+['Zara','h,#a56a3c,#1a1a1a,c,-,shade,g,#d9577d','ck','Tactical wizard.',"Let's see if you can handle a real attack.","Checkmate! Tactics win games.","Wow. A sharp defence. Respect.","Check! The attack begins.","Boom! A tactic."],
+['Merlin','h,#e8b98a,#ededed,-,wiz,beard,s,#3a2f6b','my','Magic in the middlegame.',"Ah, a challenger. Let the magic begin.","Checkmate! A little magic, a little skill.","Remarkable. Even a wizard can lose.","Abracadabra: check!","Poof! That piece vanishes."],
+['Shadow','h,#c9a58b,#0d0d0d,-,hood,-,f,#15161c','cd','You never see it coming.',"You won't see my moves coming.","Checkmate. You never had a chance.","Impressive. You saw me.","Check. From the dark.","Gone. Like a shadow."],
+['Duke Ironclad','h,#d9a27a,#5a3a1a,-,helm,beard,f,#4a5568','cd','Unbreakable defence.',"Prepare to break against my walls.","Checkmate. The walls held.","The walls fell. A rare thing.","Check! The siege begins.","A defender falls."],
+['Cassandra','h,#f1c9a0,#222222,l,crown,-,m,#7a2c4a','my','Predicts the future. Correctly.',"I already know how this ends.","Checkmate. I did warn you.","How? I did not see this.","Check. I warned you.","I knew you would leave it hanging."],
+['Blitz Titan','robot,#e5b94a,#ff3b3b,-,-,-,g,#2b2323','rb','Calculates millions of lines. Fast.',"LOADING TITAN MODE. LET US PLAY.","CHECKMATE. 99.9 PERCENT PROBABILITY.","SYSTEM DEFEATED. WELL DONE.","CHECK. ESCAPE ROUTES: ZERO.","PIECE REMOVED."],
+['Grim','skull,#f2efe6,#222222,-,hood,-,f,#201a22','cd','The reaper of pawns.',"Your time has come. Or at least your king's.","Checkmate. Everything ends.","You cheated death. This time.","Check. Death approaches.","Another soul. Another piece."],
+['Eclipse','cat,#2c2c34,#f5d742,-,-,-,m,#4b2b73','my','A black cat who darkens the board.',"The sun dims when I play.","Checkmate. The light fades.","The sun returns. Well played.","Check. Darkness falls.","Taken. Into the shadow."],
+['Nikolai','h,#e8b98a,#8a8a8a,s,-,beard,f,#37424f','cd','Old-school grandmaster.',"We shall play. Quietly. Carefully.","Checkmate. Chess is simple, no?","Good. You play like a master.","Check. Quietly.","A small material gain."],
+['Aurora','h,#f6d7b5,#f2e6b8,l,halo,-,s,#b8dcff','pl','Calm, perfect and merciless.',"Welcome. Let us play beautifully.","Checkmate. A beautiful game.","What a beautiful loss. Thank you.","Check, with all due grace.","I will take this, gracefully."],
+['Singularity','robot,#7aa2ff,#ffffff,-,-,-,f,#0b0e1a','rb','Learned everything. Forgot mercy.',"I HAVE ALREADY SOLVED THIS GAME.","CHECKMATE. AS PREDICTED.","IMPOSSIBLE. WELL PLAYED.","CHECK. THIS WAS INEVITABLE.","ASSET ACQUIRED."],
+['Caissa','h,#f6d7b5,#c9a227,l,crown,-,s,#fff1c4','cd','Goddess of chess. Final boss.',"Mortal, you dare challenge me? Come.","Checkmate. The goddess is pleased.","Magnificent. You have earned my respect.","Check. Even gods fear a king hunt.","Taken. The board is mine."]
+];
+const ARCH2={
+ch:{open:["Here we go! First move!","Ooh, which piece should I move?"],castle:["Castle time! Choo choo!","King goes in the safe house!"],promote:["I made a queen! So cool!","Look, my pawn grew up!"],think:["Hmm, let me think...","Um... where does this one go?"]},
+lz:{open:["Okay... moving a pawn. Effort.","First move. Don't rush me."],castle:["Tucking in the king. Cozy.","Castle: a nice place to nap."],promote:["A queen. More work for me.","Pawn promoted. Fancy."],think:["Hmm... zzz... oh, my move.","Give me a second..."]},
+ck:{open:["Watch and learn.","Let's make this quick."],castle:["King's safe. Now I attack.","Castled. Your turn to panic."],promote:["Say hello to my new queen.","Promoted. Obviously."],think:["Let me pick the best move. Obviously.","Hm, so many winning options."]},
+pl:{open:["I shall begin modestly.","A classical opening, if you please."],castle:["A little safety first.","Castling, with your permission."],promote:["A new queen joins the board.","Promotion! How delightful."],think:["Allow me a moment.","Let me consider this carefully."]},
+py:{open:["Hoist the sails!","Cast off, me hearties!"],castle:["Hide the king in the hold!","Battening down the hatches!"],promote:["A pawn made admiral! Arr!","Behold, me new queen!"],think:["Arr, let me chart a course...","Hmm, where be the treasure?"]},
+rb:{open:["OPENING BOOK LOADED.","EXECUTING FIRST MOVE."],castle:["KING SAFETY PROTOCOL ENGAGED.","CASTLING SEQUENCE COMPLETE."],promote:["PAWN UPGRADED TO QUEEN.","PROMOTION COMPLETE."],think:["PROCESSING...","COMPUTING BEST MOVE..."]},
+my:{open:["The first step of a long journey.","The game begins as foretold."],castle:["The king retreats behind stone.","A fortress rises."],promote:["A humble pawn ascends.","From pawn to queen. As foretold."],think:["The pieces whisper...","Let me read the board."]},
+cd:{open:["Opening.","The first move sets the tone."],castle:["The king is safe.","Castled."],promote:["A new queen.","Promotion. As planned."],think:["Calculating.","One moment."]}};
+for(const k in ARCH2)Object.assign(ARCH[k],ARCH2[k]);
+BOTS.forEach((b,i)=>{b.id=i;b.name=b[0];b.sp=b[1];b.a=b[2];b.tag=b[3];b.e=Math.round((100+i*3100/(BOTS.length-1))/50)*50;
+ b.L={hello:[b[4]],win:[b[5]],lose:[b[6]],check:[b[7]],capture:[b[8]]}});
+/* vector avatars drawn from a short spec: kind,main,second,hair,hat,accessory,mouth,background */
+function botAv(sp){const[k,c1,c2,st,hat,ac,mo,bg]=sp.split(',');let s='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" fill="'+bg+'"/>';
+ const E=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||2.2)+'" fill="#222"/>',D='#222';let eyes=E(25.5,33)+E(38.5,33);
+ s+='<path d="M6 64c0-11 11-16 26-16s26 5 26 16z" fill="#000" opacity=".22"/>';
+ if(k=='h'){if(st=='l')s+='<rect x="13" y="15" width="38" height="42" rx="17" fill="'+c2+'"/>';
+  s+='<circle cx="16.5" cy="35" r="3.5" fill="'+c1+'"/><circle cx="47.5" cy="35" r="3.5" fill="'+c1+'"/><ellipse cx="32" cy="33" rx="15" ry="17" fill="'+c1+'"/>';
+  if(st=='s'||st=='l'||st=='b'||st=='k'||st=='c')s+='<path d="M16.5 31C16 19 23 14 32 14s16 5 15.5 17c-3-6-8-9-15.5-9s-12.500 3-15.5 9z" fill="'+c2+'"/>';
+  if(st=='b')s+='<circle cx="32" cy="11" r="6" fill="'+c2+'"/>';if(st=='k')s+='<path d="M17 22l3-11 6 8 6-10 6 10 6-8 3 11z" fill="'+c2+'"/>';
+  if(st=='c')for(const x of[20,26,32,38,44])s+='<circle cx="'+x+'" cy="17" r="5" fill="'+c2+'"/>'}
+ else if(k=='cat'){s+='<path d="M14 30l2-17 12 8zM50 30l-2-17-12 8z" fill="'+c1+'"/><path d="M18 26l1-8 6 4zM46 26l-1-8-6 4z" fill="'+c2+'"/><ellipse cx="32" cy="36" rx="19" ry="16" fill="'+c1+'"/><path d="M32 38l-2.500-2h5z" fill="'+c2+'"/><path d="M10 38h10M10 42l10-2M54 38H44M54 42l-10-2" stroke="'+D+'" stroke-width="1" opacity=".5"/>'}
+ else if(k=='bear'){s+='<circle cx="17" cy="21" r="7" fill="'+c1+'"/><circle cx="47" cy="21" r="7" fill="'+c1+'"/><circle cx="17" cy="21" r="3.5" fill="'+c2+'"/><circle cx="47" cy="21" r="3.5" fill="'+c2+'"/><circle cx="32" cy="35" r="19" fill="'+c1+'"/><ellipse cx="32" cy="42" rx="8" ry="6" fill="'+c2+'"/><ellipse cx="32" cy="39.500" rx="2.800" ry="2" fill="'+D+'"/>'}
+ else if(k=='robot'){s+='<path d="M32 18V9" stroke="#888" stroke-width="2"/><circle cx="32" cy="8" r="3.500" fill="'+c2+'"/><rect x="10" y="29" width="5" height="12" rx="2" fill="#777"/><rect x="49" y="29" width="5" height="12" rx="2" fill="#777"/><rect x="14" y="18" width="36" height="34" rx="7" fill="'+c1+'"/><rect x="19" y="27" width="26" height="12" rx="5" fill="#1b1f27"/>';eyes='<circle cx="26" cy="33" r="3.500" fill="'+c2+'"/><circle cx="38" cy="33" r="3.500" fill="'+c2+'"/>'}
+ else if(k=='alien'){s+='<path d="M24 20L18 8M40 20l6-12" stroke="'+c1+'" stroke-width="2"/><circle cx="18" cy="8" r="3" fill="'+c2+'"/><circle cx="46" cy="8" r="3" fill="'+c2+'"/><ellipse cx="32" cy="35" rx="17" ry="19" fill="'+c1+'"/>';eyes='<ellipse cx="25" cy="34" rx="4.500" ry="7" transform="rotate(18 25 34)" fill="#111"/><ellipse cx="39" cy="34" rx="4.500" ry="7" transform="rotate(-18 39 34)" fill="#111"/><circle cx="23.500" cy="31" r="1.300" fill="#fff"/><circle cx="37.500" cy="31" r="1.300" fill="#fff"/>'}
+ else if(k=='ghost'){s+='<path d="M14 55V31a18 18 0 0 1 36 0v24l-6-5-6 5-6-5-6 5-6-5z" fill="'+c1+'"/>';eyes='<ellipse cx="25.500" cy="31" rx="3" ry="4.500" fill="'+D+'"/><ellipse cx="38.500" cy="31" rx="3" ry="4.500" fill="'+D+'"/>'}
+ else if(k=='owl'){s+='<path d="M15 24l-1-11 10 6zM49 24l1-11-10 6z" fill="'+c1+'"/><ellipse cx="32" cy="35" rx="19" ry="18" fill="'+c1+'"/><circle cx="24.500" cy="32" r="8" fill="'+c2+'"/><circle cx="39.500" cy="32" r="8" fill="'+c2+'"/><path d="M29.500 38h5l-2.500 5z" fill="#f2a33a"/>';eyes='<circle cx="25" cy="32" r="3.200" fill="'+D+'"/><circle cx="39" cy="32" r="3.200" fill="'+D+'"/>'}
+ else if(k=='chick'){s+='<path d="M28 20l2-7 2 5 3-6 1 8z" fill="'+c1+'"/><circle cx="32" cy="36" r="18" fill="'+c1+'"/><path d="M28 39h8l-4 5z" fill="'+c2+'"/>'}
+ else if(k=='fox'){s+='<path d="M10 20l12 8 10-3 10 3 12-8-4 24-18 12-18-12z" fill="'+c1+'"/><path d="M14 26l6 4-4 8zM50 26l-6 4 4 8zM22 46l10 6 10-6-10-4z" fill="'+c2+'"/><ellipse cx="32" cy="44" rx="2.800" ry="2.200" fill="'+D+'"/>'}
+ else if(k=='frog'){s+='<ellipse cx="32" cy="40" rx="20" ry="14" fill="'+c1+'"/><circle cx="21" cy="26" r="9" fill="'+c1+'"/><circle cx="43" cy="26" r="9" fill="'+c1+'"/><circle cx="21" cy="26" r="5.500" fill="#fff"/><circle cx="43" cy="26" r="5.500" fill="#fff"/>';eyes='<circle cx="21.500" cy="26.500" r="2.800" fill="'+D+'"/><circle cx="42.500" cy="26.500" r="2.800" fill="'+D+'"/>'}
+ else if(k=='skull'){s+='<path d="M14 34C14 20 22 14 32 14s18 6 18 20c0 6-3 9-6 11v7H20v-7c-3-2-6-5-6-11z" fill="'+c1+'"/><circle cx="25" cy="33" r="5" fill="'+D+'"/><circle cx="39" cy="33" r="5" fill="'+D+'"/><path d="M32 38l-2.500 5h5z" fill="'+D+'"/><path d="M26 47v5M32 47v5M38 47v5" stroke="'+D+'" stroke-width="1.400"/>';eyes=''}
+ s+=eyes;
+ if(k!='skull'&&k!='robot'){const brow=mo=='m'||mo=='u';if(brow)s+='<path d="M21 27l8 2.500M43 27l-8 2.500" stroke="'+D+'" stroke-width="2" stroke-linecap="round"/>'}
+ const my=k=='frog'?48:k=='robot'?45:43;
+ if(mo=='s')s+='<path d="M26 '+my+'q6 5 12 0" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ else if(mo=='g')s+='<path d="M25 '+(my-1)+'h14q-1 8-7 8t-7-8z" fill="#7a1f1f"/><path d="M26 '+(my-1)+'h12v2.500H26z" fill="#fff"/>';
+ else if(mo=='f')s+='<path d="M27 '+(my+1)+'h10" stroke="'+D+'" stroke-width="2" stroke-linecap="round"/>';
+ else if(mo=='m')s+='<path d="M27 '+(my+2)+'q6 2 11-2.500" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ else if(mo=='o')s+='<ellipse cx="32" cy="'+(my+1)+'" rx="3" ry="4" fill="'+D+'"/>';
+ else if(mo=='u')s+='<path d="M26 '+(my+4)+'q6-5 12 0" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ if(ac=='blush')s+='<circle cx="20" cy="40" r="3.500" fill="#ff7a8a" opacity=".45"/><circle cx="44" cy="40" r="3.500" fill="#ff7a8a" opacity=".45"/>';
+ if(ac=='glass')s+='<circle cx="25.500" cy="33" r="5.500" fill="#fff" fill-opacity=".15" stroke="'+D+'" stroke-width="1.600"/><circle cx="38.500" cy="33" r="5.500" fill="#fff" fill-opacity=".15" stroke="'+D+'" stroke-width="1.600"/><path d="M31 33h2" stroke="'+D+'" stroke-width="1.600"/>';
+ if(ac=='shade')s+='<path d="M18 30h12v6c0 2-2 3-6 3s-6-1-6-3zM34 30h12v6c0 2-2 3-6 3s-6-1-6-3z" fill="#111"/><path d="M30 31h4" stroke="#111" stroke-width="2"/>';
+ if(ac=='mono')s+='<circle cx="38.500" cy="33" r="5.500" fill="#fff" fill-opacity=".2" stroke="#d4a72c" stroke-width="1.600"/><path d="M44 36l5 12" stroke="#d4a72c" stroke-width="1"/>';
+ if(ac=='patch')s+='<path d="M16 24l32 12" stroke="#111" stroke-width="1.500"/><ellipse cx="38.500" cy="33" rx="5.500" ry="5" fill="#111"/>';
+ if(ac=='must')s+='<path d="M32 41c-3-3-9-3-11 0 4 1 8 1 11 0 3 1 7 1 11 0-2-3-8-3-11 0z" fill="'+c2+'"/>';
+ if(ac=='beard')s+='<path d="M17 40c0 12 7 17 15 17s15-5 15-17c-3 5-7 6-15 6s-12-1-15-6z" fill="'+c2+'"/>';
+ if(hat=='top')s+='<rect x="22" y="3" width="20" height="14" fill="#222"/><rect x="16" y="16" width="32" height="4" rx="2" fill="#222"/><rect x="22" y="12" width="20" height="3" fill="#c0392b"/>';
+ if(hat=='wiz')s+='<path d="M33 -3L17 20h30z" fill="#5b3fa0"/><rect x="13" y="18" width="38" height="4" rx="2" fill="#5b3fa0"/><circle cx="31" cy="11" r="2" fill="#ffd54a"/>';
+ if(hat=='pir')s+='<path d="M10 21c4-11 13-14 22-14s18 3 22 14c-8-4-13-4-22-4s-14 0-22 4z" fill="#222"/><circle cx="32" cy="13" r="3" fill="#eee"/>';
+ if(hat=='cap')s+='<path d="M16 24a16 15 0 0 1 32 0z" fill="#2f80c8"/><rect x="30" y="21" width="26" height="4" rx="2" fill="#1d5f99"/>';
+ if(hat=='crown')s+='<path d="M20 20l-3-13 9 6 6-10 6 10 9-6-3 13z" fill="#f1c40f"/><circle cx="32" cy="9" r="1.500" fill="#c0392b"/>';
+ if(hat=='helm')s+='<path d="M15 36V22a17 17 0 0 1 34 0v14h-5V25H20v11z" fill="#9aa3ab"/><path d="M30 5h4v8h-4z" fill="#c0392b"/>';
+ if(hat=='hood')s+='<path d="M10 44C8 24 18 10 32 10s24 14 22 34h-8c0-14-5-22-14-22s-14 8-14 22z" fill="#4a4a55"/>';
+ if(hat=='bow')s+='<path d="M32 17l-10-6v12zM32 17l10-6v12z" fill="#ff6fa3"/><circle cx="32" cy="17" r="3" fill="#e04884"/>';
+ if(hat=='band')s+='<rect x="16" y="22" width="32" height="4" fill="#e53935"/><path d="M47 24l8 4-8 1z" fill="#e53935"/>';
+ if(hat=='beret')s+='<ellipse cx="34" cy="17" rx="17" ry="6" fill="#b3262e"/><circle cx="34" cy="10" r="2" fill="#b3262e"/>';
+ if(hat=='chef')s+='<circle cx="22" cy="13" r="7" fill="#fff"/><circle cx="32" cy="9" r="8" fill="#fff"/><circle cx="42" cy="13" r="7" fill="#fff"/><rect x="20" y="15" width="24" height="6" fill="#fff"/>';
+ if(hat=='halo')s+='<ellipse cx="32" cy="9" rx="12" ry="3.500" fill="none" stroke="#ffd54a" stroke-width="2.500"/>';
+ return s+'</svg>'}
+const ENG_AV='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" fill="#3b4048"/><g fill="none" stroke="#cfd6de" stroke-width="3.500" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M32 10v8M32 46v8M10 32h8M46 32h8M16.500 16.500l5.600 5.600M41.900 41.900l5.600 5.600M16.500 47.500l5.600-5.600M41.900 22.100l5.600-5.600"/></g></svg>';
+const HUM_AV='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" fill="#4a4845"/><circle cx="32" cy="25" r="10" fill="#cfcdca"/><path d="M12 58c0-12 9-18 20-18s20 6 20 18z" fill="#cfcdca"/></svg>';
 /* personality */
 const LINES={
 hello:["Ready when you are!","Let's play! May the best mind win.","Hello there! Try not to blunder too early."],
@@ -1218,13 +1355,13 @@ let moods={w:null,b:null},sayT={w:0,b:0},sayI={w:0,b:0},mT={w:0,b:0},idleT=0;
 const barOf=c=>c==(flip?'b':'w')?$('botbar'):$('topbar');
 function hideSay(c){clearTimeout(sayT[c]);clearInterval(sayI[c]);const bar=barOf(c);bar.querySelector('.say').classList.remove('on');bar.querySelector('.av').classList.remove('talk')}
 function hideAllSay(){hideSay('w');hideSay('b');for(const id of['topbar','botbar']){$(id).querySelector('.say').classList.remove('on');$(id).querySelector('.av').classList.remove('talk')}}
-function say(c,text){if(!$('chat').checked)return;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
+function say(c,text){if(!chatOn(c))return;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
  clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.remove('dots');b.classList.add('on');b.textContent='';let i=0;av.classList.add('talk');
  sayI[c]=setInterval(()=>{b.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(sayI[c]);av.classList.remove('talk')}},22);
  sayT[c]=setTimeout(()=>hideSay(c),4200+text.length*22)}
-function dots(c){if(!$('chat').checked)return;const b=barOf(c).querySelector('.say');clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.add('on','dots');b.innerHTML='<i></i><i></i><i></i>'}
+function dots(c){if(!chatOn(c))return;const b=barOf(c).querySelector('.say');clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.add('on','dots');b.innerHTML='<i></i><i></i><i></i>'}
 function mood(c,e,ms){moods[c]=e;refreshBars();clearTimeout(mT[c]);if(ms)mT[c]=setTimeout(()=>{moods[c]=null;refreshBars()},ms)}
-function sayK(c,k){say(c,pick(LINES[k]));mood(c,MOOD[k],3800)}
+function sayK(c,k){if(!chatOn(c))return;say(c,pick(linesFor(c,k)));mood(c,MOOD[k],3800)}
 const isBot=c=>game.human=='bots'||(game.human!='both'&&c!=game.human);
 const botLv=c=>eloLv(game.elo[c]);
 function armIdle(){clearTimeout(idleT);if(game.over||game.human=='both'||game.human=='bots'||game.paused)return;
@@ -1284,13 +1421,14 @@ function applyBlind(){const v=$('blind').value,L=$('pcs');L.classList.remove('bl
  $('board').classList.toggle('blindall',v=='all');$('board').classList.toggle('pmode',!!(game&&game.started&&!game.over&&view==null&&canPre()));$('board').classList.toggle('fogon',!!(game&&game.fog));$('fogNote').hidden=$('variant').value!='fog';$('peek').hidden=v=='off'}
 /* ---------- game state ---------- */
 function newGame(){clearTimeout(idleT);hideAllSay();moods={w:null,b:null};pre=[];marks=[];view=null;an=null;resetAnalysisUI();
- const e1=+$('eloN').value||100,e2=+$('eloN2').value||100,mode=$('who').value;
+ const mode=resolveMode(),cfg=curCfg(mode);
  const vv=$('variant').value;VAR=vv=='fog'?'std':vv;CF={kf:4,qr:0,kr:7};let startB=setup.slice(),sTurn=setupTurn;dropSel=null;
  if(VAR=='960'){const g9=PREV960||gen960();PREV960=null;startB=g9.b;CF=g9.cf;sTurn='w'}
- const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:mode=='bots'?{w:e1,b:e2}:{w:e1,b:e1},sc:{},legal:[],dismissed:false,paused:false,
+ const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
  game.started=!isBot(game.s.turn);$('pause').textContent='Pause';sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
- if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle)sayK(bc,'hello')},700)}
+ if(mode=='bots'){const g=game;setTimeout(()=>{if(g===game&&!g.hist.length){sayK('w','hello');setTimeout(()=>{if(g===game&&!g.hist.length)sayK('b','hello')},1700)}},600)}
+ if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle&&!g.over)sayK(bc,'hello')},700)}
  maybeBot();armIdle()}
 function teleMoves(s,col,have){const out=[],seen=new Set((have||[]).map(m=>m.f*100+m.t+(m.pr||'')));
  for(let i=0;i<64;i++){const p=s.b[i];if(!p||p[0]!=col)continue;for(let t=0;t<64;t++){const q=s.b[t];if(t==i||(q&&q[0]==col))continue;
@@ -1432,13 +1570,16 @@ function paint(){const play=tab!='setup',S=view==null?game.s:posAt(view),tg={};
    const b=an.pos[vk-1].best;if(b&&['inaccuracy','mistake','miss','blunder'].includes(k))ar.push([b.f,b.t,'#81b64c'])}}
  if(!(an&&game.over)&&liveOn()&&vk>0&&game.hist[vk-1]&&liveCls[vk-1]&&liveCls[vk-1].u==uci(game.hist[vk-1].mv)){const k=liveCls[vk-1].c;if(k!='brilliant'&&k!='great'){const d=document.createElement('span');d.className='mk';d.style.background=CLS[k][1];d.innerHTML=glyph(k);sqEls[game.hist[vk-1].mv.t].appendChild(d)}}
  drawArrows(ar);return kc}
-const nm=c=>{const cn=c=='w'?'White':'Black';if(game.human=='both')return cn;if(!isBot(c))return'You ('+cn+')';return'Bot '+game.elo[c]+' ('+cn+')'};
+const nm=c=>{const cn=c=='w'?'White':'Black';if(game.human=='both')return cn;if(!isBot(c))return'You ('+cn+')';const pc=game.persona&&game.persona[c];if(pc)return pc.name+' · '+game.elo[c]+(game.human=='bots'?' ('+cn+')':'');return(game.persona?'Engine ':'Bot ')+game.elo[c]+' ('+cn+')'};
 const capV=c=>game.hist.filter(e=>e.col==c&&e.cap).reduce((a,e)=>a+val(e.cap),0);
 function capHTML(c){const o=c=='w'?'b':'w',l=game.hist.filter(e=>e.col==c&&e.cap).map(e=>e.cap).sort((a,b)=>val(b)-val(a)),d=Math.round((capV(c)-capV(o))/100);
  return`${l.map(t=>ph(o+t)).join('')}${d>0?`<span class="adv">+${d}</span>`:''}`}
 function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
  for(const[id,c]of[['topbar',top],['botbar',bottom]]){const bar=$(id),av=bar.querySelector('.av'),bot=isBot(c);
-  av.textContent=moods[c]||(bot?'🤖':(game.human=='both'?'👤':'🙂'));av.classList.toggle('bot',bot);
+  const pp=game.persona,pc=pp&&pp[c];
+  if(pp){let h=bot?(pc?botAv(pc.sp):ENG_AV):HUM_AV;if(pc&&moods[c])h+='<i class="mb">'+moods[c]+'</i>';if(av._h!==h){av.innerHTML=h;av._h=h}}
+  else{av._h=null;av.textContent=moods[c]||(bot?'🤖':(game.human=='both'?'👤':'🙂'))}
+  av.classList.toggle('pa',!!pp);av.classList.toggle('bot',bot);
   av.classList.toggle('think',thinking&&!game.over&&game.s.turn==c&&bot);
   bar.querySelector('.nm').textContent=nm(c);bar.querySelector('.capt').innerHTML=capHTML(c);bar.querySelector('.vx').innerHTML=vxHTML(c)}refreshPockets()}
 function vxHTML(c){
@@ -1824,8 +1965,43 @@ $('undo').onclick=()=>{if(thinking||!game.hist.length||game.human=='bots'||game.
  const l=game.hist[game.hist.length-1];game.last=l?[l.mv.f,l.mv.t]:null;game.dismissed=false;$('over').hidden=true;$('over').dataset.k='';sel=null;hideAllSay();checkEnd();syncPieces(game.s.b);render();maybeBot();armIdle()};
 $('flipb').onclick=()=>setFlip(!flip);
 $('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performance.now();$('pause').textContent=game.paused?'Resume':'Pause';render();if(!game.paused)maybeBot()};
-function uiMode(){const m=$('who').value;$('rowElo2').hidden=m!='bots';$('rowElo').hidden=m=='both';$('eloLabel').textContent=m=='bots'?'White bot':'Bot Elo';
+function uiMode(){const m=$('who').value,tb=SEL.tab;
+ $('bpChar').hidden=tb!='char';$('bpEng').hidden=tb!='eng';$('bpVs').hidden=tb!='vs';$('rowAs').hidden=tb=='vs';$('vsBots').hidden=!(tb=='vs'&&SEL.vs.mode=='bots');
+ $('rowElo').hidden=!(tb=='eng'||(tb=='vs'&&m=='bots'&&SEL.vs.w==='e'));$('rowElo2').hidden=!(tb=='vs'&&m=='bots'&&SEL.vs.b==='e');$('eloLabel').textContent=tb=='eng'?'Engine Elo':'White engine';
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
+/* ---------- opponent picker (characters / engine / versus) ---------- */
+let SEL={tab:'char',char:3,as:'w',vs:{mode:'bots',w:2,b:12}};
+try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o&&['char','eng','vs'].includes(o.tab)){SEL.tab=o.tab;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
+ if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab,char:SEL.char,vs:SEL.vs}))}catch(e){}};
+function chatOn(c){return $('chat').checked&&!(game&&game.persona&&!game.persona[c])}
+function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
+function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
+ if(SEL.tab=='char'){const b=BOTS[SEL.char]||BOTS[0],bs=mode=='w'?'b':'w';pe[bs]=b;el={w:b.e,b:b.e}}
+ else if(SEL.tab=='eng')el={w:ev('eloN'),b:ev('eloN')};
+ else if(mode=='bots'){const w=SEL.vs.w==='e'?null:BOTS[SEL.vs.w],b=SEL.vs.b==='e'?null:BOTS[SEL.vs.b];pe={w,b};el={w:w?w.e:ev('eloN'),b:b?b.e:ev('eloN2')}}
+ else el={w:1200,b:1200};
+ return{elo:el,persona:pe}}
+function resolveMode(){let m=$('who').value;if(SEL.tab!='vs'&&SEL.as=='r'){m=Math.random()<.5?'w':'b';$('who').value=m;setFlip(m=='b')}return m}
+function syncSel(){const m=SEL.tab=='vs'?SEL.vs.mode:(SEL.as=='b'?'b':'w');$('who').value=m;uiMode();
+ if(game&&!game.puzzle&&(game.idle||!game.hist.length)){const cfg=curCfg(m);game.persona=cfg.persona;$('who').dispatchEvent(new Event('change'));game.persona=cfg.persona;game.elo=cfg.elo;render()}
+ saveSel()}
+function botRows(){return BOTS.map((b,i)=>'<button type="button" class="bt-row'+(i==SEL.char?' on':'')+'" data-i="'+i+'"><span class="bt-n">'+(i+1)+'</span><span class="bt-av">'+botAv(b.sp)+'</span><span class="bt-t"><b>'+b.name+'</b><small>'+b.tag+'</small></span><span class="bt-e">'+b.e+'</span></button>').join('')}
+function markSel(){document.querySelectorAll('#bList .bt-row').forEach(r=>r.classList.toggle('on',+r.dataset.i==SEL.char));const b=BOTS[SEL.char];
+ $('bSel').innerHTML='<span class="bt-av big">'+botAv(b.sp)+'</span><span class="bt-t"><b>'+b.name+' <i>Elo '+b.e+'</i></b><small>'+b.tag+'</small></span>';
+ document.querySelectorAll('#botTabs button').forEach(x=>x.classList.toggle('on',x.dataset.bt==SEL.tab));$('asSel').value=SEL.as;
+ $('vsMode').value=SEL.vs.mode;$('vsW').value=SEL.vs.w;$('vsB').value=SEL.vs.b;
+ for(const k of['W','B']){const v=SEL.vs[k.toLowerCase()];$('vs'+k+'av').innerHTML=v==='e'?ENG_AV:botAv(BOTS[v].sp)}}
+function scrollSel(){const L=$('bList'),r=L&&L.querySelector('.bt-row.on');if(r&&L.clientHeight>0)L.scrollTop=Math.max(0,r.offsetTop-L.offsetTop-L.clientHeight/2+30)}
+function botUI(){$('bList').innerHTML=botRows();
+ const opts='<option value="e">Engine (pick an Elo)</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');$('vsW').innerHTML=opts;$('vsB').innerHTML=opts;
+ $('bList').onclick=e=>{const r=e.target.closest('.bt-row');if(!r)return;SEL.char=+r.dataset.i;markSel();syncSel();if(game&&game.idle&&game.persona){const bs=game.persona.w?'w':'b';if(game.persona[bs])sayK(bs,'hello')}};
+ document.querySelectorAll('#botTabs button').forEach(b=>b.onclick=()=>{SEL.tab=b.dataset.bt;markSel();syncSel();setTimeout(scrollSel,30)});
+ $('asSel').onchange=e=>{SEL.as=e.target.value;syncSel()};
+ $('vsMode').onchange=e=>{SEL.vs.mode=e.target.value;markSel();syncSel()};
+ for(const k of['W','B'])$('vs'+k).onchange=e=>{SEL.vs[k.toLowerCase()]=e.target.value==='e'?'e':+e.target.value;markSel();syncSel()};
+ $('who').value=SEL.tab=='vs'?SEL.vs.mode:'w';markSel();setTimeout(scrollSel,400);window.addEventListener('hashchange',()=>setTimeout(scrollSel,120))}
+window.botPlayElo=function(elo){let bi=0,bd=1e9;BOTS.forEach((b,i)=>{const d=Math.abs(b.e-elo);if(d<bd){bd=d;bi=i}});SEL.tab='char';SEL.char=bi;SEL.as='w';markSel();syncSel();$('newg').click()};
 function linkElo(a,b,which){const set=v=>{v=Math.max(100,Math.min(3200,+v||100));$(a).value=v;$(b).value=v;if(game){if(game.human=='bots')game.elo[which]=v;else game.elo={w:v,b:v};render()}};
  $(a).oninput=e=>set(e.target.value);$(b).onchange=e=>set(e.target.value)}
 linkElo('elo','eloN','w');linkElo('elo2','eloN2','b');
@@ -2072,7 +2248,7 @@ $('drawb').onclick=()=>{if(game.over||game.idle||game.human=='bots')return;const
  if(game.human!='both'){const bot=game.human=='w'?'b':'w',adv=bot=='w'?d:-d;if(adv>150){sayK(bot,'win');const b=$('drawb');b.textContent='Declined';setTimeout(()=>b.textContent='Draw',1200);return}}
  pre=[];sel=null;game.over={w:null,t:'Draw',s:'by agreement'};render();setTimeout(endFx,100)};
 $('blind').addEventListener('change',engUI);$('who').addEventListener('change',engUI);$('live').onchange=()=>{liveLast=null;if(liveOn()){liveRate()}else{$('evv').hidden=true}render()};
-buildSquares();palette();uiMode();tcUI();engUI();newGame();game.idle=true;game.started=false;render();
+buildSquares();palette();botUI();uiMode();tcUI();engUI();newGame();game.idle=true;game.started=false;render();
 </script><script>
 /* ===== SITE SETTINGS (edit these) =====
    siteName   : text shown next to the logo
@@ -4614,7 +4790,7 @@ X.stats=(()=>{
  return{paint:paint};
 })();
 X.playBot=elo=>{
- const go=()=>{const n=document.getElementById('eloN');if(n){n.value=elo;n.dispatchEvent(new Event('change'))}const b=document.getElementById('newg');if(b)b.click()};
+ const go=()=>{if(window.botPlayElo){window.botPlayElo(elo);return}const n=document.getElementById('eloN');if(n){n.value=elo;n.dispatchEvent(new Event('change'))}const b=document.getElementById('newg');if(b)b.click()};
  if(location.hash==='#/play')go();else{location.hash='#/play';setTimeout(go,450)}
 };
 
