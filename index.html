@@ -720,11 +720,11 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 /* ===== v10: side menu (PC) / button row under the banner (mobile) ===== */
 :root{--hb:60px;--hn:0px;--sb:196px}
 #sxBurger,#sxdd,#sxnav{display:none!important}
-#sxSide{position:fixed;left:0;top:var(--hh);bottom:0;width:var(--sb);z-index:70;background:#262421;border-right:1px solid rgba(255,255,255,.08);padding:10px 8px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;box-shadow:4px 0 16px rgba(0,0,0,.25)}
-#sxSide .sx-nl{width:100%;justify-content:flex-start;gap:10px;padding:11px 12px;font-size:16px;background:#33312e;border-bottom:3px solid #232220;border-radius:10px;color:#e8e8e8}
-#sxSide .sx-nl i{font-style:normal;font-size:19px;width:24px;text-align:center;flex:none}
-#sxSide .sx-nl:hover,#sxSide .sx-nl:focus-visible{background:#3d3b37;color:#fff}
-#sxSide .sx-nl[aria-current=page]{background:var(--sxg);border-bottom-color:var(--sxg2);color:#fff;box-shadow:none}
+#sxSide{position:fixed;left:0;top:var(--hh);bottom:0;width:var(--sb);z-index:70;background:#262421;border-right:1px solid rgba(255,255,255,.08);padding:8px 6px 14px;display:flex;flex-direction:column;gap:1px;overflow-y:auto;box-shadow:4px 0 16px rgba(0,0,0,.25)}
+#sxSide .sx-nl{width:100%;justify-content:flex-start;gap:9px;padding:10px 12px;font-size:15px;background:transparent;border:0;border-radius:8px;color:#d8d8d6;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
+#sxSide .sx-nl i{font-style:normal;font-size:15px;width:20px;text-align:center;flex:none;opacity:.9}
+#sxSide .sx-nl:hover,#sxSide .sx-nl:focus-visible{background:rgba(255,255,255,.07);color:#fff}
+#sxSide .sx-nl[aria-current=page]{background:var(--sxg);color:#fff;box-shadow:none}
 #sxSide .sx-badge{margin-left:auto}
 #sxSide .sx-sbtn{display:none}
 #pages{left:var(--sb)}
@@ -739,7 +739,8 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
  .sx-right{margin:0;border:0;padding:0}
  #sxSide{position:static;width:auto;height:var(--hn);flex-direction:row;align-items:center;gap:6px;padding:0 8px;overflow-x:auto;overflow-y:hidden;background:#262421;border:0;border-bottom:3px solid #4f7a2c;box-shadow:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  #sxSide::-webkit-scrollbar{display:none}
- #sxSide .sx-nl{flex:none;width:auto;padding:0 14px;height:34px;font-size:15px;border-radius:17px;border-bottom-width:2px;gap:6px}
+ #sxSide .sx-nl{flex:none;width:auto;padding:0 14px;height:34px;font-size:15px;border-radius:17px;background:#33312e;box-shadow:inset 0 -2px 0 #232220;gap:6px}
+ #sxSide .sx-nl:hover{background:#3d3b37}
  #sxSide .sx-nl i{width:auto;font-size:16px}
  #sxSide .sx-sbtn{display:inline-flex}
  #sxSide .sx-badge{margin-left:2px}
@@ -752,22 +753,26 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 }
 @media(max-width:380px) and (max-width:980px){.sx-hnm{display:none}}
 @media(orientation:landscape) and (max-height:520px){
- :root{--hb:42px;--hn:0px;--hh:42px;--sb:56px}
+ :root{--hb:42px;--hn:0px;--hh:42px}
  #sxh .sx-in{height:var(--hb)}
  .sx-logo img{height:calc(var(--hb) - 8px)!important}
  #sxpanel{display:flex!important;position:static!important;flex:1;min-width:0;background:none;padding:0;border:0;box-shadow:none;max-height:none;overflow:visible;flex-direction:row;align-items:center}
  .sx-search{flex:1 1 220px;max-width:330px;margin:0 12px;min-width:120px}
  .sx-sr{position:absolute;min-width:260px;max-width:min(380px,92vw);margin-top:0;box-shadow:0 14px 36px rgba(0,0,0,.55)}
  .sx-right{margin:0 0 0 auto;border:0;padding:0}
+ #panel{width:min(460px,calc(100vw - var(--bs) - 36px - var(--sb)))}
+ #app{--bs:max(170px,calc(100vh - 104px - var(--hh)))}
+}
+@supports(height:100dvh){@media(orientation:landscape) and (max-height:520px){#app{--bs:max(170px,calc(100dvh - 104px - var(--hh)))}}}
+
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+ :root{--sb:56px}
  #sxSide{padding:6px 5px;gap:5px}
  #sxSide .sx-nt{display:none}
  #sxSide .sx-nl{justify-content:center;padding:8px 0}
  #sxSide .sx-nl i{width:auto;font-size:18px}
  #sxSide .sx-badge{position:absolute;top:1px;right:2px;margin:0;min-width:16px;height:16px;font-size:10px}
- #panel{width:min(460px,calc(100vw - var(--bs) - 36px - var(--sb)))}
- #app{--bs:max(170px,calc(100vh - 104px - var(--hh)))}
 }
-@supports(height:100dvh){@media(orientation:landscape) and (max-height:520px){#app{--bs:max(170px,calc(100dvh - 104px - var(--hh)))}}}
 
 /* ===== v10: mobile game page - same board size as online play, page scrolls ===== */
 @media(max-width:900px) and (not ((orientation:landscape) and (max-height:520px))){
