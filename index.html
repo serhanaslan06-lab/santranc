@@ -150,20 +150,33 @@ input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .pb{width:48px;height:48px;background:var(--btnc,#3c3a37);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,transform .12s}
 .pb:hover{background:var(--btn2c,#4b4946);transform:translateY(-1px)}.pb.on{outline:2px solid var(--green);background:var(--btn2c,#4b4946)}.pb .pp{width:38px;height:38px;display:block}
 
-.bt{display:flex;gap:6px;margin:0 0 10px}.bt button{flex:1;padding:10px 6px;border-radius:8px;border:0;border-bottom:3px solid rgba(0,0,0,.25);background:var(--btnc,#3c3a37);color:#ddd;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
-.bt button.on{background:var(--green);color:#fff}
-#bList{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:3px;margin:8px 0;overscroll-behavior:contain}
-.bt-row{display:flex;align-items:center;gap:9px;padding:6px 9px 6px 6px;border-radius:9px;border:2px solid transparent;background:var(--box2c,#21201d);color:#fff;text-align:left;cursor:pointer;font:inherit;width:100%;flex:none}
-.bt-row:hover{background:var(--box3c,#2b2a27)}.bt-row.on{border-color:var(--green);background:var(--box3c,#2b2a27)}
-.bt-n{width:18px;flex:none;text-align:right;color:#77746f;font-size:11px}
-.bt-av{width:40px;height:40px;border-radius:8px;overflow:hidden;flex:none;display:block}.bt-av.big{width:54px;height:54px;border-radius:10px}.bt-av svg{width:100%;height:100%;display:block}
-.bt-t{flex:1;min-width:0}.bt-t b{display:block;font-size:14px}.bt-t b i{font-style:normal;color:#a09e9b;font-weight:600;font-size:12px;margin-left:4px}.bt-t small{display:block;color:#a09e9b;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bt-e{font-weight:800;font-size:13px;color:#cfcdca;flex:none}
-.bt-sel{display:flex;align-items:center;gap:11px;padding:8px;border-radius:10px;background:var(--box2c,#21201d)}.bt-sel .bt-t small{white-space:normal}
-.vsr{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0}.vsr select{flex:1;min-width:0;max-width:210px}.vsav{width:30px;height:30px;border-radius:7px;overflow:hidden;flex:none;display:block}.vsav svg{width:100%;height:100%;display:block}
 .av{position:relative}.av.pa{background:none!important;overflow:visible;padding:0;font-size:0}.av.pa>svg{width:100%;height:100%;border-radius:6px;display:block}
 .av .mb{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:12px;line-height:1;background:#262421;border-radius:50%;padding:2px;width:18px;height:18px;display:grid;place-items:center}.av .mb svg{width:14px;height:14px}
-@media(max-width:980px){#bList{max-height:300px}}
+.bp{max-width:560px;margin:0 auto;padding:8px 16px 190px}
+.bp-top{display:flex;align-items:center;gap:6px;margin:6px 0 10px}.bp-top h1{flex:1;text-align:center;font-size:26px;margin:0}.bp-back,.bp-sp{width:44px;height:44px;display:grid;place-items:center;color:#a8a6a3;flex:none;border-radius:10px}.bp-back:hover{background:rgba(255,255,255,.07);color:#fff}
+.bp-modes{display:flex;gap:6px;margin:0 0 14px}.bp-modes button{flex:1;padding:9px 6px;border-radius:999px;border:0;background:var(--btnc,#3c3a37);color:#ddd;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.bp-modes button.on{background:var(--green);color:#fff}
+.bp-hero{display:flex;align-items:flex-end;gap:12px;margin:4px 0 10px;min-height:112px}.bp-hav{width:104px;height:104px;border-radius:16px;overflow:hidden;flex:none;display:block}.bp-hav svg{width:100%;height:100%;display:block}
+.bp-bub{position:relative;background:#fff;color:#1c1b19;text-shadow:none;font-weight:800;font-size:17px;line-height:1.3;padding:14px 16px;border-radius:14px;margin-bottom:34px;max-width:330px}.bp-bub:before{content:"";position:absolute;left:-9px;bottom:16px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.bp-bub.pop{animation:bpPop .28s cubic-bezier(.2,1.4,.4,1)}@keyframes bpPop{from{transform:scale(.8) translateX(-10px);opacity:0}to{transform:none;opacity:1}}
+.bp-nm{display:flex;align-items:baseline;gap:10px;margin:2px 2px 14px}.bp-nm b{font-size:26px}.bp-nm span{font-size:22px;color:#b5b3b0}
+.bp h3.bp-gh{margin:26px 2px 10px;font-size:17px;color:#b5b3b0;font-weight:800}
+.bp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.bp-t{padding:0;border:3px solid transparent;border-radius:12px;background:var(--box2c,#21201d);cursor:pointer;aspect-ratio:1;overflow:hidden;transition:transform .12s,border-color .12s}.bp-t svg{width:100%;height:100%;display:block}.bp-t:hover{transform:translateY(-2px)}.bp-t.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(129,182,76,.25)}
+.bp-card{background:var(--box2c,#21201d);border-radius:12px;padding:12px 14px;margin:0 0 10px}.bp-card input[type=range]{width:100%;margin-top:10px}
+.bp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}.bp-row input[type=number]{width:86px}.bp-row select{max-width:230px}
+.bp-vr{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0}.bp-vr select{flex:1;min-width:0}.bp-vav{width:34px;height:34px;border-radius:8px;overflow:hidden;flex:none;display:block}.bp-vav svg{width:100%;height:100%;display:block}
+.bp-hint{margin:6px 2px}
+.bp-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:var(--boxs,#262421);box-shadow:0 -10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
+@media(min-width:981px){.bp-bar{left:var(--sb,0px)}}
+.bp-bar>*{width:100%;max-width:560px;margin:0 auto}
+.bp-r1{display:flex;gap:9px;align-items:stretch}
+.bp-ob{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 12px;height:56px;border-radius:12px;border:0;background:var(--btnc,#3c3a37);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-align:left}.bp-ob span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bp-ob svg:last-child{transition:transform .2s}.bp-ob.open svg:last-child{transform:rotate(180deg)}
+.bp-sd{display:flex;gap:7px;flex:none}.bp-sd[hidden]{display:none}.bp-sd button{width:56px;height:56px;border-radius:10px;border:3px solid transparent;background:#ecebe7;color:#222;cursor:pointer;display:grid;place-items:center;padding:0;font-size:26px;text-shadow:none}.bp-sd button:nth-child(3){background:#2a2926;color:#fff}.bp-sd button.on{border-color:var(--green)}.bp-sd b{font-size:30px;color:#222}
+.bp-k{display:block;width:40px;height:40px}.bp-k .pp{display:block;width:100%;height:100%}
+.bp-play{height:56px;border-radius:12px;border:0;border-bottom:5px solid var(--sxg2,#5d8a35);background:var(--green);color:#fff;font:inherit;font-weight:900;font-size:22px;cursor:pointer}.bp-play:active{transform:translateY(2px);border-bottom-width:3px}
+.bp-op{background:var(--box2c,#21201d);border-radius:12px;padding:12px 14px;max-height:50vh;overflow:auto}.bp-op[hidden]{display:none}.bp-op h4{margin:2px 0 8px;color:#b5b3b0}.bp-op select{width:100%}
+.bp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.bp-chips button{padding:9px 12px;border-radius:9px;border:0;background:var(--btnc,#3c3a37);color:#ddd;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.bp-chips button.on{background:var(--green);color:#fff}
+@media(max-width:420px){.bp-hav{width:88px;height:88px}.bp-bub{font-size:15px;margin-bottom:26px}.bp-top h1{font-size:22px}.bp-sd button{width:50px}.bp-k{width:36px;height:36px}}
 h4{margin:6px 0 0;color:#fff;font-size:14px}.small{font-size:12px;color:#989795;line-height:1.4}
 #err{color:#ff9d92;background:#3a2523;border:1px solid #6b3b36;padding:9px 11px;border-radius:6px;font-size:13px;font-weight:600;animation:shake .3s}
 .chk2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.chk2 label{display:flex;gap:5px;align-items:center;cursor:pointer}
@@ -944,7 +957,7 @@ body.fs #evv{display:none!important}
  <button type="button" class="sx-nl sx-sbtn" id="sxSideSearch" hidden aria-label="Search players"><i>🔍</i><span class="sx-nt" data-i18n="nv_search">Search</span></button>
  <a class="sx-nl" href="#/home" data-r="home"><i>🏠</i><span class="sx-nt" data-i18n="nv_home">Home</span></a>
  <a class="sx-nl sx-playnav" href="#/online" data-r="online" id="sxPlayNav"><i>⚔</i><span class="sx-nt" data-i18n="nv_online">Online</span></a>
- <a class="sx-nl" href="#/play" data-r="play" data-tab="play"><i>♟</i><span class="sx-nt" data-i18n="nv_bot">Bot</span></a>
+ <a class="sx-nl" href="#/bots" data-r="bots"><i>♟</i><span class="sx-nt" data-i18n="nv_bot">Bots</span></a>
  <a class="sx-nl" href="#/puzzles" data-r="puzzles"><i>🧩</i><span class="sx-nt" data-i18n="nv_puzzles">Puzzles</span></a>
  <a class="sx-nl" href="#/analysis" data-r="analysis"><i>📊</i><span class="sx-nt" data-i18n="nv_analysis">Analysis</span></a>
  <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="nv_friends">Friends</span></a>
@@ -965,15 +978,8 @@ body.fs #evv{display:none!important}
   <div class="tabs"><div class="tab on" data-t="play">Play</div><div class="tab" data-t="analysis">Analysis</div><div class="tab" data-t="setup">Setup</div><div class="tab" data-t="puzzle">Puzzle</div><div class="tab" data-t="pieces">Pieces</div></div>
   <div class="body" id="t-play">
    <button class="btn" id="newg" style="display:block;width:100%;margin-bottom:10px">Play</button>
-   <div hidden><select id="who"><option value="w">Human (White) vs Bot</option><option value="b">Human (Black) vs Bot</option><option value="both">Human vs Human</option><option value="bots">Bot vs Bot</option></select></div>
-   <div class="bt" id="botTabs"><button type="button" data-bt="char">Characters</button><button type="button" data-bt="eng">Engine</button><button type="button" data-bt="vs">Versus</button></div>
-   <div class="row" id="rowAs"><span>Play as</span><select id="asSel"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></div>
-   <div id="bpChar"><div class="bt-sel" id="bSel"></div><div id="bList" role="listbox" aria-label="Bots from easiest to hardest"></div><div class="small">Easiest at the top, hardest at the bottom. Each bot has its own personality and chats while you play.</div></div>
-   <div id="bpEng" hidden><div class="small">A plain chess engine. No personality and no chat. Choose how strong it plays.</div></div>
-   <div id="bpVs" hidden><div class="row"><span>Mode</span><select id="vsMode"><option value="bots">Bot vs Bot</option><option value="both">Human vs Human</option></select></div>
-    <div id="vsBots"><div class="row"><span>White</span><span class="vsr"><span class="vsav" id="vsWav"></span><select id="vsW"></select></span></div><div class="row"><span>Black</span><span class="vsr"><span class="vsav" id="vsBav"></span><select id="vsB"></select></span></div></div></div>
-   <div class="row" id="rowElo"><span id="eloLabel" style="width:92px">Engine Elo</span><input type="range" id="elo" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN" min="100" max="3200" value="1200"></div>
-   <div class="row" id="rowElo2" hidden><span id="eloLabel2" style="width:92px">Black engine</span><input type="range" id="elo2" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN2" min="100" max="3200" value="1200"></div>
+   <div hidden><select id="who"><option value="w">Human (White) vs Bot</option><option value="b">Human (Black) vs Bot</option><option value="both">Human vs Human</option><option value="bots">Bot vs Bot</option></select><input type="range" id="elo" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN" min="100" max="3200" value="1200"><input type="range" id="elo2" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN2" min="100" max="3200" value="1200"></div>
+   <div class="row" id="rowOpp"><span id="oppTxt"></span><a class="btn g s" href="#/bots">Change bot</a></div>
    <div class="tch">Time control</div>
    <div class="tcg" id="tcg"></div>
    <div class="row" id="rowCust" hidden><span>Custom</span><span><input type="number" id="tcm" min="0.1" step="0.5" value="7"> min + <input type="number" id="tci" min="0" value="2"> sec</span></div>
@@ -1054,6 +1060,7 @@ body.fs #evv{display:none!important}
 <div id="promo" hidden></div>
 <div id="pages" hidden>
  <section class="sx-page" id="pg-home" hidden></section>
+<section class="sx-page" id="pg-bots" hidden></section>
  <section class="sx-page" id="pg-profile" hidden></section>
  <section class="sx-page" id="pg-friends" hidden></section>
  <section class="sx-page" id="pg-user" hidden></section>
@@ -1575,6 +1582,7 @@ const capV=c=>game.hist.filter(e=>e.col==c&&e.cap).reduce((a,e)=>a+val(e.cap),0)
 function capHTML(c){const o=c=='w'?'b':'w',l=game.hist.filter(e=>e.col==c&&e.cap).map(e=>e.cap).sort((a,b)=>val(b)-val(a)),d=Math.round((capV(c)-capV(o))/100);
  return`${l.map(t=>ph(o+t)).join('')}${d>0?`<span class="adv">+${d}</span>`:''}`}
 function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
+ {const o=$('oppTxt');if(o){const pc=game.persona&&(game.persona.w||game.persona.b);o.textContent=game.human=='both'?'Human vs Human':game.human=='bots'?'Bot vs Bot':'Opponent: '+(pc?pc.name+' · '+pc.e:'Engine '+game.elo[game.human=='w'?'b':'w'])}}
  for(const[id,c]of[['topbar',top],['botbar',bottom]]){const bar=$(id),av=bar.querySelector('.av'),bot=isBot(c);
   const pp=game.persona,pc=pp&&pp[c];
   if(pp){let h=bot?(pc?botAv(pc.sp):ENG_AV):HUM_AV;if(pc&&moods[c])h+='<i class="mb">'+moods[c]+'</i>';if(av._h!==h){av.innerHTML=h;av._h=h}}
@@ -1939,7 +1947,7 @@ $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
 $('start').onclick=()=>{if(setupErr()){updSetup();return}showTab('play');playNow()};
-function playNow(){newGame();game.started=true;game.idle=false;render();maybeBot();armIdle()}
+function playNow(){rollSide();newGame();game.started=true;game.idle=false;render();maybeBot();armIdle()}
 $('newg').onclick=playNow;
 {const FS={api:false};const note=m=>{try{window.SX&&SX.toast&&SX.toast(m)}catch(e){}};
  const fix=()=>{try{window.__placeNewg&&window.__placeNewg()}catch(e){}{const on=document.body.classList.contains('fs');$('fsBtn').textContent=on?'\u2715 Exit':'\u26F6';$('fsBtn').title=on?'Exit full screen':'Full screen';$('pzFs').textContent=on?'\u2715 Exit full screen':'\u26F6 Full screen'}requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))};
@@ -1965,15 +1973,13 @@ $('undo').onclick=()=>{if(thinking||!game.hist.length||game.human=='bots'||game.
  const l=game.hist[game.hist.length-1];game.last=l?[l.mv.f,l.mv.t]:null;game.dismissed=false;$('over').hidden=true;$('over').dataset.k='';sel=null;hideAllSay();checkEnd();syncPieces(game.s.b);render();maybeBot();armIdle()};
 $('flipb').onclick=()=>setFlip(!flip);
 $('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performance.now();$('pause').textContent=game.paused?'Resume':'Pause';render();if(!game.paused)maybeBot()};
-function uiMode(){const m=$('who').value,tb=SEL.tab;
- $('bpChar').hidden=tb!='char';$('bpEng').hidden=tb!='eng';$('bpVs').hidden=tb!='vs';$('rowAs').hidden=tb=='vs';$('vsBots').hidden=!(tb=='vs'&&SEL.vs.mode=='bots');
- $('rowElo').hidden=!(tb=='eng'||(tb=='vs'&&m=='bots'&&SEL.vs.w==='e'));$('rowElo2').hidden=!(tb=='vs'&&m=='bots'&&SEL.vs.b==='e');$('eloLabel').textContent=tb=='eng'?'Engine Elo':'White engine';
+function uiMode(){const m=$('who').value;
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
 /* ---------- opponent picker (characters / engine / versus) ---------- */
 let SEL={tab:'char',char:3,as:'w',vs:{mode:'bots',w:2,b:12}};
-try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o&&['char','eng','vs'].includes(o.tab)){SEL.tab=o.tab;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
+try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o&&['char','eng','vs'].includes(o.tab)){SEL.tab=o.tab;if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
-const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab,char:SEL.char,vs:SEL.vs}))}catch(e){}};
+const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab,char:SEL.char,as:SEL.as,vs:SEL.vs}))}catch(e){}};
 function chatOn(c){return $('chat').checked&&!(game&&game.persona&&!game.persona[c])}
 function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
 function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
@@ -1982,26 +1988,13 @@ function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100)
  else if(mode=='bots'){const w=SEL.vs.w==='e'?null:BOTS[SEL.vs.w],b=SEL.vs.b==='e'?null:BOTS[SEL.vs.b];pe={w,b};el={w:w?w.e:ev('eloN'),b:b?b.e:ev('eloN2')}}
  else el={w:1200,b:1200};
  return{elo:el,persona:pe}}
-function resolveMode(){let m=$('who').value;if(SEL.tab!='vs'&&SEL.as=='r'){m=Math.random()<.5?'w':'b';$('who').value=m;setFlip(m=='b')}return m}
+function resolveMode(){return $('who').value}
+function rollSide(){if(SEL.tab=='vs')return;if(SEL.as=='r')$('who').value=Math.random()<.5?'w':'b';setFlip($('who').value=='b')}
 function syncSel(){const m=SEL.tab=='vs'?SEL.vs.mode:(SEL.as=='b'?'b':'w');$('who').value=m;uiMode();
  if(game&&!game.puzzle&&(game.idle||!game.hist.length)){const cfg=curCfg(m);game.persona=cfg.persona;$('who').dispatchEvent(new Event('change'));game.persona=cfg.persona;game.elo=cfg.elo;render()}
  saveSel()}
-function botRows(){return BOTS.map((b,i)=>'<button type="button" class="bt-row'+(i==SEL.char?' on':'')+'" data-i="'+i+'"><span class="bt-n">'+(i+1)+'</span><span class="bt-av">'+botAv(b.sp)+'</span><span class="bt-t"><b>'+b.name+'</b><small>'+b.tag+'</small></span><span class="bt-e">'+b.e+'</span></button>').join('')}
-function markSel(){document.querySelectorAll('#bList .bt-row').forEach(r=>r.classList.toggle('on',+r.dataset.i==SEL.char));const b=BOTS[SEL.char];
- $('bSel').innerHTML='<span class="bt-av big">'+botAv(b.sp)+'</span><span class="bt-t"><b>'+b.name+' <i>Elo '+b.e+'</i></b><small>'+b.tag+'</small></span>';
- document.querySelectorAll('#botTabs button').forEach(x=>x.classList.toggle('on',x.dataset.bt==SEL.tab));$('asSel').value=SEL.as;
- $('vsMode').value=SEL.vs.mode;$('vsW').value=SEL.vs.w;$('vsB').value=SEL.vs.b;
- for(const k of['W','B']){const v=SEL.vs[k.toLowerCase()];$('vs'+k+'av').innerHTML=v==='e'?ENG_AV:botAv(BOTS[v].sp)}}
-function scrollSel(){const L=$('bList'),r=L&&L.querySelector('.bt-row.on');if(r&&L.clientHeight>0)L.scrollTop=Math.max(0,r.offsetTop-L.offsetTop-L.clientHeight/2+30)}
-function botUI(){$('bList').innerHTML=botRows();
- const opts='<option value="e">Engine (pick an Elo)</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');$('vsW').innerHTML=opts;$('vsB').innerHTML=opts;
- $('bList').onclick=e=>{const r=e.target.closest('.bt-row');if(!r)return;SEL.char=+r.dataset.i;markSel();syncSel();if(game&&game.idle&&game.persona){const bs=game.persona.w?'w':'b';if(game.persona[bs])sayK(bs,'hello')}};
- document.querySelectorAll('#botTabs button').forEach(b=>b.onclick=()=>{SEL.tab=b.dataset.bt;markSel();syncSel();setTimeout(scrollSel,30)});
- $('asSel').onchange=e=>{SEL.as=e.target.value;syncSel()};
- $('vsMode').onchange=e=>{SEL.vs.mode=e.target.value;markSel();syncSel()};
- for(const k of['W','B'])$('vs'+k).onchange=e=>{SEL.vs[k.toLowerCase()]=e.target.value==='e'?'e':+e.target.value;markSel();syncSel()};
- $('who').value=SEL.tab=='vs'?SEL.vs.mode:'w';markSel();setTimeout(scrollSel,400);window.addEventListener('hashchange',()=>setTimeout(scrollSel,120))}
-window.botPlayElo=function(elo){let bi=0,bd=1e9;BOTS.forEach((b,i)=>{const d=Math.abs(b.e-elo);if(d<bd){bd=d;bi=i}});SEL.tab='char';SEL.char=bi;SEL.as='w';markSel();syncSel();$('newg').click()};
+function botUI(){$('who').value=SEL.tab=='vs'?SEL.vs.mode:'w'}
+window.botPlayElo=function(elo){let bi=0,bd=1e9;BOTS.forEach((b,i)=>{const d=Math.abs(b.e-elo);if(d<bd){bd=d;bi=i}});SEL.tab='char';SEL.char=bi;SEL.as='w';syncSel();$('newg').click()};
 function linkElo(a,b,which){const set=v=>{v=Math.max(100,Math.min(3200,+v||100));$(a).value=v;$(b).value=v;if(game){if(game.human=='bots')game.elo[which]=v;else game.elo={w:v,b:v};render()}};
  $(a).oninput=e=>set(e.target.value);$(b).onchange=e=>set(e.target.value)}
 linkElo('elo','eloN','w');linkElo('elo2','eloN2','b');
@@ -2297,7 +2290,7 @@ en:{
  be_fb:'Accounts are stored online with Google Firebase. Your email is used only to sign in and is never shown to other players. Passwords are handled by Firebase and we never see them.',
  e_pw_short:'Password must be at least 8 characters and not too simple.',
  menu:'Menu',home:'Home',profile:'Profile',notifications:'Notifications',info:'Info',settings:'Settings',
- nv_home:'Home',nv_online:'Online',nv_bot:'Bot',nv_puzzles:'Puzzles',nv_analysis:'Analysis',nv_friends:'Friends',nv_setup:'Setup',nv_pieces:'Pieces',nv_alerts:'Alerts',nv_info:'Info',nv_search:'Search',
+ nv_home:'Home',nv_online:'Online',nv_bot:'Bots',nv_puzzles:'Puzzles',nv_analysis:'Analysis',nv_friends:'Friends',nv_setup:'Setup',nv_pieces:'Pieces',nv_alerts:'Alerts',nv_info:'Info',nv_search:'Search',
  m_play:'Play vs bot',m_puzzles:'Puzzles',m_analysis:'Analysis',m_setup:'Set up a position',m_pieces:'Custom pieces',
  signin:'Sign in',
  hero_title:'Play chess. Anywhere.',
@@ -2377,7 +2370,7 @@ tr:{
  be_fb:'Hesaplar Google Firebase ile çevrimiçi saklanır. E-postan yalnızca giriş için kullanılır ve diğer oyunculara gösterilmez. Şifreleri Firebase yönetir, biz hiçbir zaman görmeyiz.',
  e_pw_short:'Şifre en az 8 karakter olmalı ve çok basit olmamalı.',
  menu:'Menü',home:'Ana sayfa',profile:'Profil',notifications:'Bildirimler',info:'Bilgi',settings:'Ayarlar',
- nv_home:'Ana sayfa',nv_online:'Online',nv_bot:'Bot',nv_puzzles:'Bulmaca',nv_analysis:'Analiz',nv_friends:'Arkadaş',nv_setup:'Kurulum',nv_pieces:'Taşlar',nv_alerts:'Bildirim',nv_info:'Bilgi',nv_search:'Ara',
+ nv_home:'Ana sayfa',nv_online:'Online',nv_bot:'Botlar',nv_puzzles:'Bulmaca',nv_analysis:'Analiz',nv_friends:'Arkadaş',nv_setup:'Kurulum',nv_pieces:'Taşlar',nv_alerts:'Bildirim',nv_info:'Bilgi',nv_search:'Ara',
  m_play:'Bota karşı oyna',m_puzzles:'Bulmacalar',m_analysis:'Analiz',m_setup:'Konum kur',m_pieces:'Özel taşlar',
  signin:'Giriş yap',
  hero_title:'Satranç oyna. Her yerde.',
@@ -3257,7 +3250,7 @@ const errText=e=>{const k='e_'+((e&&e.code)||'gen'),m=t(k);return m===k?t('e_gen
 const errHtml=e=>esc(errText(e))+(e&&e.raw?'<span class="sx-code">('+esc(e.raw)+')</span>':'');
 
 /* ---------- pages ---------- */
-const PAGES=['home','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis'];
+const PAGES=['home','bots','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis'];
 const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
 const R={};
 let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
@@ -3265,7 +3258,7 @@ let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
 R.home=()=>{
  const u=me(),icons=['🤖','🎲','🧩','📊','✨','🌐'];
  let cards='';for(let i=1;i<=6;i++)cards+='<div class="sx-card"><div class="sx-ico">'+icons[i-1]+'</div><h3>'+t('f'+i+'_t')+'</h3><p>'+t('f'+i+'_d')+'</p></div>';
- $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/play">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+esc(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
+ $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+esc(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
 R.info=(sub)=>{
@@ -3740,10 +3733,10 @@ function route(){
   if(pz){const tb=$('.tab[data-t="puzzle"]');if(tb&&!tb.classList.contains('on'))tb.click();pendingTab=null}
   else if(pendingTab){const tb=$('.tab[data-t="'+pendingTab+'"]');if(tb)tb.click();pendingTab=null}
   else{const on=$('.tab.on');if(on&&on.dataset.t==='puzzle'){const tb=$('.tab[data-t="play"]');if(tb)tb.click()}}}
- $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&a.dataset.r==='bots'&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
  {const sd=$('#sxSide'),cu=sd&&$('[aria-current=page]',sd);if(cu&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=Math.max(0,cu.offsetLeft-70)}
- document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
 }
 window.addEventListener('hashchange',route);
 
@@ -4807,7 +4800,7 @@ X.R.home=(sub)=>{
  '<section class="hm-hero"><div class="hm-top">'+(lg?'<div class="hm-logo"><img alt="ChessPuzzles" src="'+esc(lg)+'"></div>':'')+'<p class="hm-stats" id="hmStats" hidden></p>'+welcome+'</div>'+'<div class="hm-hb"><div class="hm-pbar"><span class="hm-pav">🤖</span><b id="hmBn">Bot</b></div><div id="hmBoard"></div><div class="hm-pbar"><span class="hm-pav">🤖</span><b id="hmWn">Bot</b></div></div>'+
  '<div class="hm-hc"><h1>'+esc(t('h_title'))+'<br><span>'+esc(t('h_title2'))+'</span></h1><p>'+esc(t('h_sub'))+'</p>'+
  '<a class="hm-big" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b><small>'+esc(t('h_play_s'))+'</small></span></a>'+
- '<a class="hm-big d" href="#/play" id="hmBot"><span class="hm-bi">🤖</span><span><b>'+esc(t('h_bot'))+'</b><small>'+esc(t('h_bot_s'))+'</small></span></a>'+
+ '<a class="hm-big d" href="#/bots" id="hmBot"><span class="hm-bi">🤖</span><span><b>'+esc(t('h_bot'))+'</b><small>'+esc(t('h_bot_s'))+'</small></span></a>'+
  '<a class="hm-big d" href="#/puzzles" id="hmPz"><span class="hm-bi">🧩</span><span><b>'+esc(t('h_puz'))+'</b><small>'+esc(t('h_puz_s'))+'</small></span></a>'+
  '</div></section>'+
  (X.Auth.social?'<section class="hm-sec"><h2>'+esc(t('h_quick'))+'</h2><div class="hm-quick">'+TCQ.map(q=>'<a href="#/online/'+q[0]+'"><b>'+esc(q[1])+'</b><small>'+esc(q[2])+'</small></a>').join('')+'</div></section>':'')+
@@ -4820,7 +4813,59 @@ X.R.home=(sub)=>{
  pzTeaser(box);
  X.stats.paint(box);
  $$('.hm-bot',box).forEach(b=>b.onclick=()=>X.playBot(+b.dataset.e));
- $('#hmBot').onclick=e=>{e.preventDefault();X.playBot(800)};
+};
+/* ---------- Bots page: pick an opponent, then go to the board ---------- */
+X.R.bots=()=>{
+ const box=document.getElementById('pg-bots'),g=id=>document.getElementById(id);
+ const GR=['New to Chess','Beginner','Casual','Intermediate','Club Player','Advanced','Expert','Master'];
+ const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+ const chev='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+ const clk='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ const TCL=[['b1','Bullet 1 min'],['z3','Blitz 3 min'],['z5','Blitz 5 min'],['r10','Rapid 10 min'],['r15','Rapid 15 min'],['n','No limit']];
+ const VAR=[['std','Standard'],['960','Chess960'],['zh','Crazyhouse'],['3c','3-Check'],['ga','Giveaway'],['sh','Shuffle Chess'],['fog','Fog of War']];
+ const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
+ const opts='<option value="e">Engine</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');
+ let grid='';for(let k=0;k<GR.length;k++){grid+='<h3 class="bp-gh">'+GR[k]+'</h3><div class="bp-grid">'+BOTS.slice(k*5,k*5+5).map(b=>'<button type="button" class="bp-t" data-i="'+b.id+'" title="'+b.name+' · '+b.e+'" aria-label="'+b.name+', Elo '+b.e+'">'+botAv(b.sp)+'</button>').join('')+'</div>'}
+ const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
+ box.innerHTML='<div class="bp">'+
+ '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Play with Bots</h1><span class="bp-sp"></span></div>'+
+ '<div class="bp-modes" role="tablist"><button type="button" data-m="char">Characters</button><button type="button" data-m="eng">Engine</button><button type="button" data-m="vs">Versus</button></div>'+
+ '<div id="bpChar"><div class="bp-hero"><span class="bp-hav" id="bpAv"></span><div class="bp-bub" id="bpBub"></div></div><div class="bp-nm"><b id="bpNm"></b><span id="bpEl"></span></div>'+grid+'</div>'+
+ '<div id="bpEng" hidden><div class="bp-hero"><span class="bp-hav">'+ENG_AV+'</span><div class="bp-bub">Plain engine. No chat, no personality.</div></div><div class="bp-nm"><b>Engine</b><span id="bpEEl"></span></div>'+
+  '<div class="bp-card"><div class="bp-row"><span>Strength (Elo)</span><input type="number" id="bpEN" min="100" max="3200"></div><input type="range" id="bpER" min="100" max="3200" step="50"></div></div>'+
+ '<div id="bpVs" hidden><div class="bp-card"><div class="bp-row"><span>Mode</span><select id="bpVm"><option value="bots">Bot vs Bot</option><option value="both">Human vs Human</option></select></div></div>'+
+  '<div id="bpVbox">'+['w','b'].map(c=>'<div class="bp-card"><div class="bp-row"><span>'+(c=='w'?'White':'Black')+'</span><span class="bp-vr"><span class="bp-vav" id="bpV'+c+'a"></span><select id="bpV'+c+'">'+opts+'</select></span></div><div class="bp-row" id="bpV'+c+'r"><span>Engine Elo</span><input type="number" id="bpV'+c+'n" min="100" max="3200"></div></div>').join('')+'</div>'+
+  '<div class="small bp-hint" id="bpVh"></div></div>'+
+ '<div class="bp-bar"><div class="bp-op" id="bpOp" hidden><h4>Time control</h4><div class="bp-chips" id="bpTc">'+TCL.map(t=>'<button type="button" data-tc="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><h4>Variant</h4><select id="bpVar">'+VAR.map(v=>'<option value="'+v[0]+'">'+v[1]+'</option>').join('')+'</select></div>'+
+  '<div class="bp-r1"><button type="button" class="bp-ob" id="bpOb">'+clk+'<span id="bpOt">Options</span>'+chev+'</button><span class="bp-sd" id="bpSd"><button type="button" data-s="w" aria-label="Play as White">'+king('w')+'</button><button type="button" data-s="r" aria-label="Random side"><b>?</b></button><button type="button" data-s="b" aria-label="Play as Black">'+king('b')+'</button></span></div>'+
+  '<button type="button" class="bp-play" id="bpGo">Play</button></div></div>';
+ const hello=b=>b.L.hello[0];
+ const paint=()=>{
+  box.querySelectorAll('.bp-modes button').forEach(b=>b.classList.toggle('on',b.dataset.m==SEL.tab));
+  g('bpChar').hidden=SEL.tab!='char';g('bpEng').hidden=SEL.tab!='eng';g('bpVs').hidden=SEL.tab!='vs';g('bpSd').hidden=SEL.tab=='vs';
+  box.querySelectorAll('.bp-t').forEach(t=>t.classList.toggle('on',+t.dataset.i==SEL.char));
+  const b=BOTS[SEL.char];g('bpAv').innerHTML=botAv(b.sp);g('bpNm').textContent=b.name;g('bpEl').textContent=b.e;
+  box.querySelectorAll('#bpSd button').forEach(x=>x.classList.toggle('on',x.dataset.s==SEL.as));
+  const e1=clamp(g('eloN').value);g('bpEN').value=e1;g('bpER').value=e1;g('bpEEl').textContent=e1;
+  g('bpVm').value=SEL.vs.mode;g('bpVbox').hidden=SEL.vs.mode!='bots';
+  for(const c of['w','b']){const v=SEL.vs[c];g('bpV'+c).value=v;g('bpV'+c+'a').innerHTML=v==='e'?ENG_AV:botAv(BOTS[v].sp);g('bpV'+c+'r').hidden=v!=='e';g('bpV'+c+'n').value=clamp(g(c=='w'?'eloN':'eloN2').value)}
+  g('bpVh').textContent=SEL.vs.mode=='both'?'Two people share one board. Press Play to start.':'Pick any two bots (or the engine) and watch them play each other.';
+  g('bpOt').textContent=(tcSel?TCL.find(t=>t[0]==tcSel.k)?TCL.find(t=>t[0]==tcSel.k)[1]:tcSel.m+' min':'No limit')+(g('variant').value=='std'?'':' · '+VAR.find(v=>v[0]==g('variant').value)[1]);
+  box.querySelectorAll('#bpTc button').forEach(x=>x.classList.toggle('on',(tcSel?tcSel.k:'n')==x.dataset.tc));g('bpVar').value=g('variant').value};
+ const say=()=>{const b=BOTS[SEL.char],e=g('bpBub');e.textContent=hello(b);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+ const setE=(which,v)=>{v=clamp(v);const a=which=='w'?['elo','eloN']:['elo2','eloN2'];g(a[0]).value=v;g(a[1]).value=v;syncSel();paint()};
+ box.querySelector('.bp-modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.tab=b.dataset.m;syncSel();paint();if(SEL.tab=='char')say()};
+ box.querySelectorAll('.bp-t').forEach(t=>t.onclick=()=>{SEL.char=+t.dataset.i;syncSel();paint();say()});
+ g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
+ g('bpEN').onchange=e=>setE('w',e.target.value);g('bpER').oninput=e=>{g('bpEN').value=e.target.value;g('bpEEl').textContent=e.target.value};g('bpER').onchange=e=>setE('w',e.target.value);
+ g('bpVm').onchange=e=>{SEL.vs.mode=e.target.value;syncSel();paint()};
+ for(const c of['w','b']){g('bpV'+c).onchange=e=>{SEL.vs[c]=e.target.value==='e'?'e':+e.target.value;syncSel();paint()};g('bpV'+c+'n').onchange=e=>setE(c,e.target.value)}
+ g('bpOb').onclick=()=>{const o=g('bpOp');o.hidden=!o.hidden;g('bpOb').classList.toggle('open',!o.hidden)};
+ g('bpTc').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;const t=document.querySelector('#tcg [data-tc="'+b.dataset.tc+'"]');if(t)t.click();paint()};
+ g('bpVar').onchange=e=>{const v=g('variant');v.value=e.target.value;v.dispatchEvent(new Event('change'));paint()};
+ g('bpGo').onclick=()=>{syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
+ paint();say();
+ const on=box.querySelector('.bp-t.on');if(on&&SEL.tab=='char')setTimeout(()=>on.scrollIntoView({block:'center'}),60);
 };
 X.applyI18n();
 X.route();
