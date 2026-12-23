@@ -2108,7 +2108,7 @@ en:{
  e_required:'This field is required.',
  sign_first:'Please sign in to see your profile.',
  btn_google:'Continue with Google',or:'or',btn_continue:'Continue',uname_t:'Choose your username',uname_b:'Signed in with Google as {e}. Pick the username other players will see.',
- lang_fail:'Could not load Google Translate.',lang_more:'More languages',lang_pick:'Translate with Google…',lang_off:'Back to original',lang_note:'Other languages use Google Translate automatically, so some wording may be off. Boards and moves stay as they are.',
+ lang_fail:'Could not load Google Translate.',langs:'Languages',lang_more:'More languages',lang_pick:'Translate with Google…',lang_off:'Back to original',lang_note:'English is the original. Every other language is translated automatically by Google Translate, so some wording may be off. Boards and moves stay as they are.',
  toast_welcome:'Welcome, {n}! Your account is ready.',toast_bye:'You have been logged out.',toast_saved:'Saved.',toast_deleted:'Your account was deleted.',
  // profile
  member_since:'Member since {d}',rating:'Rating',rating_prov:'Provisional',online_games:'Online games',stat_since:'Joined',
@@ -2605,7 +2605,7 @@ const S={
 
 /* ---------- preferences, language, theme ---------- */
 const THEMES={green:['#ebecd0','#779556'],brown:['#f0d9b5','#b58863'],blue:['#dee3e6','#8ca2ad'],grey:['#d9d9d9','#8a8a8a']};
-let prefs=Object.assign({lang:'en',theme:'green',sound:true,chat:true,gt:''},S.get('cs_prefs',{}));
+let prefs=Object.assign({lang:'en',theme:'green',sound:true,chat:true,gt:''},S.get('cs_prefs',{}));prefs.lang='en';
 setTimeout(()=>{if(prefs.gt&&typeof gtActivate==='function')gtActivate(prefs.gt)},900);
 const savePrefs=()=>S.set('cs_prefs',prefs);
 const t=(k,v)=>{let s=(D[prefs.lang]&&D[prefs.lang][k]);if(s==null)s=D.en[k];if(s==null)s=k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -3045,7 +3045,7 @@ R.notifications=()=>{
  $$('#pg-notifications [data-dec]').forEach(x=>x.onclick=()=>doRemove(x.dataset.dec));
 };
 
-const GT_LANGS=[['es','Español'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['pt','Português'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['fa','فارسی'],['zh-CN','中文 (简体)'],['zh-TW','中文 (繁體)'],['ja','日本語'],['ko','한국어'],['vi','Tiếng Việt'],['th','ไทย'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['nl','Nederlands'],['pl','Polski'],['uk','Українська'],['cs','Čeština'],['ro','Română'],['hu','Magyar'],['el','Ελληνικά'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['sv','Svenska'],['da','Dansk'],['no','Norsk'],['fi','Suomi'],['he','עברית'],['az','Azərbaycanca'],['ka','ქართული'],['sq','Shqip']];
+const GT_LANGS=[['tr','Türkçe'],['es','Español'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['pt','Português'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['fa','فارسی'],['zh-CN','中文 (简体)'],['zh-TW','中文 (繁體)'],['ja','日本語'],['ko','한국어'],['vi','Tiếng Việt'],['th','ไทย'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['nl','Nederlands'],['pl','Polski'],['uk','Українська'],['cs','Čeština'],['ro','Română'],['hu','Magyar'],['el','Ελληνικά'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['sv','Svenska'],['da','Dansk'],['no','Norsk'],['fi','Suomi'],['he','עברית'],['az','Azərbaycanca'],['ka','ქართული'],['sq','Shqip']];
 const GT={on:false,loading:false};
 function gtPatchDom(){
  if(window.__gtPatched)return;window.__gtPatched=true;
@@ -3076,13 +3076,11 @@ function gtOff(){prefs.gt='';savePrefs();gtCookie('');location.reload()}
 R.settings=()=>{
  const th=Object.keys(THEMES);
  $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card">'+
-  '<div class="sx-set-row"><span>'+t('lang')+'</span><div class="sx-seg" id="sxLang"><button data-v="en" class="'+(prefs.lang==='en'?'on':'')+'">English</button><button data-v="tr" class="'+(prefs.lang==='tr'?'on':'')+'">Türkçe</button></div></div>'+
-  '<div class="sx-set-row"><span>'+t('lang_more')+'</span><select id="sxGT" class="sx-sel" translate="no"><option value="">'+esc(prefs.gt?t('lang_off'):t('lang_pick'))+'</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div><p class="sx-note" style="margin:-4px 0 10px">'+t('lang_note')+'</p>'+
+  '<div class="sx-set-row"><span>'+t('langs')+'</span><select id="sxGT" class="sx-sel" translate="no"><option value="">English</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div><p class="sx-note" style="margin:-4px 0 10px">'+t('lang_note')+'</p>'+
   '<div class="sx-set-row"><span>'+t('theme')+'</span><div class="sx-seg" id="sxTheme">'+th.map(k=>'<button data-v="'+k+'" class="'+(prefs.theme===k?'on':'')+'"><span class="sx-sw"><i style="background:'+THEMES[k][0]+'"></i><i style="background:'+THEMES[k][1]+'"></i></span>'+t('th_'+k)+'</button>').join('')+'</div></div>'+
   '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
   '<div class="sx-set-row"><span>'+t('botchat')+'</span><input type="checkbox" class="sx-tog" id="sxChat" '+(prefs.chat?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
- $$('#sxLang button').forEach(b=>b.onclick=()=>{if(prefs.gt){prefs.gt='';savePrefs();gtCookie('');prefs.lang=b.dataset.v;savePrefs();location.reload();return}prefs.lang=b.dataset.v;savePrefs();applyI18n();updateHeader();R.settings()});
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  $$('#sxTheme button').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.v;savePrefs();applyTheme();R.settings()});
  $$('#sxPriv button').forEach(b=>b.onclick=async()=>{try{await Auth.update({msgPriv:b.dataset.v});toast(t('toast_saved'));R.settings()}catch(e){toast(errText(e))}});
