@@ -585,7 +585,7 @@ body{top:0!important}.goog-te-banner-frame,iframe.goog-te-banner-frame,#goog-gt-
 #sxBgL{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat}
 .lk-card{padding:18px 20px}.lk-h{margin:0 0 14px;font-size:17px;color:#fff;letter-spacing:.2px}
 .lk-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,400px);aspect-ratio:1;margin:0 auto;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #1d1c1a,0 10px 28px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none}
-.lk-board .ob-s{cursor:pointer;aspect-ratio:1;transition:filter .12s}.lk-board .ob-s:hover{filter:brightness(1.12)}.lk-board .ob-s.lk-sel{outline:3px solid #81b64c;outline-offset:-3px;z-index:4}.lk-board .ob-p{z-index:2}
+.lk-board .ob-s{cursor:pointer;aspect-ratio:1;transition:filter .12s}.lk-board .ob-s:hover{filter:brightness(1.12)}.lk-board .ob-s.lk-sel{outline:3px solid #81b64c;outline-offset:-3px;z-index:4}.lk-board .ob-p{z-index:2}.lk-board{position:relative}.lk-board.lk-selb::after{content:'';position:absolute;inset:0;border:4px solid #81b64c;border-radius:10px;pointer-events:none;z-index:6}
 .lk-hint{text-align:center;color:#a9a8a6;font-size:13.5px;line-height:1.45;margin:14px 0 0}
 .lk-panel{background:#1d1c1a;border:1px solid rgba(255,255,255,.07);border-left:3px solid #81b64c;border-radius:10px;padding:14px 16px;margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .lk-panel:empty{display:none}.lk-panel h4{margin:0;color:#fff;font-size:15px}
@@ -3160,8 +3160,8 @@ R.settings=()=>{
   '<div class="sx-set-row"><span>'+t('botchat')+'</span><input type="checkbox" class="sx-tog" id="sxChat" '+(prefs.chat?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
- {let selSq=null;const hl=()=>$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',c.dataset.i===selSq));
-  $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;hl();
+ {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
+  $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
    if(p){lkPanel(p,'piece');lkPick(d=>{LOOK.p[p]=d;lkCommit();lkPanel(p,'piece')},256,'image/png')}else lkPanel(null,'board')};
   $('#lkRP').onclick=()=>{LOOK.p={};lkCommit();lkPanel(null,'')};
   $('#lkBgC').oninput=e=>{LOOK.bg=e.target.value;applyTheme()};$('#lkBgC').onchange=e=>{LOOK.bg=e.target.value;lkCommit();R.settings()};
