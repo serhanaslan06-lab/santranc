@@ -1261,7 +1261,10 @@ function checkFx(ns,delay){if(FOG||!inCheck(ns,ns.turn))return;const k=ns.b.inde
 function doMove(m,instant,ms){const s=game.s,mover=s.turn;
  if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;P.left--;
   if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved'}
-  else if(P.left<=0){e.className='pzm bad';e.textContent='Out of moves - you lose';setTimeout(()=>{if(g===game&&!g.over){g.over={w:'b',t:'You lose',s:'out of moves',puz:1};render();setTimeout(endFx,100)}},700)}
+  else if(P.left<=0){e.className='pzm bad';e.textContent=inCheck(s2,'b')?'Not checkmate - Black defends...':'Not checkmate - Black replies...';
+   setTimeout(()=>{if(g!==game||g.over)return;const rl=legal(g.s);if(g.s.turn=='b'&&rl.length){const r=rl[Math.random()*rl.length|0],was=P.rev;P.rev=true;doMove(r);P.rev=was}
+    e.textContent='Black escaped - out of moves, you lose';
+    setTimeout(()=>{if(g===game&&!g.over){g.over={w:'b',t:'You lose',s:'out of moves',puz:1};render();setTimeout(endFx,100)}},1100)},750)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
  let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
@@ -1405,7 +1408,7 @@ function render(){
  const cell=i=>{if(!H[i])return'<div></div>';const k=an&&an.cls[i],b=k?ico(k,18):'';return`<div data-k="${i+1}" class="${i==cur?'cur':''}">${esc(fogOn()&&H[i].col!==fogMe()?'· · ·':H[i].san)}${b}</div>`};
  for(let i=0;i<H.length;i+=2)mh+=`<div class="n">${i/2+1}</div>${cell(i)}${cell(i+1)}`;
  $('moves').innerHTML=mh;$('moves').classList.toggle('rv',rv);if(view==null)$('moves').scrollTop=1e9;
- $('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('undo').disabled=!!game.clk||thinking;const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
+ $('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('undo').disabled=!!game.clk||thinking;const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
  updAn();overlay()}
 function overlay(){const o=$('over');
  if(!game.over||game.dismissed||tab=='setup'||an){o.hidden=true;o.dataset.k='';return}
@@ -1429,7 +1432,7 @@ function addPre(f,t){const pc=vboard()[f];if(pc&&pc[1]=='P'&&(t<8||t>55)){askPre
 const lateRun=()=>{if(game&&!game.over&&game.s.turn===game.human&&pre.length)setTimeout(runPre,0)};
 function askPrePromo(f,t){const col=game.human,pr=$('promo'),ts=promoTypes();
  pr.innerHTML='<div class="pbox">'+ts.map((x,j)=>`<div class="pb" data-j="${j}">${ph(col+x)}</div>`).join('')+'</div>';pr.hidden=false;
- pr.onclick=e=>{const b=e.target.closest('.pb');pr.hidden=true;if(b){pre.push({f,t,pr:ts[+b.dataset.j]});lateRun()}sel=null;refreshPre();render()}}
+ pr._t=performance.now();pr.onclick=e=>{const b=e.target.closest('.pb');if(!b&&performance.now()-pr._t<450)return;pr.hidden=true;if(b){pre.push({f,t,pr:ts[+b.dataset.j]});lateRun()}sel=null;refreshPre();render()}}
 boardEl.addEventListener('pointerdown',e=>{if(pzLoad||e.button>0||!$('over').hidden)return;const i=sqAt(e);if(i<0)return;
  if(game.idle&&tab!='setup')return;
  if(marks.length){marks=[];drawMarks()}
@@ -1476,7 +1479,7 @@ function askPromo(ms,fromDrag){const col=game.s.turn,pr=$('promo'),from=ms[0].f;
  ms=ms.filter((m,i)=>ms.findIndex(x=>x.pr==m.pr)==i);if(ms.some(m=>m.pr))ms=ms.filter(m=>m.pr);
  if(ms.length==1){doMove(ms[0],fromDrag);return}
  pr.innerHTML='<div class="pbox">'+ms.map((m,j)=>`<div class="pb" data-j="${j}">${ph(col+m.pr)}</div>`).join('')+'</div>';pr.hidden=false;
- pr.onclick=e=>{const b=e.target.closest('.pb');pr.hidden=true;
+ pr._t=performance.now();pr.onclick=e=>{const b=e.target.closest('.pb');if(!b&&performance.now()-pr._t<450)return;pr.hidden=true;
   if(b)doMove(ms[+b.dataset.j],fromDrag);else{if(fromDrag&&els[from])put(els[from],from,220);sel=null;paint()}}}
 /* ---------- review / analysis ---------- */
 let anBusy=false;
@@ -1986,7 +1989,7 @@ function startPuzzle(){cancelPz();const N=+$('pzN').value||1,e=$('pzMsg');e.clas
   for(;;){r=gen.next();if(r.done||performance.now()-t>25)break;}
   if(!r.done){const now=performance.now();if(r.value&&now-last>110){last=now;try{syncPieces(r.value);$('pcs').querySelectorAll('.pe').forEach(el=>{el.style.animation='none'})}catch(x){}}setTimeout(step,0);return}
   pzGen=null;const P=r.value;
-  if(!P){pzBusy(false);e.className='pzm bad';e.textContent='Could not find a mate in '+N+' - press New puzzle';return}
+  if(!P){pzBusy(false);pzNewGame(std());game.idle=true;game.started=false;game.puzzle=null;render();e.className='pzm bad';e.textContent='Could not find a mate in '+N+' - press New puzzle';return}
   pzBusy(false);pzNewGame(P.b);
   game.puzzle={sols:P.sols,sols0:P.sols,b:P.b.slice(),left:N,n:N,tries:0,rev:false};game.idle=false;game.started=true;setFlip(false);clearTimeout(idleT);
   e.className='pzm';e.textContent='White to move: mate in '+N;render()})()}
@@ -3344,7 +3347,7 @@ function Board(host){
   const to=ms[0].t,col=st.turn,box=document.createElement('div');box.className='ob-promo';
   box.innerHTML='<div>'+['Q','N','R','B'].map(x=>'<button type="button" data-p="'+x+'"><i class="ob-p '+col+x+'">'+(NEOS[col+x]?'':GLY[col+x])+'</i></button>').join('')+'</div>';
   host.appendChild(box);
-  box.onclick=e=>{const b=e.target.closest('button');if(b){const m=ms.find(x=>x.pr===b.dataset.p);box.remove();fire(m)}else{box.remove();sel=-1;legals=[];draw()}};
+  const t0=performance.now();box.onclick=e=>{const b=e.target.closest('button');if(!b&&performance.now()-t0<450)return;if(b){const m=ms.find(x=>x.pr===b.dataset.p);box.remove();fire(m)}else{box.remove();sel=-1;legals=[];draw()}};
  }
  const cellFromEvent=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest&&el.closest('.ob-s');return c&&host.contains(c)?+c.dataset.i:-1};
  host.addEventListener('pointerdown',e=>{
