@@ -598,7 +598,7 @@ body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VI
 /* ---- readable text on any background, translucent boxes over a picture ---- */
 html{text-shadow:0 1px 3px rgba(0,0,0,.55)}
 svg,.ic,.ob-p,.pp,canvas{text-shadow:none}
-html.bgimg .sx-card,html.bgimg .sx-form,html.bgimg .sx-note-item,html.bgimg details.sx-d,html.bgimg .sx-person,html.bgimg .og-side,html.bgimg .hm-who,html.bgimg .hm-quick a,html.bgimg .hm-bot,html.bgimg .hm-final,html.bgimg .pzl-p,html.bgimg .an-res,html.bgimg .an-moves{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.bgimg .sx-card,html.bgimg .sx-form{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 html.bgimg #playfoot,html.bgimg #sxSide,html.bgimg .sx-dm,html.bgimg .sx-sr,html.bgimg .ocard,html.bgimg .pbox,html.bgimg #cover,html.bgimg .pocket{background:var(--boxs,#262421)!important}
 @media(max-width:980px){html.bgimg #sxh.sxs>.sx-search:not([hidden]){background:var(--boxs,#262421)}}
 @media(max-width:980px){#sxh .sx-right .sx-nl[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}}
@@ -2668,18 +2668,19 @@ function applyColours(){
  if(LOOK.btn||img){sp('--btnc',hA(bt,bb));sp('--btn2c',hA(hmix(bt,'#ffffff',.1),bb))}else{sp('--btnc','');sp('--btn2c','')}
  document.documentElement.classList.toggle('bgimg',img);
 }
-function applyTheme(){
- const th=lookDefault(),r=document.documentElement.style,u=v=>v?'url("'+v+'")':'none';applyColours();
- r.setProperty('--light',LOOK.light||th[0]);r.setProperty('--dark',LOOK.dark||th[1]);
- r.setProperty('--bimg',u(LOOK.bimg));document.documentElement.classList.toggle('bimg',!!LOOK.bimg);
- let st=document.getElementById('sxLookP');if(!st){st=document.createElement('style');st.id='sxLookP';document.head.appendChild(st)}
- st.textContent=Object.keys(LOOK.p).filter(k=>/^[wb][KQRBNP]$/.test(k)&&LOOK.p[k]).map(k=>'.ob-p.ob-p.'+k+'{background-image:url("'+LOOK.p[k]+'")}').join('');
+function applyBoard(){const th=lookDefault(),r=document.documentElement.style;r.setProperty('--light',LOOK.light||th[0]);r.setProperty('--dark',LOOK.dark||th[1]);
+ r.setProperty('--bimg',LOOK.bimg?'url("'+LOOK.bimg+'")':'none');document.documentElement.classList.toggle('bimg',!!LOOK.bimg)}
+function applyBg(){
  let L=document.getElementById('sxBgL');
  if(LOOK.bg||LOOK.bgimg){if(!L){L=document.createElement('div');L.id='sxBgL';document.body.insertBefore(L,document.body.firstChild)}
-  L.style.backgroundColor=LOOK.bg||'';L.style.backgroundImage=LOOK.bgimg?'url("'+LOOK.bgimg+'")':'none'}
+  L.style.backgroundColor=LOOK.bg||'';const im=LOOK.bgimg?'url("'+LOOK.bgimg+'")':'none';if(L.dataset.im!==im){L.dataset.im=im;L.style.backgroundImage=im}}
  else if(L)L.remove();
- try{window.dispatchEvent(new Event('sxlook'))}catch(e){}
 }
+function applyPieces(){
+ let st=document.getElementById('sxLookP');if(!st){st=document.createElement('style');st.id='sxLookP';document.head.appendChild(st)}
+ st.textContent=Object.keys(LOOK.p).filter(k=>/^[wb][KQRBNP]$/.test(k)&&LOOK.p[k]).map(k=>'.ob-p.ob-p.'+k+'{background-image:url("'+LOOK.p[k]+'")}').join('');
+}
+function applyTheme(){applyColours();applyBoard();applyPieces();applyBg();try{window.dispatchEvent(new Event('sxlook'))}catch(e){}}
 function applyGameToggles(){const a=$('#snd'),b=$('#chat');if(a)a.checked=!!prefs.sound;if(b)b.checked=!!prefs.chat}
 function applyI18n(){
  document.documentElement.lang=prefs.lang;
@@ -3177,7 +3178,7 @@ function lkPanel(sel,mode){
   box.innerHTML='<h4>'+t('lk_board')+'</h4>'+row(t('lk_light'),'light',th[0])+row(t('lk_dark'),'dark',th[1])+
    '<div class="lk-row"><b>'+t('lk_bpic')+'</b><button type="button" class="lk-btn" id="lkBP">📷 '+t('lk_picture')+'</button>'+(LOOK.bimg?'<span class="lk-thumb" style="background-image:url(\''+LOOK.bimg+'\')"></span><button type="button" class="lk-btn r" id="lkBPX">✕</button>':'')+'</div>'+
    '<div class="lk-hint" style="text-align:left;margin:0">'+t('lk_bpic_h')+'</div><div class="lk-row"><button type="button" class="lk-btn r" id="lkRB">'+t('lk_reset_board')+'</button></div>';
-  $$('#lkPanel input[type=color]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.k]=i.value;applyTheme()};i.onchange=()=>{LOOK[i.dataset.k]=i.value;lkCommit()}});
+  $$('#lkPanel input[type=color]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.k]=i.value;applyBoard()};i.onchange=()=>{LOOK[i.dataset.k]=i.value;lkCommit()}});
   $('#lkBP').onclick=()=>lkPick(d=>{LOOK.bimg=d;lkCommit();lkPanel(null,'board')},900,'image/jpeg',.85,true);
   const bx=$('#lkBPX');if(bx)bx.onclick=()=>{LOOK.bimg='';lkCommit();lkPanel(null,'board')};
   $('#lkRB').onclick=()=>{LOOK.light=LOOK.dark=LOOK.bimg='';lkCommit();lkPanel(null,'board')};
@@ -3199,10 +3200,10 @@ R.settings=()=>{
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
   $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
    if(p){lkPanel(p,'piece');lkPick(d=>{LOOK.p[p]=d;lkCommit();lkPanel(p,'piece')},256,'image/png')}else lkPanel(null,'board')};
-  $$('#pg-settings [data-th]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.th]=i.value;applyTheme()};i.onchange=()=>{LOOK[i.dataset.th]=i.value;lkCommit()}});
+  $$('#pg-settings [data-th]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.th]=i.value;applyColours()};i.onchange=()=>{LOOK[i.dataset.th]=i.value;lkCommit()}});
   $('#lkThR').onclick=()=>{LOOK.acc=LOOK.box=LOOK.btn='';lkCommit();R.settings()};
   $('#lkRP').onclick=()=>{LOOK.p={};lkCommit();lkPanel(null,'')};
-  $('#lkBgC').oninput=e=>{LOOK.bg=e.target.value;applyTheme()};$('#lkBgC').onchange=e=>{LOOK.bg=e.target.value;lkCommit();R.settings()};
+  $('#lkBgC').oninput=e=>{LOOK.bg=e.target.value;applyBg()};$('#lkBgC').onchange=e=>{LOOK.bg=e.target.value;lkCommit();R.settings()};
   $('#lkBgUp').onclick=()=>lkPick(d=>{LOOK.bgimg=d;lkCommit();R.settings()},1600,'image/jpeg',.8);
   const rm=$('#lkBgRm');if(rm)rm.onclick=()=>{LOOK.bgimg='';lkCommit();R.settings()};
   const rs=$('#lkBgRst');if(rs)rs.onclick=()=>{LOOK.bg=LOOK.bgimg='';lkCommit();R.settings()};}
@@ -5144,7 +5145,7 @@ function scan(root){
  for(const x of list){if(x.nodeType===3)textNode(x);else strip(x)}
 }
 let queue=new Set(),pend=false;
-function flush(){pend=false;const q=queue;queue=new Set();q.forEach(n=>{if(n.isConnected!==false)scan(n)})}
+function flush(){pend=false;const q=queue;queue=new Set();q.forEach(n=>{if(n.isConnected===false)return;if(n.nodeType===1&&!quick.test(n.textContent||''))return;scan(n)})}
 function later(n){queue.add(n);if(!pend){pend=true;requestAnimationFrame(flush)}}
 const css=document.createElement('style');
 css.textContent='.ic{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block;flex:none;overflow:visible}.ic-w{display:inline-flex;align-items:center;justify-content:center;line-height:1}.ic-w .ic{width:1.15em;height:1.15em}'+
@@ -5173,7 +5174,7 @@ css.textContent=`
 #cpCard{width:min(340px,100%);max-height:94vh;overflow:auto;background:#262421;color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
 #cpCard h4{margin:0;font-size:16px}
 #cpWheelBox{position:relative;width:220px;height:220px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-#cpWheel{width:220px;height:220px;display:block;border-radius:50%;box-shadow:0 0 0 3px #1d1c1a}
+#cpWheel{width:220px;height:220px;display:block;border-radius:50%;box-shadow:0 0 0 3px #1d1c1a}#cpShade{position:absolute;inset:0;border-radius:50%;background:#000;pointer-events:none}
 #cpDot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);pointer-events:none}
 .cp-sl{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:11px;outline:none;margin:0;touch-action:none;border:1px solid rgba(255,255,255,.15)}
 .cp-sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #444;box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:pointer}
@@ -5199,7 +5200,7 @@ function pick(startHex,onLive,onDone,onCancel){
  const start=parseHex(startHex)||[128,128,128];let[h,s,v]=rgb2hsv(...start);let rgb=start.slice();
  const ov=document.createElement('div');ov.id='cpOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  ov.innerHTML='<div id="cpCard"><div class="cp-top"><h4 style="flex:1">Pick a colour</h4><div class="cp-pv"><i id="cpOld" title="Original"></i><i id="cpNew"></i></div></div>'+
-  '<div id="cpWheelBox"><canvas id="cpWheel"></canvas><span id="cpDot"></span></div>'+
+  '<div id="cpWheelBox"><canvas id="cpWheel"></canvas><span id="cpShade"></span><span id="cpDot"></span></div>'+
   '<div class="cp-r"><b>☀</b><input type="range" class="cp-sl" id="cpV" min="0" max="100" step="0.1"></div>'+
   ['R','G','B'].map((c,i)=>'<div class="cp-r"><b>'+c+'</b><input type="range" class="cp-sl" id="cpS'+i+'" min="0" max="255" step="1"><input class="cp-n" id="cpN'+i+'" inputmode="numeric" maxlength="3"></div>').join('')+
   '<div class="cp-r"><b style="width:auto">Hex</b><input class="cp-n" id="cpHex" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off"></div>'+
@@ -5213,21 +5214,21 @@ function pick(startHex,onLive,onDone,onCancel){
    const dx=x+.5-R,dy=y+.5-R,r=Math.sqrt(dx*dx+dy*dy),i=(y*W+x)*4;
    if(r>R){d[i+3]=0;continue}
    let hh=Math.atan2(dy,dx)*180/Math.PI;if(hh<0)hh+=360;
-   const c=hsv2rgb(hh,r/R,v);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=r>R-1.2?Math.round(255*(R-r)/1.2):255;
+   const c=hsv2rgb(hh,r/R,1);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=r>R-1.2?Math.round(255*(R-r)/1.2):255;
   }
   cx.putImageData(img,0,0);
  }
- let wheelV=-1;
+ drawWheel();let liveHex=null,raf=0;
  function sync(skip){
   rgb=hsv2rgb(h,s,v).map(Math.round);const hex=toHex(...rgb);
-  if(wheelV!==v){drawWheel();wheelV=v}
+  $('cpShade').style.opacity=1-v;
   const a=h*Math.PI/180,rr=s*S/2;dot.style.left=(S/2+Math.cos(a)*rr)+'px';dot.style.top=(S/2+Math.sin(a)*rr)+'px';dot.style.background=hex;
   const full=toHex(...hsv2rgb(h,s,1));$('cpV').style.background='linear-gradient(90deg,#000,'+full+')';$('cpV').value=v*100;
   for(let i=0;i<3;i++){const lo=rgb.slice(),hi=rgb.slice();lo[i]=0;hi[i]=255;$('cpS'+i).style.background='linear-gradient(90deg,'+toHex(...lo)+','+toHex(...hi)+')';$('cpS'+i).value=rgb[i];if(skip!=='n'+i)$('cpN'+i).value=rgb[i]}
   if(skip!=='hex')$('cpHex').value=hex;
-  $('cpNew').style.background=hex;onLive(hex);
+  $('cpNew').style.background=hex;liveHex=hex;if(!raf)raf=requestAnimationFrame(()=>{raf=0;onLive(liveHex)});
  }
- $('cpOld').style.background=toHex(...start);$('cpOld').onclick=()=>{[h,s,v]=rgb2hsv(...start);wheelV=-1;sync()};
+ $('cpOld').style.background=toHex(...start);$('cpOld').onclick=()=>{[h,s,v]=rgb2hsv(...start);sync()};
  function wheelAt(e){const r=cv.getBoundingClientRect(),dx=e.clientX-r.left-S/2,dy=e.clientY-r.top-S/2,R=S/2;let d=Math.sqrt(dx*dx+dy*dy);
   let hh=Math.atan2(dy,dx)*180/Math.PI;if(hh<0)hh+=360;h=hh;s=clamp(d/R,0,1);if(v<.02)v=.5;sync()}
  let dragging=false;
@@ -5243,9 +5244,9 @@ function pick(startHex,onLive,onDone,onCancel){
  function keepHue(c){const t=rgb2hsv(...c);if(t[1]===0||t[2]===0)return[h,t[1],t[2]];return t}
  $('cpHex').oninput=e=>{const p=parseHex(e.target.value);if(!p)return;[h,s,v]=keepHue(p);sync('hex')};
  $('cpHex').onblur=()=>sync();
- function close(cancel){document.removeEventListener('keydown',key,true);ov.remove();open=null;if(cancel)onCancel&&onCancel()}
+ function close(cancel){if(raf){cancelAnimationFrame(raf);raf=0}document.removeEventListener('keydown',key,true);ov.remove();open=null;if(cancel)onCancel&&onCancel()}
  function key(e){if(e.key==='Escape'){e.stopPropagation();close(true)}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();done()}}
- function done(){const hex=toHex(...rgb);close(false);onDone(hex)}
+ function done(){const hex=toHex(...rgb);close(false);onLive(hex);onDone(hex)}
  $('cpOk').onclick=done;$('cpCancel').onclick=()=>close(true);
  ov.addEventListener('pointerdown',e=>{if(e.target===ov)close(true)});
  document.addEventListener('keydown',key,true);
