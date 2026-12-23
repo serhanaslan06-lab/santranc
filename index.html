@@ -718,11 +718,11 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 
 
 /* ===== v10: side menu (PC) / button row under the banner (mobile) ===== */
-:root{--hb:60px;--hn:0px;--sb:196px}
+:root{--hb:60px;--hn:0px;--sb:150px}
 #sxBurger,#sxdd,#sxnav{display:none!important}
 #sxSide{position:fixed;left:0;top:var(--hh);bottom:0;width:var(--sb);z-index:70;background:#262421;border-right:1px solid rgba(255,255,255,.08);padding:8px 6px 14px;display:flex;flex-direction:column;gap:1px;overflow-y:auto;box-shadow:4px 0 16px rgba(0,0,0,.25)}
-#sxSide .sx-nl{width:100%;justify-content:flex-start;gap:9px;padding:10px 12px;font-size:15px;background:transparent;border:0;border-radius:8px;color:#d8d8d6;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
-#sxSide .sx-nl i{font-style:normal;font-size:15px;width:20px;text-align:center;flex:none;opacity:.9}
+#sxSide .sx-nl{width:100%;justify-content:flex-start;gap:8px;padding:7px 10px;font-size:14px;background:transparent;border:0;border-radius:7px;color:#d8d8d6;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
+#sxSide .sx-nl i{font-style:normal;font-size:14px;width:18px;text-align:center;flex:none;opacity:.9}
 #sxSide .sx-nl:hover,#sxSide .sx-nl:focus-visible{background:rgba(255,255,255,.07);color:#fff}
 #sxSide .sx-nl[aria-current=page]{background:var(--sxg);color:#fff;box-shadow:none}
 #sxSide .sx-badge{margin-left:auto}
@@ -841,17 +841,17 @@ body.fs #evv{display:none!important}
  <button id="sxBurger" hidden aria-label="Menu" aria-expanded="false" data-i18n-aria="menu">☰<b class="sx-badge" id="sxBadge2" hidden>0</b></button>
 </div>
 <nav id="sxSide" aria-label="Main">
- <button type="button" class="sx-nl sx-sbtn" id="sxSideSearch" hidden aria-label="Search players"><i>🔍</i><span class="sx-nt" data-i18n="search">Search</span></button>
- <a class="sx-nl" href="#/home" data-r="home"><i>🏠</i><span class="sx-nt" data-i18n="home">Home</span></a>
- <a class="sx-nl sx-playnav" href="#/online" data-r="online" id="sxPlayNav"><i>⚔</i><span class="sx-nt" data-i18n="o_play">Play online</span></a>
- <a class="sx-nl" href="#/play" data-r="play" data-tab="play"><i>♟</i><span class="sx-nt" data-i18n="m_play">Play vs bot</span></a>
- <a class="sx-nl" href="#/puzzles" data-r="puzzles"><i>🧩</i><span class="sx-nt" data-i18n="m_puzzles">Puzzles</span></a>
- <a class="sx-nl" href="#/analysis" data-r="analysis"><i>📊</i><span class="sx-nt" data-i18n="m_analysis">Analysis</span></a>
- <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="friends">Friends</span></a>
- <a class="sx-nl" href="#/play" data-tab="setup"><i>🎯</i><span class="sx-nt" data-i18n="m_setup">Set up a position</span></a>
- <a class="sx-nl" href="#/play" data-tab="pieces"><i>✨</i><span class="sx-nt" data-i18n="m_pieces">Custom pieces</span></a>
- <a class="sx-nl" href="#/notifications" data-r="notifications"><i>🔔</i><span class="sx-nt" data-i18n="notifications">Notifications</span><b class="sx-badge" id="sxBadge" hidden>0</b></a>
- <a class="sx-nl" href="#/info" data-r="info"><i>ℹ</i><span class="sx-nt" data-i18n="info">Info</span></a>
+ <button type="button" class="sx-nl sx-sbtn" id="sxSideSearch" hidden aria-label="Search players"><i>🔍</i><span class="sx-nt" data-i18n="nv_search">Search</span></button>
+ <a class="sx-nl" href="#/home" data-r="home"><i>🏠</i><span class="sx-nt" data-i18n="nv_home">Home</span></a>
+ <a class="sx-nl sx-playnav" href="#/online" data-r="online" id="sxPlayNav"><i>⚔</i><span class="sx-nt" data-i18n="nv_online">Online</span></a>
+ <a class="sx-nl" href="#/play" data-r="play" data-tab="play"><i>♟</i><span class="sx-nt" data-i18n="nv_bot">Bot</span></a>
+ <a class="sx-nl" href="#/puzzles" data-r="puzzles"><i>🧩</i><span class="sx-nt" data-i18n="nv_puzzles">Puzzles</span></a>
+ <a class="sx-nl" href="#/analysis" data-r="analysis"><i>📊</i><span class="sx-nt" data-i18n="nv_analysis">Analysis</span></a>
+ <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="nv_friends">Friends</span></a>
+ <a class="sx-nl" href="#/play" data-tab="setup"><i>🎯</i><span class="sx-nt" data-i18n="nv_setup">Setup</span></a>
+ <a class="sx-nl" href="#/play" data-tab="pieces"><i>✨</i><span class="sx-nt" data-i18n="nv_pieces">Pieces</span></a>
+ <a class="sx-nl" href="#/notifications" data-r="notifications"><i>🔔</i><span class="sx-nt" data-i18n="nv_alerts">Alerts</span><b class="sx-badge" id="sxBadge" hidden>0</b></a>
+ <a class="sx-nl" href="#/info" data-r="info"><i>ℹ</i><span class="sx-nt" data-i18n="nv_info">Info</span></a>
 </nav>
 </header>
 
@@ -2026,6 +2026,7 @@ en:{
  be_fb:'Accounts are stored online with Google Firebase. Your email is used only to sign in and is never shown to other players. Passwords are handled by Firebase and we never see them.',
  e_pw_short:'Password must be at least 8 characters and not too simple.',
  menu:'Menu',home:'Home',profile:'Profile',notifications:'Notifications',info:'Info',settings:'Settings',
+ nv_home:'Home',nv_online:'Online',nv_bot:'Bot',nv_puzzles:'Puzzles',nv_analysis:'Analysis',nv_friends:'Friends',nv_setup:'Setup',nv_pieces:'Pieces',nv_alerts:'Alerts',nv_info:'Info',nv_search:'Search',
  m_play:'Play vs bot',m_puzzles:'Puzzles',m_analysis:'Analysis',m_setup:'Set up a position',m_pieces:'Custom pieces',
  signin:'Sign in',
  hero_title:'Play chess. Anywhere.',
@@ -2103,6 +2104,7 @@ tr:{
  be_fb:'Hesaplar Google Firebase ile çevrimiçi saklanır. E-postan yalnızca giriş için kullanılır ve diğer oyunculara gösterilmez. Şifreleri Firebase yönetir, biz hiçbir zaman görmeyiz.',
  e_pw_short:'Şifre en az 8 karakter olmalı ve çok basit olmamalı.',
  menu:'Menü',home:'Ana sayfa',profile:'Profil',notifications:'Bildirimler',info:'Bilgi',settings:'Ayarlar',
+ nv_home:'Ana sayfa',nv_online:'Online',nv_bot:'Bot',nv_puzzles:'Bulmaca',nv_analysis:'Analiz',nv_friends:'Arkadaş',nv_setup:'Kurulum',nv_pieces:'Taşlar',nv_alerts:'Bildirim',nv_info:'Bilgi',nv_search:'Ara',
  m_play:'Bota karşı oyna',m_puzzles:'Bulmacalar',m_analysis:'Analiz',m_setup:'Konum kur',m_pieces:'Özel taşlar',
  signin:'Giriş yap',
  hero_title:'Satranç oyna. Her yerde.',
