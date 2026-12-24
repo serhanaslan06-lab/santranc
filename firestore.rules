@@ -120,6 +120,11 @@ service cloud.firestore {
                         && request.resource.data.wins is int && request.resource.data.wins >= 0 && request.resource.data.wins <= 100000
                         && request.resource.data.losses is int && request.resource.data.losses >= 0 && request.resource.data.losses <= 100000
                         && request.resource.data.draws is int && request.resource.data.draws >= 0 && request.resource.data.draws <= 100000)
+                      // admins can set a display label for anyone's rating (any text, number or emoji, up to 24 characters)
+                      || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ratingText'])
+                        && request.resource.data.ratingText is string
+                        && request.resource.data.ratingText.size() <= 24)
                       // moderators can set their own stats (rating, games, wins, losses, draws)
                       || (isMod()
                         && request.auth.uid == uid

@@ -3186,7 +3186,10 @@ const wrap=e=>{if(e&&e.code&&!e.raw&&!/^(auth\/|permission|unavailable|failed|no
 const toMs=v=>v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);
 const pairId=(a,b)=>a<b?a+'_'+b:b+'_'+a;
 const okPhoto=v=>typeof v==='string'&&v.length<30000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
-const profFrom=(uid,d,email)=>({uid:uid,photo:okPhoto(d.photo),country:/^[a-z]{2}$/.test(d.country||'')?d.country:'xx',msgPriv:['all','friends','none'].indexOf(d.msgPriv)>=0?d.msgPriv:'all',username:d.username,email:email||'',avatar:d.avatar||'🙂',bio:d.bio||'',created:toMs(d.created)||Date.now(),rating:d.rating==null?100:d.rating,games:d.games||0,wins:d.wins||0,losses:d.losses||0,draws:d.draws||0,lastSeen:toMs(d.lastSeen)});
+const profFrom=(uid,d,email)=>({uid:uid,photo:okPhoto(d.photo),country:/^[a-z]{2}$/.test(d.country||'')?d.country:'xx',msgPriv:['all','friends','none'].indexOf(d.msgPriv)>=0?d.msgPriv:'all',username:d.username,email:email||'',avatar:d.avatar||'🙂',bio:d.bio||'',created:toMs(d.created)||Date.now(),rating:d.rating==null?100:d.rating,games:d.games||0,wins:d.wins||0,losses:d.losses||0,draws:d.draws||0,rt:typeof d.ratingText==='string'?d.ratingText.slice(0,24):'',lastSeen:toMs(d.lastSeen)});
+const rdisp=p=>p.rt?esc(p.rt):p.rating;
+const rtRow=(id,v)=>'<div class="sx-msg" style="margin-top:12px"><label class="sx-ms" style="grid-column:1/-1"><span>Rating label (admins only: any text, number or emoji; empty = show the real rating)</span><input type="text" id="'+id+'" maxlength="24" value="'+esc(v||'')+'" placeholder="e.g. ∞  or  Unranked 🤖  or  99999"></label><button type="button" class="sx-btn s" id="'+id+'Go">Save label</button></div>';
+async function saveRT(p,id,errId,after){const e=$('#'+errId);e.textContent='';try{const v=$('#'+id).value.slice(0,24);await Auth.setMyStats(p.uid,{ratingText:v});p.rt=v;Auth.logAct('rating',p,'rating label → '+(v||'(removed)'));toast(t('mod_done'));if(after)after()}catch(er){e.innerHTML=errHtml(er)}}
 const partial=u=>({uid:u.uid,photo:'',country:'xx',msgPriv:'all',username:u.displayName||'Player',email:u.email||'',avatar:'🙂',bio:'',created:Date.now(),rating:100,games:0,wins:0,losses:0,draws:0,partial:true});
 
 /* ---------- countries / flags, avatars, moderator badge ---------- */
@@ -3668,7 +3671,7 @@ R.profile=()=>{
  const fb=Auth.social;
  const cs=CC.map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],prefs.lang));
  $('#pg-profile').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-prof"><div class="sx-avatar" id="sxAvBig">'+avH(u)+'</div><div><h1>'+unm(u.username)+modH(u.uid)+'</h1>'+(fb?'<div class="sx-ctry">'+flagH(u.country)+' '+esc(cname(u.country))+'</div>':'')+'<small>'+t('member_since',{d:dateStr(u.created)})+'</small></div></div>'+
-  '<div class="sx-stats"><div class="sx-stat"><b>'+u.rating+'</b><span>'+t('rating')+' · '+t('rating_prov')+'</span></div><div class="sx-stat"><b>'+u.games+'</b><span>'+t('online_games')+'</span></div>'+(fb?'<div class="sx-stat"><b>'+friendships.filter(f=>f.status==='accepted').length+'</b><span>'+t('friends')+'</span></div>':'')+'</div>'+(fb?'<div class="sx-row" style="margin-top:14px"><button class="sx-btn g s" id="sxShareMe">🔗 '+t('pf_share')+'</button><a class="sx-btn g s" href="#/friends">👥 '+t('friends')+'</a><a class="sx-btn g s" href="#/messages">💬 '+t('messages')+'</a></div>':'')+'</div>'+
+  '<div class="sx-stats"><div class="sx-stat"><b>'+rdisp(u)+'</b><span>'+t('rating')+' · '+t('rating_prov')+'</span></div><div class="sx-stat"><b>'+u.games+'</b><span>'+t('online_games')+'</span></div>'+(fb?'<div class="sx-stat"><b>'+friendships.filter(f=>f.status==='accepted').length+'</b><span>'+t('friends')+'</span></div>':'')+'</div>'+(fb?'<div class="sx-row" style="margin-top:14px"><button class="sx-btn g s" id="sxShareMe">🔗 '+t('pf_share')+'</button><a class="sx-btn g s" href="#/friends">👥 '+t('friends')+'</a><a class="sx-btn g s" href="#/messages">💬 '+t('messages')+'</a></div>':'')+'</div>'+
   '<div class="sx-card sx-f" style="margin-top:14px"><label>'+t('photo')+'</label>'+
   (fb?'<div class="sx-row" style="align-items:center;gap:12px"><div class="sx-avatar sm" id="sxPhPrev">'+avH(u)+'</div><button type="button" class="sx-btn g s" id="sxPhUp">📷 '+t('photo_up')+'</button><button type="button" class="sx-btn g s" id="sxPhDel"'+(u.photo?'':' hidden')+'>'+t('photo_del')+'</button><input type="file" id="sxPhFile" accept="image/*" hidden></div><p class="sx-note" style="margin:8px 0 0">'+t('photo_note')+'</p><div style="height:14px"></div><label>'+t('avatar')+'</label>':'<label>'+t('avatar')+'</label>')+
   (fb?'<div style="margin-top:16px"><label for="sxCty">'+t('country')+'</label><select id="sxCty" class="sx-sel"><option value="xx">🌐 '+esc(t('intl'))+'</option>'+cs.map(c=>'<option value="'+c[0]+'"'+(u.country===c[0]?' selected':'')+'>'+esc(c[1])+'</option>').join('')+'</select><p class="sx-note" style="margin:6px 0 0">'+t('country_note')+'</p></div>':'')+
@@ -3683,6 +3686,7 @@ R.profile=()=>{
   $('#sxAvBig').onclick=()=>$('#sxPhFile').click();$('#sxAvBig').title=t('photo_up');$('#sxAvBig').style.cursor='pointer';
   $('#sxPhDel').onclick=()=>{photo='';prev()};
  }
+ if($('#sxMsRTGo'))$('#sxMsRTGo').onclick=()=>saveRT(u,'sxMsRT','sxMsE');
  if($('#sxMsGo'))$('#sxMsGo').onclick=async()=>{const e=$('#sxMsE');e.textContent='';try{const g=id=>Math.round(+$(id).value);const v={rating:g('#sxMsR'),games:g('#sxMsG'),wins:g('#sxMsW'),losses:g('#sxMsL'),draws:g('#sxMsD')};
   if(!(v.rating>=0&&v.rating<=4000)||['games','wins','losses','draws'].some(k=>!(v[k]>=0&&v[k]<=100000)))throw{code:'elo'};
   await Auth.setMyStats(u.uid,v);Object.assign(u,v);Auth.logAct('stats',u,'own stats: rating '+v.rating+', games '+v.games+', W/L/D '+v.wins+'/'+v.losses+'/'+v.draws);toast(t('mod_done'))}catch(er){e.innerHTML=errHtml(er)}};
@@ -3701,7 +3705,7 @@ function shareProfile(p,mine){const G=window.SX&&window.SX.Games;if(G)G.share(t(
 const banText=b=>!b?t('mod_notbanned'):b.until===0?t('ban_perm'):t('ban_until',{d:new Date(b.until).toLocaleString(prefs.lang==='tr'?'tr-TR':'en-GB')});
 function modSelf(u){
  const f=(id,l,v)=>'<label class="sx-ms"><span>'+esc(l)+'</span><input type="number" id="'+id+'" min="0" max="'+(id==='sxMsR'?4000:100000)+'" value="'+(+v||0)+'"></label>';
- return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>🔧 '+esc(t('mod_mystats'))+'</h3><div class="sx-msg">'+f('sxMsR',t('rating'),u.rating)+f('sxMsG',t('online_games'),u.games)+f('sxMsW',t('st_wins'),u.wins)+f('sxMsL',t('st_losses'),u.losses)+f('sxMsD',t('st_draws'),u.draws)+'</div><div class="sx-row" style="margin-top:12px"><button class="sx-btn s" id="sxMsGo">'+esc(t('mod_setstats'))+'</button></div><div class="sx-e" id="sxMsE"></div></div>';
+ return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>🔧 '+esc(t('mod_mystats'))+'</h3><div class="sx-msg">'+f('sxMsR',t('rating'),u.rating)+f('sxMsG',t('online_games'),u.games)+f('sxMsW',t('st_wins'),u.wins)+f('sxMsL',t('st_losses'),u.losses)+f('sxMsD',t('st_draws'),u.draws)+'</div>'+(isAdmin(u.uid)?rtRow('sxMsRT',u.rt):'')+'<div class="sx-row" style="margin-top:12px"><button class="sx-btn s" id="sxMsGo">'+esc(t('mod_setstats'))+'</button></div><div class="sx-e" id="sxMsE"></div></div>';
 }
 function modPanel(p){
  const tg=isMod(p.uid),meAdm=isAdmin(me().uid),tier=modMap.get(p.uid);
@@ -3709,7 +3713,7 @@ function modPanel(p){
  return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>'+(isAdmin(me().uid)?ICO_WR:ICO_SH)+' '+esc(t('mod_tools'))+'</h3>'+(tg?'<div class="sx-modst on">'+(tier==='admin'?ICO_WR+' admin':ICO_SH+' '+esc(t('moderator')))+'</div>':'<div class="sx-modst'+(banActive(p.ban)?' on':'')+'" id="sxModSt">'+esc(banText(banActive(p.ban)?p.ban:null))+'</div>')+
   (tg?'':'<div class="sx-modr"><label for="sxBanD">'+esc(t('mod_banfor'))+'</label><input type="number" id="sxBanD" min="1" max="3650" value="1"><span>'+esc(t('mod_days'))+'</span><button class="sx-btn r s" id="sxBanGo">'+esc(t('mod_ban'))+'</button><button class="sx-btn r s" id="sxBanPerm">'+esc(t('mod_banperm'))+'</button>'+(banActive(p.ban)?'<button class="sx-btn g s" id="sxUnban">'+esc(t('mod_unban'))+'</button>':'')+'</div>')+
   rank+
-  '<div class="sx-msg" style="margin-top:12px">'+[['sxElo',t('rating'),p.rating,4000],['sxStG',t('online_games'),p.games,100000],['sxStW',t('st_wins'),p.wins,100000],['sxStL',t('st_losses'),p.losses,100000],['sxStD',t('st_draws'),p.draws,100000]].map(x=>'<label class="sx-ms"><span>'+esc(x[1])+'</span><input type="number" id="'+x[0]+'" min="0" max="'+x[3]+'" value="'+(+x[2]||0)+'"></label>').join('')+'</div><div class="sx-row" style="margin-top:12px"><button class="sx-btn s" id="sxEloGo">Save stats</button></div><div class="sx-e" id="sxModE"></div></div>';
+  '<div class="sx-msg" style="margin-top:12px">'+[['sxElo',t('rating'),p.rating,4000],['sxStG',t('online_games'),p.games,100000],['sxStW',t('st_wins'),p.wins,100000],['sxStL',t('st_losses'),p.losses,100000],['sxStD',t('st_draws'),p.draws,100000]].map(x=>'<label class="sx-ms"><span>'+esc(x[1])+'</span><input type="number" id="'+x[0]+'" min="0" max="'+x[3]+'" value="'+(+x[2]||0)+'"></label>').join('')+'</div>'+(isAdmin(me().uid)?rtRow('sxRT',p.rt):'')+'<div class="sx-row" style="margin-top:12px"><button class="sx-btn s" id="sxEloGo">Save stats</button></div><div class="sx-e" id="sxModE"></div></div>';
 }
 function userCard(p){
  const m=me(),isMe=m&&p.uid===m.uid,rel=relOf(p.uid);
@@ -3728,7 +3732,7 @@ function userCard(p){
  return '<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-bigp"><div class="sx-avatar">'+avH(p)+'</div><div><h1>'+unm(p.username)+modH(p.uid)+'</h1><div class="sx-ctry">'+flagH(p.country)+' '+esc(cname(p.country))+'</div><small style="color:#989795;display:block;margin-top:4px">'+t('member_since',{d:dateStr(p.created)})+'</small>'+
   '<small style="display:block;margin-top:6px;color:'+(online?'#4ade80':'#989795')+'">'+(online?'● '+t('online'):'○ '+(p.lastSeen?t('last_seen',{t:ago(p.lastSeen)}):t('never_seen')))+'</small></div></div>'+
   (p.bio?'<p style="margin:16px 0 0">'+esc(p.bio)+'</p>':'')+
-  '<div class="sx-stats"><div class="sx-stat"><b>'+p.rating+'</b><span>'+t('rating')+'</span></div><div class="sx-stat"><b>'+p.games+'</b><span>'+t('online_games')+'</span></div></div>'+
+  '<div class="sx-stats"><div class="sx-stat"><b>'+rdisp(p)+'</b><span>'+t('rating')+'</span></div><div class="sx-stat"><b>'+p.games+'</b><span>'+t('online_games')+'</span></div></div>'+
   '<div class="sx-row" style="margin-top:18px">'+act+'</div><div class="sx-e" id="sxUE"></div></div>'+
   (m&&!isMe&&isMod(m.uid)?modPanel(p):'')+'</div>';
 }
@@ -3754,6 +3758,7 @@ function paintUser(){
     if(r==='none'){await Auth.demote(p.uid);modMap.delete(p.uid);Auth.logAct('remove',p,'removed '+old+' rank')}
     else{await Auth.setRank(p.uid,r);modMap.set(p.uid,r);Auth.logAct(old?(r==='admin'?'promote':'demote'):'promote',p,old?old+' → '+r:'made '+r)}
     toast(t('mod_done'))})}});
+  const rg=$('#sxRTGo');if(rg)rg.onclick=()=>saveRT(p,'sxRT','sxModE');
   const eg=$('#sxEloGo');if(eg)eg.onclick=()=>run(async()=>{const g=id=>Math.round(+$(id).value),v={rating:g('#sxElo'),games:g('#sxStG'),wins:g('#sxStW'),losses:g('#sxStL'),draws:g('#sxStD')};if(!(v.rating>=0&&v.rating<=4000))throw{code:'elo'};if(![v.games,v.wins,v.losses,v.draws].every(n=>n>=0&&n<=100000))throw{code:'elo'};const old={rating:p.rating,games:p.games,wins:p.wins,losses:p.losses,draws:p.draws};await Auth.setMyStats(p.uid,v);Object.assign(p,v);Auth.logAct(v.rating!==old.rating&&v.games===old.games&&v.wins===old.wins&&v.losses===old.losses&&v.draws===old.draws?'rating':'stats',p,'rating '+old.rating+' → '+v.rating+(v.games!==old.games||v.wins!==old.wins||v.losses!==old.losses||v.draws!==old.draws?', games '+v.games+', W/L/D '+v.wins+'/'+v.losses+'/'+v.draws:''));toast(t('mod_done'))});
  }
 }
@@ -3794,7 +3799,7 @@ const PLS=[['rating','Sort: highest rating'],['rating_a','Sort: lowest rating'],
 const plCmp={rating:(a,b)=>b.rating-a.rating,rating_a:(a,b)=>a.rating-b.rating,name:(a,b)=>a.username.toLowerCase()<b.username.toLowerCase()?-1:1,name_d:(a,b)=>a.username.toLowerCase()<b.username.toLowerCase()?1:-1,games:(a,b)=>b.games-a.games,wins:(a,b)=>b.wins-a.wins,new:(a,b)=>b.created-a.created,seen:(a,b)=>(b.lastSeen||0)-(a.lastSeen||0)};
 function plRow(p,rank){
  const m=me(),you=m&&p.uid===m.uid,rel=relLabel(relOf(p.uid));
- return '<a class="pl-row" href="#/user/'+encodeURIComponent(p.username)+'">'+(rank?'<span class="pl-rk">'+rank+'</span>':'')+'<span class="pl-av">'+avH(p)+'</span><span class="pl-nm"><b>'+unm(p.username)+modH(p.uid)+(you?' <em>'+esc(t('you'))+'</em>':'')+'</b><small>'+flagH(p.country)+' '+esc(cname(p.country))+'</small></span><span class="pl-meta"><b>'+p.rating+'</b><small>'+esc(t('rating'))+'</small></span>'+(rel?'<span class="sx-rel">'+esc(rel)+'</span>':'')+'</a>';
+ return '<a class="pl-row" href="#/user/'+encodeURIComponent(p.username)+'">'+(rank?'<span class="pl-rk">'+rank+'</span>':'')+'<span class="pl-av">'+avH(p)+'</span><span class="pl-nm"><b>'+unm(p.username)+modH(p.uid)+(you?' <em>'+esc(t('you'))+'</em>':'')+'</b><small>'+flagH(p.country)+' '+esc(cname(p.country))+'</small></span><span class="pl-meta"><b>'+rdisp(p)+'</b><small>'+esc(t('rating'))+'</small></span>'+(rel?'<span class="sx-rel">'+esc(rel)+'</span>':'')+'</a>';
 }
 function plPaint(){
  if(!PG)return;
@@ -4049,7 +4054,7 @@ const sq=$('#sxQ'),sr=$('#sxSR');let sTimer=0,sSeq=0;
 function showSR(html){sr.innerHTML=html;sr.hidden=false}
 function hideSR(){sr.hidden=true}
 function relLabel(r){return r==='friend'?t('f_friends'):r==='sent'?t('f_sent'):r==='incoming'?t('f_incoming'):''}
-const rowH=(p,rank)=>'<a href="#/user/'+encodeURIComponent(p.username)+'" role="option">'+(rank?'<span class="sx-rk">'+rank+'</span>':'')+'<span class="sx-av">'+avH(p)+'</span><span class="sx-sn"><span class="sx-sname">'+unm(p.username)+modH(p.uid)+'</span><small>'+flagH(p.country)+' '+esc(t('rating'))+' '+p.rating+'</small></span><span class="sx-rel">'+esc(me()&&p.uid===me().uid?t('you'):relLabel(relOf(p.uid)))+'</span></a>';
+const rowH=(p,rank)=>'<a href="#/user/'+encodeURIComponent(p.username)+'" role="option">'+(rank?'<span class="sx-rk">'+rank+'</span>':'')+'<span class="sx-av">'+avH(p)+'</span><span class="sx-sn"><span class="sx-sname">'+unm(p.username)+modH(p.uid)+'</span><small>'+flagH(p.country)+' '+esc(t('rating'))+' '+rdisp(p)+'</small></span><span class="sx-rel">'+esc(me()&&p.uid===me().uid?t('you'):relLabel(relOf(p.uid)))+'</span></a>';
 let PL={items:[],cursor:null,done:false,at:0,loading:false};
 function paintPlayers(keep){
  const top=keep?sr.scrollTop:0;
@@ -4694,7 +4699,7 @@ function viewIdx(){return G.view<0?G.hist.length-1:G.view}
 function paintAll(){paintBars();paintBoard();paintMoves();paintCtl();paintMsg()}
 function paintBars(){
  const d=G.doc,me=X.me();if(!d||!G.my)return;
- const o=G.my==='w'?'b':'w',nm=c=>d.names[c],rt=c=>d.rated?(t('o_rating')+' '+d.ratings[c]):'';
+ const o=G.my==='w'?'b':'w',nm=c=>d.names[c],rt=c=>{const pr=G.profs&&G.profs[d.players[c]];return pr&&pr.rt?(t('o_rating')+' '+pr.rt):d.rated?(t('o_rating')+' '+d.ratings[c]):''};
  const a=$('#ogTop'),b=$('#ogBot');
  // when flipped manually, swap sides
  const top=G.flip?'w':'b',bot=G.flip?'b':'w';
