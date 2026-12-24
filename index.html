@@ -1288,49 +1288,7 @@ my:{hello:["The stars say we should play.","Welcome. Fate has brought us to this
 cd:{hello:["Let's begin.","Sit. Play. Try to keep up."],capture:["Noted.","Taken."],check:["Check.","Your king is in danger."],hurt:["Acceptable. I will adjust.","A fair exchange. For now."],good:["Good move. Don't repeat it.","You have some skill."],winning:["Your position is collapsing.","This is going as calculated."],losing:["Unexpected. I will recover.","A rare difficult position."],win:["Checkmate. Study the game.","It is over."],lose:["You played well. It will not happen again.","Impressive. Truly."],draw:["Draw. We are evenly matched.","A draw. Acceptable."],idle:["Time is on my side.","Move."],pointless:["That accomplishes nothing.","A wasted move."],trap:["You walked right into it.","Exactly as expected."],plan:["The plan is already in motion.","Every move has a purpose."]}
 };
 const T1='#f6d6b8',T2='#efc39b',T3='#e0a97b',T4='#c78a5b',T5='#a96d44',T6='#80502f',T7='#5e3924';
-const BOTS=[
-/* name, look, archetype, tagline, hello, win, lose, check, capture */
-['Penny',{s:T2,h:'bun',hc:'#c0581f',m:'open',x:'h',c:'#e8a13a',k:'crew',t:'band',tc:'#e84a5f',blush:1},'ch','Just learned the rules today.',"Hi! I'm Penny! Is the horsey the one that jumps?","I won?! Wait, really?!","You're so good! Can you teach me?","Check! I think that's what it's called!","I got one! Hooray!"],
-['Mochi',{s:T3,h:'short',hc:'#2b211a',m:'flat',x:'s',br:'f',c:'#6b7f9a',k:'hoodie',t:'beanie',tc:'#8d6e63'},'lz','Naps between moves.',"Hey... *yawn*... let's play.","Checkmate... now nap.","You win. Wake me up for lunch.","Check. Zzz.","Mine. Back to napping."],
-['Bubbles',{s:T1,h:'curly',hc:'#2f9be0',m:'open',x:'w',c:'#f2c230',k:'collar',nose:'#e53935',blush:1},'ch','The clown who honks at blunders.',"Honk honk! Let's play!","Honk! I won! Hooray!","Aww, you win! Honk!","Honk! Check!","Honk! Got your piece!"],
-['Lil Sam',{s:T2,h:'short',hc:'#6b3e1e',m:'open',x:'w',c:'#4aa3df',k:'crew',t:'cap',tc:'#e53935',freck:1},'ch','Learned the rules yesterday.',"Hi! I'm Sam. I know how the horsey moves!","I WON! Dad, I won!","Aw man! Can I try again?","Check! My teacher said to say that!","I took it! Is that okay?"],
-['Grandpa Joe',{s:T1,h:'side',hc:'#dcdcdc',m:'smile',g:'round',br:'k',c:'#8d6e63',k:'v'},'pl','Plays slowly. Forgets his queen.',"Well hello there, young one. Mind if I sit?","Ha! Checkmate, kiddo. Fancy that.","Oh my, you got me. Sharp as a tack!","Check, my dear. Let me find my glasses.","Oh, I took one! Hang on, where was I?"],
-['Biscuit',{s:T3,h:'short',hc:'#5a3a22',m:'smile',x:'s',c:'#c0763a',k:'hoodie',wide:1,blush:1},'lz','Hungry. Thinking about snacks.',"Hi. Do you have snacks? ...Oh, chess. Sure.","Checkmate. Can we get lunch now?","You win. I want a sandwich.","Check. Hmm, was that a cookie?","Mine. Om nom nom."],
-['Casper',{s:'#f3e6df',h:'long',hc:'#161616',m:'flat',br:'a',c:'#3a3a45',k:'hoodie'},'my','Quiet, pale and slightly spooky.',"Boo! Just kidding. Let's play.","Checkmate. Boo.","Oooh... you got me. I'll go haunt someone else.","Whoooo... check.","Boo! That piece is mine now."],
-['Zippy',{s:T2,h:'spiky',hc:'#3ddc84',m:'grin',x:'w',c:'#ff7043',k:'crew',g:'goggles'},'ch','Hyper. Moves at lightning speed.',"Hi hi hi! Ready? Go go go!","Zoom! Checkmate!","Whoa, you're fast too!","Zap! Check!","Zip! Taken!"],
-['Ruby',{s:T3,h:'long',hc:'#b8321c',m:'smirk',br:'r',c:'#e91e8c',k:'crew',t:'bow'},'ck','Beats her big brother. Often.',"Hi! Prepare to lose. Nicely, though.","Checkmate! My brother will hear about this.","Okay, that was good. Rematch!","Check! Ha!","Yoink! Mine now."],
-['Sir Waffles',{s:T1,h:'side',hc:'#c9b79c',m:'smile',b:'must',g:'mono',c:'#3d4a63',k:'jacket'},'pl','A very polite gentleman who loves waffles.',"Good day. I am Sir Waffles. Do play gently.","Checkmate, I'm afraid. How embarrassing for us both.","Most excellent. Waffles after this?","Check, if I may.","I shall be taking this one, thank you."],
-['Captain Plank',{s:T4,h:'long',hc:'#2b2b2b',b:'full',m:'grin',g:'patch',t:'pirate',c:'#7a2323',k:'jacket'},'py','Plunders your pawns, matey.',"Ahoy! I be Captain Plank. Ready fer battle?","Yo ho ho! The treasure be mine!","Arr! Ye be the better captain today.","Check, ye landlubber!","Plunder! Pawns be me favourite!"],
-['Hootie',{s:T2,h:'curly',hc:'#8d6e63',m:'smile',g:'round',br:'k',c:'#6a8f5a',k:'v'},'pl','Wise-ish. Hoots at blunders.',"Hoo! Good evening. Shall we play?","Hoo hoo! Checkmate!","Hoo... a wise move indeed, yours.","Hoo! Check!","Hoo, a tasty pawn."],
-['Bolt',{s:T3,h:'short',hc:'#222222',m:'smile',g:'square',c:'#546e7a',k:'collar'},'rb','Calculates everything. Slowly.',"Let me run the numbers. Shall we?","Checkmate. Numbers don't lie.","Unexpected. Recalculating.","Check. My numbers say so.","Material up. Nice."],
-['Maya',{s:T5,h:'long',hc:'#1b1210',m:'smirk',t:'band',tc:'#e53935',c:'#fb8c00',k:'crew'},'ck','Fast, fearless, a little reckless.',"Let's go! No time to waste.","Checkmate! That was fun!","Whoa, nice. I got a bit reckless.","Check! Keep up!","Snatched! Too slow."],
-['Fennel',{s:T1,h:'quiff',hc:'#d9541e',b:'goatee',m:'smirk',br:'r',c:'#2f4858',k:'jacket'},'ck','Sneaky tricks and clever traps.',"Heh heh. Want to see a trick?","Checkmate! Tricked you, didn't I?","Hmph. You saw through me. Impressive.","Check! Sly, right?","Got it! I always get what I want."],
-['Professor Quill',{s:T1,h:'side',hc:'#eeeeee',b:'goatee',m:'smile',g:'round',c:'#7a5c3a',k:'jacket'},'pl','Explains exactly why you are losing.',"Welcome, student. Let us begin the lesson.","Checkmate. Note the mistakes for next time.","Remarkable! The student becomes the teacher.","Check. Observe how the bishop works.","Ah, the capture. A classic textbook idea."],
-['Zed',{s:T6,h:'mohawk',hc:'#111111',g:'shades',m:'smirk',c:'#7e57c2',k:'hoodie'},'ck','Trash talk champion.',"Yo. You're gonna need a miracle.","EZ. Checkmate. Say hi to the floor.","...I wasn't even trying. Run it back.","Check. Cry about it.","Sit down. That piece is mine."],
-['Luna',{s:T1,h:'long',hc:'#3b2f6b',t:'hood',tc:'#241f3d',m:'smile',c:'#241f3d',k:'hoodie'},'my','Plays by moonlight. Mysterious.',"The moon is bright tonight. Let us begin.","The moon was on my side. Checkmate.","You have a strong light, traveler.","The shadows say... check.","The moon claims this piece."],
-['Chef Marco',{s:T2,h:'short',hc:'#4a2c17',b:'must',m:'grin',t:'chef',c:'#f5f5f5',k:'collar'},'ch','Cooks up forks and double attacks.',"Benvenuto! Today's special: a good chess game!","Checkmate! Perfetto! Mamma mia!","Bravissimo! You cooked me!","Check! Hot and fresh, eh?","Mmm! A delicious capture!"],
-['Sir Barnaby',{s:T2,h:'short',hc:'#7b4a21',b:'must',t:'helm',m:'smile',c:'#8a96a3',k:'armor'},'pl','A knight of the long diagonal.',"Hail, friend! Let honour guide this game.","Checkmate! A noble battle.","I yield! Thou art a worthy foe.","Check! Defend thy king!","I claim this piece for the crown."],
-['Nova',{s:T4,h:'pony',hc:'#1b1b1b',g:'square',m:'smile',c:'#26a69a',k:'collar'},'rb','Calculates five moves ahead.',"Hello. I've already simulated our game.","Checkmate. As simulated.","A deviation I did not model. Well played.","Check. Escape probability: low.","Resource acquired."],
-['Dante',{s:T3,h:'side',hc:'#1b1b1b',b:'must',m:'flat',br:'a',c:'#3a2230',k:'jacket'},'cd','Cold, patient, unhurried.',"Let us see what you are made of.","Checkmate. Patience wins.","Well fought. I respect that.","Check.","Taken. Quietly."],
-['Ingrid',{s:T1,h:'long',hc:'#e8c872',t:'crown',m:'smirk',c:'#4a6fa5',k:'v'},'cd','The queen of the endgame.',"Bow your head. Or at least, your king.","Checkmate. Long live the queen.","Well played. The throne is yours today.","Check. Kneel, king.","This piece joins my court."],
-['Kenji',{s:T2,h:'spiky',hc:'#111111',t:'band',tc:'#c62828',m:'flat',br:'a',c:'#222222',k:'crew'},'cd','Silent. Strikes fast.',"...Begin.","...Checkmate.","...Well played.","...Check.","...Taken."],
-['Madame Vega',{s:T2,h:'bun',hc:'#7a1f1f',t:'beret',tc:'#b3262e',m:'smirk',blush:1,c:'#5e2a4a',k:'v'},'ck','Elegant sacrifices, dramatic flair.',"Darling, you have chosen the wrong opponent.","Checkmate, mon cher. What a performance.","Magnifique! You have outdone me.","Check, darling. How dramatic!","Mine, darling. Do keep up."],
-['Oracle',{s:T4,h:'long',hc:'#d0d0d8',t:'hood',tc:'#4b2f8a',m:'smile',c:'#4b2f8a',k:'hoodie'},'my','Sees your plans before you do.',"I saw this game before it began.","As I foresaw. Checkmate.","Even I cannot see everything.","I saw this check three moves ago.","I knew you would leave it there."],
-['Rooke',{s:T5,h:'buzz',hc:'#111111',g:'square',m:'flat',br:'a',c:'#37474f',k:'jacket'},'rb','Never blunders twice.',"Opening book loaded. Begin.","Checkmate. Efficiency noted.","Loss noted. It will not repeat.","Check. Your king is exposed.","Captured."],
-['Viktor',{s:T2,h:'short',hc:'#777777',g:'shades',m:'flat',t:'ushanka',tc:'#5a5f66',c:'#33414d',k:'turtle'},'cd','Grinds you down, slowly.',"Let's play. I'm in no hurry.","Checkmate. Slow and certain.","You earned it. Good game.","Check. The pressure builds.","Another small step."],
-['Zara',{s:T5,h:'curly',hc:'#1a1a1a',g:'shades',m:'grin',c:'#d9577d',k:'crew'},'ck','Tactical wizard.',"Let's see if you can handle a real attack.","Checkmate! Tactics win games.","Wow. A sharp defence. Respect.","Check! The attack begins.","Boom! A tactic."],
-['Merlin',{s:T1,h:'long',hc:'#ededed',b:'long',t:'wiz',tc:'#5b3fa0',m:'smile',c:'#3a2f6b',k:'robe'},'my','Magic in the middlegame.',"Ah, a challenger. Let the magic begin.","Checkmate! A little magic, a little skill.","Remarkable. Even a wizard can lose.","Abracadabra: check!","Poof! That piece vanishes."],
-['Shadow',{s:T3,h:'short',hc:'#0d0d0d',t:'hood',tc:'#15161c',m:'flat',br:'a',c:'#15161c',k:'hoodie'},'cd',"You never see it coming.","You won't see my moves coming.","Checkmate. You never had a chance.","Impressive. You saw me.","Check. From the dark.","Gone. Like a shadow."],
-['Duke Ironclad',{s:T3,h:'short',hc:'#5a3a1a',b:'full',t:'helm',m:'flat',c:'#4a5568',k:'armor'},'cd','Unbreakable defence.',"Prepare to break against my walls.","Checkmate. The walls held.","The walls fell. A rare thing.","Check! The siege begins.","A defender falls."],
-['Cassandra',{s:T4,h:'wavy',hc:'#222222',t:'crown',m:'smirk',c:'#7a2c4a',k:'v'},'my','Predicts the future. Correctly.',"I already know how this ends.","Checkmate. I did warn you.","How? I did not see this.","Check. I warned you.","I knew you would leave it hanging."],
-['Titan',{s:T6,h:'bald',b:'full',bc:'#1a1a1a',m:'flat',br:'a',c:'#e5b94a',k:'crew',wide:1},'rb','Millions of lines. Zero mercy.',"Let's go. I've seen every opening.","Checkmate. Ninety-nine percent.","Impressive. Truly.","Check. No escape squares.","Removed."],
-['Grim',{s:'#e8e1d6',h:'long',hc:'#111111',t:'hood',tc:'#201a22',m:'flat',x:'s',br:'a',c:'#201a22',k:'hoodie'},'cd','The reaper of pawns.',"Your time has come. Or at least your king's.","Checkmate. Everything ends.","You cheated death. This time.","Check. Death approaches.","Another soul. Another piece."],
-['Eclipse',{s:T6,h:'long',hc:'#0d0d12',e:'#f5d742',m:'smirk',c:'#4b2b73',k:'v'},'my','Darkens the board.',"The sun dims when I play.","Checkmate. The light fades.","The sun returns. Well played.","Check. Darkness falls.","Taken. Into the shadow."],
-['Nikolai',{s:T1,h:'side',hc:'#9a9a9a',b:'full',m:'flat',c:'#37424f',k:'jacket'},'cd','Old-school grandmaster.',"We shall play. Quietly. Carefully.","Checkmate. Chess is simple, no?","Good. You play like a master.","Check. Quietly.","A small material gain."],
-['Aurora',{s:T1,h:'long',hc:'#f2e6b8',t:'halo',m:'smile',c:'#b8dcff',k:'crew'},'pl','Calm, perfect and merciless.',"Welcome. Let us play beautifully.","Checkmate. A beautiful game.","What a beautiful loss. Thank you.","Check, with all due grace.","I will take this, gracefully."],
-['Doctor Vale',{s:T2,h:'side',hc:'#f0f0f0',g:'round',m:'flat',br:'a',c:'#e0e0e0',k:'collar'},'rb','Solved chess. Forgot mercy.',"I have already solved this game.","Checkmate. As predicted.","Impossible. Well played.","Check. This was inevitable.","Asset acquired."],
-['Caissa',{s:T4,h:'long',hc:'#c9a227',t:'crown',m:'smile',e:'#3b82c4',c:'#caa24d',k:'v'},'cd','Goddess of chess. Final boss.',"Mortal, you dare challenge me? Come.","Checkmate. The goddess is pleased.","Magnificent. You have earned my respect.","Check. Even gods fear a king hunt.","Taken. The board is mine."]
-];
+const BOTS=[];/* the character bots were removed: only the engine remains */
 const ARCH3={
 ch:{checked:["Eek! Check! Where does my king go?","Hey! That's scary!"],chat:["This is so much fun!","Chess is the best game ever!"]},
 lz:{checked:["Ugh. Fine. Moving the king.","Check? Rude. I was relaxing."],chat:["...is it my turn already?","Mmm. Chess is tiring."]},
@@ -2150,14 +2108,14 @@ $('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performa
 function uiMode(){const m=$('who').value;
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
 /* ---------- opponent picker (characters / engine / versus) ---------- */
-let SEL={tab:'char',char:3,as:'w',vs:{mode:'bots',w:2,b:12}};
-try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o&&['char','eng'].includes(o.tab)){SEL.tab=o.tab;if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
+let SEL={tab:'eng',char:0,as:'w',vs:{mode:'bots',w:'e',b:'e'}};
+try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o){SEL.tab='eng';if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
 const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab=='vs'?'char':SEL.tab,char:SEL.char,as:SEL.as,vs:SEL.vs}))}catch(e){}};
 function chatOn(c){return $('chat').checked&&!(game&&game.persona&&!game.persona[c])}
 function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
 function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
- if(SEL.tab=='char'){const b=BOTS[SEL.char]||BOTS[0],bs=mode=='w'?'b':'w';pe[bs]=b;el={w:b.e,b:b.e}}
+ if(SEL.tab=='char'&&BOTS.length){const b=BOTS[SEL.char]||BOTS[0],bs=mode=='w'?'b':'w';pe[bs]=b;el={w:b.e,b:b.e}}
  else if(SEL.tab=='eng')el={w:ev('eloN'),b:ev('eloN')};
  else if(mode=='bots'){const w=SEL.vs.w==='e'?null:BOTS[SEL.vs.w],b=SEL.vs.b==='e'?null:BOTS[SEL.vs.b];pe={w,b};el={w:w?w.e:ev('eloN'),b:b?b.e:ev('eloN2')}}
  else el={w:1200,b:1200};
@@ -2168,7 +2126,7 @@ function syncSel(){const m=SEL.tab=='vs'?SEL.vs.mode:(SEL.as=='b'?'b':'w');$('wh
  if(game&&!game.puzzle&&(game.idle||!game.hist.length)){const cfg=curCfg(m);game.persona=cfg.persona;$('who').dispatchEvent(new Event('change'));game.persona=cfg.persona;game.elo=cfg.elo;render()}
  saveSel()}
 function botUI(){$('who').value=SEL.tab=='vs'?SEL.vs.mode:'w'}
-window.botPlayElo=function(elo){let bi=0,bd=1e9;BOTS.forEach((b,i)=>{const d=Math.abs(b.e-elo);if(d<bd){bd=d;bi=i}});SEL.tab='char';SEL.char=bi;SEL.as='w';syncSel();$('newg').click()};
+window.botPlayElo=function(elo){elo=Math.max(100,Math.min(3200,Math.round(+elo||100)));for(const id of['elo','eloN']){$(id).value=elo}$('eloN').dispatchEvent(new Event('change'));SEL.tab='eng';SEL.as='w';syncSel();$('newg').click()};
 function linkElo(a,b,which){const set=v=>{v=Math.max(100,Math.min(3200,+v||100));$(a).value=v;$(b).value=v;if(game){if(game.human=='bots')game.elo[which]=v;else game.elo={w:v,b:v};render()}};
  $(a).oninput=e=>set(e.target.value);$(b).onchange=e=>set(e.target.value)}
 linkElo('elo','eloN','w');linkElo('elo2','eloN2','b');
@@ -5061,7 +5019,7 @@ X.R.home=(sub)=>{
  (X.Auth.social?'<section class="hm-sec"><h2>'+esc(t('h_quick'))+'</h2><div class="hm-quick">'+TCQ.map(q=>'<a href="#/online/'+q[0]+'"><b>'+esc(q[1])+'</b><small>'+esc(q[2])+'</small></a>').join('')+'</div></section>':'')+
  '<section class="hm-sec"><h2>Everything in one place</h2><div class="hm-all">'+HMALL.map(a=>{const n=document.querySelector('#sxSide a[data-r="'+a[0]+'"] i');return'<a href="#/'+a[0]+'"><i>'+(n?n.innerHTML:'⚙')+'</i><b>'+a[1]+'</b><small>'+a[2]+'</small></a>'}).join('')+'</div></section>'+
  '<section class="hm-sec" id="puzzles">'+pzCard()+'</section>'+
- '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+botAv(BOTS[Math.min(39,Math.round((b[0]-100)*39/3100))].sp)+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
+ '<section class="hm-sec"><h2>'+esc(t('h_bots'))+'</h2><p class="hm-sub">'+esc(t('h_bots_s'))+'</p><div class="hm-bots">'+bots.map(b=>'<button type="button" class="hm-bot" data-e="'+b[0]+'"><span class="hm-bav">'+ENG_AV+'</span><b>'+esc(t(b[2]))+'</b><small>'+esc(t('h_elo'))+' '+b[0]+'</small></button>').join('')+'</div></section>'+
  '<section class="hm-sec"><h2>'+esc(t('h_why'))+'</h2><div class="hm-why">'+[['⚡','h_w1'],['📈','h_w2'],['🎯','h_w3']].map(w=>'<div><i>'+w[0]+'</i><b>'+esc(t(w[1]+'_t'))+'</b><p>'+esc(t(w[1]+'_d'))+'</p></div>').join('')+'</div></section>'+
  '<section class="hm-final"><h2>'+esc(t('h_cta_t'))+'</h2><a class="hm-big hm-bigc" href="'+playHref+'"><span class="hm-bi">⚔</span><span><b>'+esc(t('h_play'))+'</b></span></a></section>'+
  '</div>';
@@ -5072,8 +5030,8 @@ X.R.home=(sub)=>{
 };
 /* ---------- Bots page: pick an opponent, then go to the board ---------- */
 const botsPage=(kind)=>{
- const VS=kind=='versus',box=document.getElementById('pg-'+kind),g=id=>document.getElementById(id);
- if(VS)SEL.tab='vs';else if(SEL.tab=='vs')SEL.tab='char';syncSel();
+ const VS=kind=='versus',box=document.getElementById('pg-'+kind),g=id=>box.querySelector('#'+id)||document.getElementById(id);
+ if(VS)SEL.tab='vs';else SEL.tab='eng';syncSel();
  const GR=['New to Chess','Beginner','Casual','Intermediate','Club Player','Advanced','Expert','Master'];
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const chev='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -5082,13 +5040,11 @@ const botsPage=(kind)=>{
  const VAR=[['std','Standard'],['960','Chess960'],['zh','Crazyhouse'],['3c','3-Check'],['ga','Giveaway'],['sh','Shuffle Chess'],['fog','Fog of War']];
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const opts='<option value="e">Engine</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');
- let grid='';for(let k=0;k<GR.length;k++){grid+='<h3 class="bp-gh">'+GR[k]+'</h3><div class="bp-grid">'+BOTS.slice(k*5,k*5+5).map(b=>'<button type="button" class="bp-t" data-i="'+b.id+'" title="'+b.name+' · '+b.e+'" aria-label="'+b.name+', Elo '+b.e+'">'+botAv(b.sp)+'</button>').join('')+'</div>'}
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
  box.innerHTML='<div class="bp">'+
- '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>'+(VS?'Versus':'Play with Bots')+'</h1><span class="bp-sp"></span></div>'+
- (VS?'':'<div class="bp-modes" role="tablist"><button type="button" data-m="char">Characters</button><button type="button" data-m="eng">Engine</button></div>')+
- (VS?'':'<div id="bpChar"><div class="bp-hero"><span class="bp-hav" id="bpAv"></span><div class="bp-bub" id="bpBub"></div></div><div class="bp-nm"><b id="bpNm"></b><span id="bpEl"></span></div>'+grid+'</div>'+
- '<div id="bpEng" hidden><div class="bp-hero bp-eh"><span class="bp-hav">'+ENG_AV+'</span></div><div class="bp-nm"><b>Engine</b><span id="bpEEl"></span></div>'+
+ '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>'+(VS?'Versus':'Play the Engine')+'</h1><span class="bp-sp"></span></div>'+
+ 
+ (VS?'':'<div id="bpEng"><div class="bp-hero bp-eh"><span class="bp-hav">'+ENG_AV+'</span></div><div class="bp-nm"><b>Engine</b><span id="bpEEl"></span></div>'+
   '<div class="bp-card"><div class="bp-row"><span>Strength (Elo)</span><input type="number" id="bpEN" min="100" max="3200"></div><input type="range" id="bpER" min="100" max="3200" step="50"></div></div>')+
  (VS?'<div id="bpVs">':'')+(VS?'<div class="bp-card"><div class="bp-row"><span>Mode</span><select id="bpVm"><option value="bots">Bot vs Bot</option><option value="both">Human vs Human</option></select></div></div>'+
   '<div id="bpVbox">'+['w','b'].map(c=>'<div class="bp-card"><div class="bp-row"><span>'+(c=='w'?'White':'Black')+'</span><span class="bp-vr"><span class="bp-vav" id="bpV'+c+'a"></span><select id="bpV'+c+'">'+opts+'</select></span></div><div class="bp-row" id="bpV'+c+'r"><span>Engine Elo</span><input type="number" id="bpV'+c+'n" min="100" max="3200"></div></div>').join('')+'</div>'+
@@ -5096,26 +5052,18 @@ const botsPage=(kind)=>{
  '<div class="bp-bar"><div class="bp-op" id="bpOp" hidden><h4>Time control</h4><div class="bp-chips" id="bpTc">'+TCL.map(t=>'<button type="button" data-tc="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><h4>Variant</h4><select id="bpVar">'+VAR.map(v=>'<option value="'+v[0]+'">'+v[1]+'</option>').join('')+'</select></div>'+
   '<div class="bp-r1"><button type="button" class="bp-ob" id="bpOb">'+clk+'<span id="bpOt">Options</span>'+chev+'</button><span class="bp-sd" id="bpSd"><button type="button" data-s="w" aria-label="Play as White">'+king('w')+'</button><button type="button" data-s="r" aria-label="Random side"><b>?</b></button><button type="button" data-s="b" aria-label="Play as Black">'+king('b')+'</button></span></div>'+
   '<button type="button" class="bp-play" id="bpGo">Play</button></div></div>';
- const hello=b=>b.L.hello[0];
  const paint=()=>{
   if(!VS){
-   box.querySelectorAll('.bp-modes button').forEach(b=>b.classList.toggle('on',b.dataset.m==SEL.tab));
-   g('bpChar').hidden=SEL.tab!='char';g('bpEng').hidden=SEL.tab!='eng';
-   box.querySelectorAll('.bp-t').forEach(t=>t.classList.toggle('on',+t.dataset.i==SEL.char));
-   const b=BOTS[SEL.char];g('bpAv').innerHTML=botAv(b.sp);g('bpNm').textContent=b.name;g('bpEl').textContent=b.e;
    const e1=clamp(g('eloN').value);g('bpEN').value=e1;g('bpER').value=e1;g('bpEEl').textContent=e1}
   else{
    g('bpVm').value=SEL.vs.mode;g('bpVbox').hidden=SEL.vs.mode!='bots';
    for(const c of['w','b']){const v=SEL.vs[c];g('bpV'+c).value=v;g('bpV'+c+'a').innerHTML=v==='e'?ENG_AV:botAv(BOTS[v].sp);g('bpV'+c+'r').hidden=v!=='e';g('bpV'+c+'n').value=clamp(g(c=='w'?'eloN':'eloN2').value)}
-   g('bpVh').textContent=SEL.vs.mode=='both'?'Two people share one board. Press Play to start.':'Pick any two bots (or the engine) and watch them play each other.'}
+   g('bpVh').textContent=SEL.vs.mode=='both'?'Two people share one board. Press Play to start.':'Set a strength for each engine and watch them play each other.'}
   g('bpSd').hidden=VS;box.querySelectorAll('#bpSd button').forEach(x=>x.classList.toggle('on',x.dataset.s==SEL.as));
   g('bpOt').textContent=(tcSel?TCL.find(t=>t[0]==tcSel.k)?TCL.find(t=>t[0]==tcSel.k)[1]:tcSel.m+' min':'No limit')+(g('variant').value=='std'?'':' · '+VAR.find(v=>v[0]==g('variant').value)[1]);
   box.querySelectorAll('#bpTc button').forEach(x=>x.classList.toggle('on',(tcSel?tcSel.k:'n')==x.dataset.tc));g('bpVar').value=g('variant').value};
- const say=()=>{const b=BOTS[SEL.char],e=g('bpBub');if(!e)return;e.textContent=hello(b);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
  const setE=(which,v)=>{v=clamp(v);const a=which=='w'?['elo','eloN']:['elo2','eloN2'];g(a[0]).value=v;g(a[1]).value=v;syncSel();paint()};
  if(!VS){
-  box.querySelector('.bp-modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.tab=b.dataset.m;syncSel();paint();if(SEL.tab=='char')say()};
-  box.querySelectorAll('.bp-t').forEach(t=>t.onclick=()=>{SEL.char=+t.dataset.i;syncSel();paint();say()});
   g('bpEN').onchange=e=>setE('w',e.target.value);g('bpER').oninput=e=>{g('bpEN').value=e.target.value;g('bpEEl').textContent=e.target.value};g('bpER').onchange=e=>setE('w',e.target.value)}
  else{
   g('bpVm').onchange=e=>{SEL.vs.mode=e.target.value;syncSel();paint()};
@@ -5125,7 +5073,7 @@ const botsPage=(kind)=>{
  g('bpTc').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;const t=document.querySelector('#tcg [data-tc="'+b.dataset.tc+'"]');if(t)t.click();paint()};
  g('bpVar').onchange=e=>{const v=g('variant');v.value=e.target.value;v.dispatchEvent(new Event('change'));paint()};
  g('bpGo').onclick=()=>{syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
- paint();if(!VS){say();const on=box.querySelector('.bp-t.on');if(on&&SEL.tab=='char')setTimeout(()=>on.scrollIntoView({block:'center'}),60)}
+ paint();
 };
 X.R.bots=()=>botsPage('bots');X.R.versus=()=>botsPage('versus');
 X.applyI18n();
