@@ -1119,7 +1119,7 @@ body.fs #evv{display:none!important}
    <div class="row" id="rowIll"><label class="chk2"><input type="checkbox" id="illegal"> Allow illegal moves (next game)</label></div>
    <div class="row" id="rowLive"><label class="chk2"><input type="checkbox" id="live"> Live evaluation (rate my moves + eval bar)</label></div>
    <div class="row" id="rowAF" hidden><label class="chk2"><input type="checkbox" id="autoflip"> Auto-flip board each move</label></div>
-   <div class="row"><label class="chk2"><input type="checkbox" id="chat" checked> Bot chat</label><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
+   <div class="row"><input type="checkbox" id="chat" hidden><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
    <button class="btn" id="playb" hidden>▶ Play</button>
    <div id="status"></div>
    <div class="moves" id="moves" translate="no"></div>
@@ -2181,7 +2181,7 @@ let SEL={tab:'eng',char:0,as:'w',vs:{mode:'bots',w:'e',b:'e'}};
 try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o){SEL.tab='eng';if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
 const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab=='vs'?'char':SEL.tab,char:SEL.char,as:SEL.as,vs:SEL.vs}))}catch(e){}};
-function chatOn(c){return $('chat').checked&&!(game&&game.persona&&!game.persona[c])}
+function chatOn(c){return false}
 function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
 function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
  if(SEL.tab=='char'&&BOTS.length){const b=BOTS[SEL.char]||BOTS[0],bs=mode=='w'?'b':'w';pe[bs]=b;el={w:b.e,b:b.e}}
@@ -3607,7 +3607,6 @@ R.settings=()=>{
    [['acc',t('lk_acc'),'#81b64c'],['btn',t('lk_btn'),'#3d3a37'],['box',t('lk_box'),'#262421']].map(x=>'<div class="lk-row"><b>'+x[1]+'</b><input type="color" data-th="'+x[0]+'" value="'+lkHex(LOOK[x[0]]||x[2])+'"'+(x[0]==='acc'?' data-noalpha="1"':' data-alpha="'+(LOOK[x[0]+'A']==null?1:LOOK[x[0]+'A'])+'"')+'></div>').join('')+
    '<div class="lk-hint" style="text-align:left;margin:6px 0 10px">'+t('lk_theme_h')+'</div><button type="button" class="lk-btn r" id="lkThR">'+t('lk_reset_theme')+'</button></div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🖼 '+t('lk_site_bg')+'</h3>'+bgrow+'</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🔊 '+t('lk_sound_h')+'</h3>'+
   '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
-  '<div class="sx-set-row"><span>'+t('botchat')+'</span><input type="checkbox" class="sx-tog" id="sxChat" '+(prefs.chat?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
@@ -3628,7 +3627,6 @@ R.settings=()=>{
   const vr=$('#lkBgVRm');if(vr)vr.onclick=()=>{LOOK.bgvid=false;VDB.del();lkCommit();R.settings()};}
  $$('#sxPriv button').forEach(b=>b.onclick=async()=>{try{await Auth.update({msgPriv:b.dataset.v});toast(t('toast_saved'));R.settings()}catch(e){toast(errText(e))}});
  $('#sxSnd').onchange=e=>{prefs.sound=e.target.checked;savePrefs();applyGameToggles()};
- $('#sxChat').onchange=e=>{prefs.chat=e.target.checked;savePrefs();applyGameToggles()};
  $('#sxReset').onclick=()=>{$('#sxResetBox').innerHTML='<p style="margin:0 0 10px">'+t('reset_sure')+'</p><div class="sx-row"><button class="sx-btn r s" id="sxRY">'+t('reset_yes')+'</button><button class="sx-btn g s" id="sxRN">'+t('cancel')+'</button></div>';
   $('#sxRY').onclick=()=>{S.wipe();location.hash='#/home';location.reload()};$('#sxRN').onclick=()=>R.settings()};
 };
