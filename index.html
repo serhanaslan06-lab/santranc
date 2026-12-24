@@ -6293,8 +6293,10 @@ const me=()=>X.me();
 {const st=document.createElement('style');st.textContent='.poll{margin:10px 0 6px;display:flex;flex-direction:column;gap:6px}.poll-o{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--btnc,#3d3a37);color:#fff;border:2px solid transparent;border-radius:9px;padding:10px 12px;font:700 14px sans-serif;cursor:pointer}.poll-o .po-bar{position:absolute;left:0;top:0;bottom:0;background:rgba(var(--accrgb,129,182,76),.35);transition:width .4s}.poll-o .po-t,.poll-o b{position:relative;z-index:1}.poll-o b{font:800 12px sans-serif;color:#d6d6d4;white-space:nowrap}.poll-o.on{border-color:var(--green,#81b64c)}.poll-f{font:600 12px sans-serif;color:#989795}';document.head.appendChild(st)}
 /* ---- device (system) notifications. They appear while the app or browser is running in the background; a fully closed app would need a push server. ---- */
 const canDev=()=>'Notification' in window;
-const allowed=()=>{try{return localStorage.getItem('cs_notif_off')!=='1'}catch(e){return true}};
-const setAllowed=v=>{try{localStorage.setItem('cs_notif_off',v?'0':'1')}catch(e){}};
+/* per-device choice: 'allow' | 'deny' | nothing yet. Until the player picks, no pop-ups and no device notifications are sent. */
+const decision=()=>{try{const d=localStorage.getItem('cs_notif_dec');if(d==='allow'||d==='deny')return d;if(localStorage.getItem('cs_notif_off')==='1')return'deny'}catch(e){}return null};
+const allowed=()=>decision()==='allow';
+const setDecision=v=>{try{localStorage.setItem('cs_notif_dec',v);localStorage.setItem('cs_notif_off',v==='allow'?'0':'1')}catch(e){}};
 const toast=m=>{if(allowed())X.toast(m)};
 function notify(title,body,tag,hash){
  try{
@@ -6351,10 +6353,9 @@ const ago=ts=>ts>1?X.ago(ts):'';
 X.hooks.noteTop=()=>{
  const u=me();if(!u)return'';let h='';
  const perm=canDev()?Notification.permission:'unsupported';
- h+='<div class="sx-note-item"><div style="flex:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between"><div><h3>'+(allowed()?'🔔 Notifications are allowed':'🔕 Notifications are not allowed')+'</h3><p>'+(allowed()?'You get pop-ups and device notifications.':'No pop-ups or device notifications. Items still appear below.')+'</p></div><button class="sx-btn g s" id="ntAllow">'+(allowed()?"Don't allow":'Allow')+'</button></div></div>';
+ if(!decision())h+='<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>🔔 Allow notifications?</h3><p>Choose if you want pop-ups and device notifications for challenges, messages, friend requests and announcements. Until you choose, none are sent. You only get asked once.</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" id="ntYes">Allow</button><button class="sx-btn g s" id="ntNo">Don\'t allow</button></div></div></div>';
  if(isStaff())h+='<div id="annTop"><div id="annNewBox"></div><div class="sx-row" style="margin-bottom:12px"><button class="sx-btn" id="annNewBtn">📢 New announcement</button></div></div>';
- if(perm==='default')h+='<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>🔔 Turn on device notifications</h3><p>Get a notification on this phone or computer for challenges, messages and friend requests while the app or browser is open in the background.</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" id="ntDev">Turn on</button></div></div></div>';
- else if(perm==='denied')h+='<div class="sx-note-item"><div style="flex:1"><h3>🔕 Device notifications are blocked</h3><p>Allow notifications for this site in your browser or phone settings to turn them on.</p></div></div>';
+ if(perm==='denied'&&decision()==='allow')h+='<div class="sx-note-item"><div style="flex:1"><h3>🔕 Device notifications are blocked</h3><p>Allow notifications for this site in your browser or phone settings to turn them on.</p></div></div>';
  const of=offers();
  h+=ANN.map(a=>annCard(a,true)).join('');
  h+=of.map(c=>'<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>⚔ <span translate="no" class="notranslate u-link" data-u="'+esc(c.fromName)+'">'+esc(c.fromName)+'</span> challenges you</h3><p>'+esc((c.rated?'Rated':'Casual')+' · '+X.t('v_'+(c.v||'std'))+' · '+(c.i?(c.b/60)+' | '+c.i:(c.b/60)+' min'))+'</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" data-chy="'+esc(c.id)+'">Accept</button><button class="sx-btn g s" data-chn="'+esc(c.id)+'">Decline</button></div></div></div>').join('');
@@ -6365,8 +6366,10 @@ X.hooks.noteTop=()=>{
  return h;
 };
 X.hooks.noteBind=()=>{
- const dv=$('#ntDev');if(dv)dv.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}changed()};
- {const pg=document.getElementById('pg-notifications');if(pg)wireAnn(pg);const al=$('#ntAllow');if(al)al.onclick=()=>{setAllowed(!allowed());changed()}}
+ const yes=$('#ntYes'),no=$('#ntNo');
+ if(yes)yes.onclick=async()=>{setDecision('allow');try{if(canDev()&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}changed()};
+ if(no)no.onclick=()=>{setDecision('deny');changed()};
+ {const pg=document.getElementById('pg-notifications');if(pg)wireAnn(pg);}
  document.querySelectorAll('#pg-notifications [data-chy]').forEach(b=>b.onclick=()=>{const c=offers().find(x=>x.id===b.dataset.chy);if(c)X.challenge.accept(c)});
  document.querySelectorAll('#pg-notifications [data-chn]').forEach(b=>b.onclick=()=>{const c=offers().find(x=>x.id===b.dataset.chn);if(c)X.challenge.decline(c)});
  // looking at the page marks the milestones as seen
