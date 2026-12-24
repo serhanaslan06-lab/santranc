@@ -1009,6 +1009,15 @@ body.fs #evv{display:none!important}
 .dd-o{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;background:none;border:0;color:#d8d6d3;text-align:left;font:600 15px "Segoe UI",system-ui,sans-serif;padding:10px 12px;border-radius:9px;cursor:pointer}
 .dd-o:hover{background:rgba(255,255,255,.08);color:#fff}.dd-o.on{color:var(--sxg,#9fd36a);background:rgba(129,182,76,.12)}
 .dd-ck{opacity:0;flex:none}.dd-o.on .dd-ck{opacity:1}
+@media(min-width:981px){
+.hm-top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo who" "stats who";align-items:start;justify-items:start;column-gap:28px;row-gap:12px;margin-bottom:4px}
+.hm-top .hm-logo{grid-area:logo;width:min(440px,100%)}
+.hm-top .hm-stats{grid-area:stats;justify-content:flex-start;text-align:left;padding-left:4px}
+.hm-top .hm-who{grid-area:who;justify-self:end;align-self:start;width:auto;min-width:320px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.hm-top .hm-guest{min-width:340px}
+.hm-hero{padding-top:14px;gap:56px}
+#sxProfile,.sx-hnm{max-width:none!important}#sxProfileTxt{max-width:340px!important}
+}
 </style></head><body><noscript><div style="padding:24px;color:#fff;font:16px sans-serif;text-align:center">ChessPuzzles needs JavaScript to run. Please turn it on in your browser.</div></noscript><div id="glow"><i></i><i></i><i></i></div><canvas id="confetti" hidden></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f1efea"/><stop offset="1" stop-color="#cfcdc8"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#78736f"/><stop offset="0.6" stop-color="#4a4745"/><stop offset="1" stop-color="#2c2a28"/></linearGradient></defs></svg>
 <header id="sxh"><div class="sx-in">
