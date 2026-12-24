@@ -1617,7 +1617,7 @@ function doMove(m,instant,ms){const s=game.s,mover=s.turn;
  if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;if(!P.failed)P.left--;
   if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved'}
   else if(P.failed||P.left<=0){P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
-   setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Black escaped. Take back your move, press Retry, or keep playing.'}})},650)}
+   setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
  let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
