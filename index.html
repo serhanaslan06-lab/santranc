@@ -1500,7 +1500,10 @@ let els=Array(64).fill(null),sqEls=[];
 const T=(x,y)=>`translate(${x*100}%,${y*100}%)`;
 const pos=i=>{const k=flip?63-i:i;return[k&7,k>>3]};
 /* ---------- Stockfish 16.1 (WebAssembly, single thread, files in /sf). The built-in engine is the fallback whenever it is missing or still loading. ---------- */
-const SF={state:'off',hasElo:true,eMin:1320,eMax:3190,w:null,p:null,chain:Promise.resolve()};
+const SF={state:'off',hasElo:true,eMin:1320,eMax:3190,w:null,p:null,chain:Promise.resolve(),st:{name:'',loadMs:0,n:{bot:0,an:0,test:0},fb:{bot:0,an:0},last:null,lastFb:null,t0:0}};
+const sfFb=(kind,s,why)=>{const k=kind=='an'?'an':'bot';SF.st.fb[k]++;SF.st.lastFb={kind:k,at:Date.now(),why:why||(!sfOK(s)?(game&&game.v!='std'?'variant: '+game.v:game&&game.fog?'fog of war':game&&game.ill?'illegal-moves mode':'custom pieces'):'Stockfish '+SF.state)}};
+window.SFDebug=()=>({state:SF.state,worker:!!SF.w,...SF.st});
+window.SFTest=async()=>{if(!await sfReady(15000))return null;const r=await sfGo('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',{movetime:600,mpv:1,kind:'test'});return r?SF.st.last:null};
 const sfOK=s=>std_only(s)&&(!game||(game.v=='std'&&!game.fog&&!game.ill));
 const useSF=()=>SF.state=='ok';
 function sfTag(){const e=document.getElementById('sfTag');if(e)e.textContent=SF.state=='ok'?'Engine: Stockfish 16.1':SF.state=='loading'?'Engine: loading Stockfish…':'Engine: built-in'}
@@ -1509,11 +1512,12 @@ function sfEnsure(){
  SF.p=new Promise(res=>{
   let w;const fail=()=>{if(SF.state!='ok'){SF.state='bad';try{w&&w.terminate()}catch(e){}SF.w=null;sfTag()}res(false)};
   try{w=new Worker('sf/stockfish.js')}catch(e){fail();return}
-  const to=setTimeout(fail,60000);let step=0;
+  const to=setTimeout(fail,60000);let step=0;SF.st.t0=performance.now();
   w.onerror=()=>{clearTimeout(to);fail()};
   w.onmessage=ev=>{const l=String(ev.data);
+   if(l.startsWith('id name '))SF.st.name=l.slice(8);
    if(step==0&&l.startsWith('uciok')){step=1;w.postMessage('setoption name Hash value 32');w.postMessage('isready')}
-   else if(step==1&&l.startsWith('readyok')){step=2;clearTimeout(to);SF.w=w;SF.state='ok';w.onmessage=null;sfTag();res(true)}};
+   else if(step==1&&l.startsWith('readyok')){step=2;clearTimeout(to);SF.w=w;SF.state='ok';SF.st.loadMs=Math.round(performance.now()-SF.st.t0);w.onmessage=null;sfTag();res(true)}};
   w.postMessage('uci')});
  return SF.p}
 const sfReady=async ms=>{if(SF.state=='ok')return true;if(SF.state=='bad')return false;await Promise.race([sfEnsure(),new Promise(r=>setTimeout(r,ms))]);return SF.state=='ok'};
@@ -1521,13 +1525,13 @@ const sfReady=async ms=>{if(SF.state=='ok')return true;if(SF.state=='bad')return
 function sfGo(fenStr,o){
  const run=()=>new Promise(res=>{
   const w=SF.w;if(!w){res(null);return}
-  const sc=[],T=Math.max(30,o.movetime||800);let done=false;
+  const sc=[],T=Math.max(30,o.movetime||800),t0=performance.now();let done=false,inf={};
   const fin=r=>{if(done)return;done=true;clearTimeout(to);w.onmessage=null;res(r)};
   const to=setTimeout(()=>{try{w.postMessage('stop')}catch(e){}setTimeout(()=>fin(null),1500)},T+8000);
   w.onmessage=ev=>{const l=String(ev.data);
-   if(l.startsWith('info')&&l.includes(' score ')){const n=+((l.match(/ multipv (\d+)/)||[0,1])[1]),m=l.match(/ score (cp|mate) (-?\d+)/);if(m&&!/ (lowerbound|upperbound)/.test(l)){const v={};v[m[1]]=+m[2];if(m[1]=='cp')v.mate=null;else v.cp=null;v.pv=(l.match(/ pv (\S+)/)||[0,''])[1];sc[n]=v}}
+   if(l.startsWith('info')&&l.includes(' score ')){if(!/ multipv (?!1\b)/.test(l)){const g=k=>{const m=l.match(new RegExp(' '+k+' (\\d+)'));return m?+m[1]:0};inf={depth:g('depth'),nodes:g('nodes'),nps:g('nps')}}const n=+((l.match(/ multipv (\d+)/)||[0,1])[1]),m=l.match(/ score (cp|mate) (-?\d+)/);if(m&&!/ (lowerbound|upperbound)/.test(l)){const v={};v[m[1]]=+m[2];if(m[1]=='cp')v.mate=null;else v.cp=null;v.pv=(l.match(/ pv (\S+)/)||[0,''])[1];sc[n]=v}}
    else if(l.startsWith('bestmove')){const b=l.split(' ')[1];if(!b||b=='(none)'){fin(null);return}
-    const t=sc[1]||{};fin({best:b,cp:t.cp==null?0:t.cp,mate:t.mate==null?null:t.mate,sc})}};
+    const t=sc[1]||{};const kk=o.kind=='an'?'an':o.kind=='test'?'test':'bot';SF.st.n[kk]++;SF.st.last={kind:kk,at:Date.now(),best:b,cp:t.cp,mate:t.mate,depth:inf.depth,nodes:inf.nodes,nps:inf.nps,ms:Math.round(performance.now()-t0),limit:o.limit>0?Math.round(o.limit):0,fen:fenStr};fin({best:b,cp:t.cp==null?0:t.cp,mate:t.mate==null?null:t.mate,sc})}};
   const lim=o.limit>0;
   w.postMessage('setoption name MultiPV value '+(o.mpv||1));
   w.postMessage('setoption name UCI_LimitStrength value '+(lim?'true':'false'));
@@ -1545,11 +1549,11 @@ function eloParams(elo,cap){
  return{skill,limit:0,depth,movetime:Math.max(60,Math.min(cap,base))}}
 const scoreCp=r=>r.mate!=null?Math.sign(r.mate)*(10000-Math.abs(r.mate)*100):(r.cp||0);
 async function think(s,elo,clockMs){const ms=legal(s);if(!ms.length)return null;
- if(game&&game.ill&&chance(.3)){const w=wildMove(s);if(w)return w}const cap=Math.max(100,clockMs/22);
- if(elo<1200&&chance((1200-elo)/1700)){lastScore=evalS(s);return pick(ms)}
- if(sfOK(s)&&await sfReady(2500)){try{const r=await sfGo(fen(s),eloParams(elo,cap));
+ if(game&&game.ill&&chance(.3)){const w=wildMove(s);if(w){sfFb('bot',s,'illegal-moves mode');return w}}const cap=Math.max(100,clockMs/22);
+ if(elo<1200&&chance((1200-elo)/1700)){lastScore=evalS(s);sfFb('bot',s,'weak bot: deliberate random move');return pick(ms)}
+ if(sfOK(s)&&await sfReady(2500)){try{const r=await sfGo(fen(s),{...eloParams(elo,cap),kind:'bot'});
    if(r&&r.best){const m=fromUci(s,r.best,ms);if(m){lastScore=scoreCp(r);return m}}}catch(e){}}
- TCAP=cap;let m=null;try{m=botMove(s,eloLv(elo))}catch(e){}TCAP=1e9;return m}
+ sfFb('bot',s);TCAP=cap;let m=null;try{m=botMove(s,eloLv(elo))}catch(e){}TCAP=1e9;return m}
 /* ---------- clocks ---------- */
 const fmt=ms=>{ms=Math.max(0,ms);if(ms<20000){const t=Math.floor(ms/100);return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10}
  const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -1921,9 +1925,9 @@ function fbEval(s,ms,T){dl=Date.now()+T;order(ms,s);let res=null;
  return res}
 async function evalPos(s,Tov){const ms=legal(s);if(!ms.length){const cp=inCheck(s,s.turn)?-10000:0;return{cp:s.turn=='w'?cp:-cp,best:null}}
  const T=Tov||AN_T[$('anQ').value]||800;let cps=null,best=null,second=null,all=null;
- if(sfOK(s)&&await sfReady(6000)){const r=await sfGo(fen(s),{movetime:T,mpv:2});
+ if(sfOK(s)&&await sfReady(6000)){const r=await sfGo(fen(s),{movetime:T,mpv:2,kind:'an'});
   if(r&&r.best){cps=scoreCp(r);best=fromUci(s,r.best,ms);if(r.sc[2])second=(s.turn=='w'?1:-1)*scoreCp(r.sc[2])}}
- if(cps==null){const sc=fbEval(s,ms.slice(),T);if(sc){cps=sc[0][0];best=sc[0][1];if(sc[1])second=(s.turn=='w'?1:-1)*sc[1][0];all=sc.map(x=>[s.turn=='w'?x[0]:-x[0],x[1]])}else cps=0}
+ if(cps==null){sfFb('an',s);const sc=fbEval(s,ms.slice(),T);if(sc){cps=sc[0][0];best=sc[0][1];if(sc[1])second=(s.turn=='w'?1:-1)*sc[1][0];all=sc.map(x=>[s.turn=='w'?x[0]:-x[0],x[1]])}else cps=0}
  return{cp:s.turn=='w'?cps:-cps,best,second,all}}
 function seeGain(s,f,t){const b=s.b.slice(),V=p=>p[1]=='K'?20000:val(p.slice(1)),d=[V(b[t])];let on=b[f],side=on[0]=='w'?'b':'w';b[t]=on;b[f]=null;
  for(let k=0;k<14;k++){const atk=gen({b,turn:side,ep:-1,cr:{}},side,true).filter(m=>m.t==t);if(!atk.length)break;atk.sort((x,y)=>V(b[x.f])-V(b[y.f]));const a=atk[0];
@@ -3684,6 +3688,21 @@ R.settings=()=>{
    '<div class="lk-hint" style="text-align:left;margin:6px 0 10px">'+t('lk_theme_h')+'</div><button type="button" class="lk-btn r" id="lkThR">'+t('lk_reset_theme')+'</button></div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🖼 '+t('lk_site_bg')+'</h3>'+bgrow+'</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🔊 '+t('lk_sound_h')+'</h3>'+
   '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
+ if(me()&&isAdmin(me().uid)){const pgS=$('#pg-settings').firstChild;const card=document.createElement('div');card.className='sx-card lk-card';card.style.marginTop='14px';card.id='sfDbgCard';
+  card.innerHTML='<h3 class="lk-h">🛠 Engine debug <small style="font-weight:600;opacity:.7">(admins only)</small></h3><div id="sfDbg" style="font:600 13px/1.6 monospace;white-space:pre-wrap;word-break:break-word"></div><div class="lk-row" style="margin-top:8px"><button type="button" class="lk-btn" id="sfDbgGo">Run a test search</button></div>';
+  pgS.appendChild(card);
+  const ago=ts=>ts?Math.max(0,Math.round((Date.now()-ts)/1000))+'s ago':'never';
+  const paint=()=>{const el=document.getElementById('sfDbg');if(!el)return false;const d=window.SFDebug&&window.SFDebug();if(!d){el.textContent='Engine script not loaded yet.';return true}
+   const L=d.last,F=d.lastFb,sc=L?(L.mate!=null?'mate '+L.mate:(L.cp>=0?'+':'')+(L.cp/100).toFixed(2)):'';
+   el.textContent=(d.state=='ok'?'✅ USING STOCKFISH':d.state=='loading'?'⏳ Stockfish is loading…':'❌ NOT using Stockfish (built-in engine)')+'\n'
+    +'engine:  '+(d.name||'–')+'\nstate:   '+d.state+(d.worker?' · worker running':'')+(d.loadMs?' · loaded in '+d.loadMs+' ms':'')+'\n'
+    +'Stockfish searches:  bots '+d.n.bot+' · analysis '+d.n.an+' · tests '+d.n.test+'\n'
+    +'built-in fallbacks:  bots '+d.fb.bot+' · analysis '+d.fb.an+'\n'
+    +'last Stockfish search: '+(L?L.kind+' · best '+L.best+' · eval '+sc+' · depth '+L.depth+' · '+(L.nodes||0).toLocaleString()+' nodes · '+(L.nps?Math.round(L.nps/1000)+'k nps · ':'')+L.ms+' ms'+(L.limit?' · limited to '+L.limit+' Elo':' · full strength')+' · '+ago(L.at):'none yet')+'\n'
+    +'last fallback: '+(F?F.kind+' · '+F.why+' · '+ago(F.at):'none')+'\n'
+    +'\nThe node counts and the "id name" line come straight from the engine, so they cannot come from the built-in one. Play a bot or run an analysis (standard chess), then watch the search counter go up.';return true};
+  paint();const iv=setInterval(()=>{if(!paint())clearInterval(iv)},700);
+  document.getElementById('sfDbgGo').onclick=async e=>{e.target.disabled=true;await (window.SFTest&&window.SFTest());e.target.disabled=false;paint()}}
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
   $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
