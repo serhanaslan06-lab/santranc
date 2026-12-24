@@ -5980,7 +5980,8 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const dismissed=()=>{try{return localStorage.getItem(KEY)==='1'}catch(e){return false}};
 const setDismissed=()=>{try{localStorage.setItem(KEY,'1')}catch(e){}};
-const ok=()=>!standalone()&&(DEF||ios)&&/^https?:$/.test(location.protocol);
+const mobile=/android/i.test(navigator.userAgent)&&matchMedia('(pointer:coarse)').matches;
+const ok=()=>!standalone()&&!ios&&mobile&&!!DEF&&/^https?:$/.test(location.protocol);
 function card(){
  const ic=document.querySelector('link[rel=apple-touch-icon]');
  return '<img alt="" src="'+(ic?ic.href:'icon-192.png')+'"><div class="ha-t"><b>Get the ChessPuzzles app</b><small>'+(ios&&!DEF?'Tap the Share button, then \u201cAdd to Home Screen\u201d. It opens full screen with no browser bar.':'Recommended: install it for a full-screen game with no browser bar.')+'</small></div><div class="ha-b"><button type="button" class="sx-btn" data-ha="dl">'+(ios&&!DEF?'How to install':'Download')+'</button><button type="button" class="sx-btn g" data-ha="x">Dismiss</button></div>';
