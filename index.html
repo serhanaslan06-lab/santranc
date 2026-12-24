@@ -4807,7 +4807,7 @@ function onOver(){
  try{localStorage.removeItem(ck())}catch(e){}
  paintAll();
  const me=X.me();
- if(d.rated&&d.result!=='*'&&!G.applied)applyRating(d);
+ if(d.result!=='*'&&d.reason!=='aborted'&&!G.applied)applyRating(d);
  const won=(d.result==='1-0'&&G.my==='w')||(d.result==='0-1'&&G.my==='b'),draw=d.result==='1/2-1/2';
  const title=d.reason==='aborted'?t('o_aborted'):draw?t('o_drew'):won?t('o_won'):t('o_lost');
  if(d.reason!=='aborted')snd(draw?'draw':won?'win':'lose');
@@ -4844,11 +4844,11 @@ async function applyRating(d){
  try{
   const f=await fb(),F=f.F,ref=F.doc(f.db,'users',me.uid),snap=await F.getDoc(ref);if(!snap.exists())return;
   const u=snap.data();if(u.lastGame===id)return;
-  const dl=d.delta[G.my],res=d.result,win=(res==='1-0'&&G.my==='w')||(res==='0-1'&&G.my==='b'),draw=res==='1/2-1/2';
+  const dl=d.rated&&d.delta?d.delta[G.my]:0,res=d.result,win=(res==='1-0'&&G.my==='w')||(res==='0-1'&&G.my==='b'),draw=res==='1/2-1/2';
   const nu={rating:Math.max(0,(u.rating==null?100:u.rating)+dl),games:(u.games||0)+1,wins:(u.wins||0)+(win?1:0),losses:(u.losses||0)+(!win&&!draw?1:0),draws:(u.draws||0)+(draw?1:0),lastGame:id};
-  await F.updateDoc(ref,nu);
+  if(d.rated)await F.updateDoc(ref,nu);else{delete nu.rating;await F.updateDoc(ref,nu)}
   Object.assign(me,{rating:nu.rating,games:nu.games,wins:nu.wins,losses:nu.losses,draws:nu.draws});
- }catch(e){}
+ }catch(e){console.error('stats update failed',e);try{X.toast('Could not save this game to your stats')}catch(_){}}
 }
 X.onlineReady=true;
 X.applyI18n();

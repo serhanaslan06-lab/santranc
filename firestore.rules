@@ -15,6 +15,22 @@ service cloud.firestore {
           && request.resource.data.games == resource.data.games + 1;
     }
 
+    // casual (unrated) games still count towards games / wins / losses / draws, but never change the rating
+    function casualUpdateOk(uid) {
+      let gid = request.resource.data.lastGame;
+      let g = get(/databases/$(database)/documents/games/$(gid)).data;
+      let dw = request.resource.data.wins - resource.data.wins;
+      let dl = request.resource.data.losses - resource.data.losses;
+      let dd = request.resource.data.draws - resource.data.draws;
+      return g.status == 'done'
+          && g.rated == false
+          && g.result in ['1-0', '0-1', '1/2-1/2']
+          && (uid == g.players.w || uid == g.players.b)
+          && resource.data.get('lastGame', '') != gid
+          && request.resource.data.games == resource.data.games + 1
+          && dw >= 0 && dl >= 0 && dd >= 0 && dw + dl + dd == 1;
+    }
+
     // ---- moderation ----
     // moderators are listed in /mods/{uid}; those documents can only be created in the Firebase console
     function isMod() {
@@ -93,6 +109,9 @@ service cloud.firestore {
                       || (request.auth.uid == uid
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws','lastGame'])
                         && ratingUpdateOk(uid))
+                      || (request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['games','wins','losses','draws','lastGame'])
+                        && casualUpdateOk(uid))
                       // staff (moderators and admins) can change any player's rating and stats
                       || (isMod()
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws'])
