@@ -656,7 +656,7 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
  #sxh #sxLogo img{height:auto!important;width:calc(100vw - 218px)!important;max-width:186px;min-width:96px}
  #sxh .sx-right{gap:0}#sxh .sx-right .sx-nl{padding-left:7px;padding-right:7px}
 }
-.sx-gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:999px;padding:13px 20px;margin:16px 0 6px;font:600 16px/1.2 Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .15s,transform .1s,box-shadow .15s}.sx-gbtn:active{transform:scale(.98)}.sx-gbtn svg{width:22px;height:22px}
+.sx-gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:999px;padding:13px 20px;margin:0;flex:none;font:600 16px/1.2 Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .15s,transform .1s,box-shadow .15s}.sx-gbtn:active{transform:scale(.98)}.sx-gbtn svg{width:22px;height:22px}
 .sx-gbtn:hover{background:#f6f8fb}.sx-gbtn:disabled{opacity:.6;cursor:default}
 body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-ZVi9od-aZ2wEe-OiiCO,.VIpgJd-yAWNEb-L7lbkb,.VIpgJd-ZVi9od-l4eHX-hSRGPd,body>.skiptranslate,.goog-te-banner-frame,iframe.goog-te-banner-frame,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
 #sxBgL{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -3720,7 +3720,7 @@ R.friends=()=>{
 
 /* ----- sign up / log in ----- */
 const GOOGLE_LOGIN=true;/* flip to true after enabling Google in Firebase Authentication */
-const gBtn=()=>GOOGLE_LOGIN&&Auth.logInGoogle?'<button type="button" class="sx-gbtn" id="sxG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.7-9.9 6.7-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.300-5.700c-2 1.400-4.600 2.200-8.600 2.200-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>'+t('btn_google')+'</span></button><div class="sx-e" id="sxGE" style="text-align:center"></div><div class="sx-or" style="margin:12px 0">'+t('or')+'</div>':'';
+const gBtn=()=>GOOGLE_LOGIN&&Auth.logInGoogle?'<button type="button" class="sx-gbtn" id="sxG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.7-9.9 6.7-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.300-5.700c-2 1.400-4.600 2.200-8.600 2.200-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>'+t('btn_google')+'</span></button><div class="sx-e" id="sxGE" style="text-align:center"></div><div class="sx-or" style="margin:0">'+t('or')+'</div>':'';
 async function googleGo(box){
  const fe=$('#sxGE',box),b=$('#sxG',box);if(fe)fe.textContent='';b.disabled=true;
  try{
@@ -3754,7 +3754,7 @@ R.account=(sub)=>{
  const fe0=(authFail&&fbm)?'<div class="sx-err-box" style="margin-bottom:12px">'+errHtml(authFail)+'</div>':'';
  const pwScore=p=>{let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;if(/^(.)\1+$/.test(p)||/^(12345678|password|qwertyui)/i.test(p))s=Math.min(s,1);return Math.min(4,s)};
  if(mode==='signup'){
-  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+gBtn()+'<form class="sx-form" id="sxF" novalidate autocomplete="on">'+
+  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+'<form class="sx-form" id="sxF" novalidate autocomplete="on">'+gBtn()+
    '<div class="sx-f" data-f="username"><label for="sxU">'+t('username')+'</label><input id="sxU" type="text" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false"><div class="sx-h">'+t('user_h')+'</div><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="email"><label for="sxM">'+t('email')+'</label><input id="sxM" type="email" autocomplete="email" maxlength="120" autocapitalize="none"><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-str" id="sxStr" data-s="0"><i></i><i></i><i></i><i></i></div><div class="sx-h" id="sxStrT">'+t('pw_h')+'</div><div class="sx-e"></div></div>'+
@@ -3792,7 +3792,7 @@ R.account=(sub)=>{
    }
   };
  }else{
-  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+gBtn()+'<form class="sx-form" id="sxF" novalidate>'+
+  box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+'<form class="sx-form" id="sxF" novalidate>'+gBtn()+
    '<div class="sx-f" data-f="id"><label for="sxI">'+t('id_label')+'</label><input id="sxI" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="current-password"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-e"></div></div>'+
    '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_login')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div>'+
