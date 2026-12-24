@@ -721,7 +721,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0
 .sx-pimg{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
 .sx-avatar{overflow:hidden}.sx-avatar.sm{width:64px;height:64px;font-size:36px;border-radius:50%}
 .sx-av{overflow:hidden}
-.sx-mod{display:inline-block;margin-left:6px;font-size:.82em;cursor:help;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.sx-mod{display:inline-flex;align-items:center;gap:4px;margin-left:7px;vertical-align:middle;padding:1px 7px 1px 5px;border-radius:999px;font-size:.72em;font-weight:800;line-height:1.5;letter-spacing:.2px;background:rgba(255,255,255,.08)}.sx-mod b{font-weight:800}.sx-mod svg{width:1.15em;height:1.15em;flex:none}
+.sx-mod.mb-mod{color:#ff9a9a;background:rgba(255,140,140,.14)}.sx-mod.mb-adm{color:#8ec9ff;background:rgba(120,190,255,.14)}
+.nm-mod,.nm-mod *{color:#ff9a9a!important}.nm-adm,.nm-adm *{color:#8ec9ff!important}
+.stf-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.stf-ty{font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);text-align:center}.t-ban .stf-ty,.t-remove .stf-ty{color:#ff9a9a}.t-unban .stf-ty,.t-promote .stf-ty{color:#9fd36a}.t-rating .stf-ty,.t-stats .stf-ty{color:#8ec9ff}
+.stf-d{color:#b9b8b6}.stf-row time{color:#8a8886;font-size:13px;white-space:nowrap}
+.stf-team{display:flex;flex-wrap:wrap;gap:8px}.stf-m{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font-weight:700}.stf-m .sx-av{width:28px;height:28px}
+@media(max-width:700px){.stf-row{grid-template-columns:1fr;gap:4px}}
 .sx-flag{display:inline-block;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 .sx-flag.intl,.sx-flag.txt{box-shadow:none;font-size:13px}.sx-flag.txt{font-weight:800;font-size:11px;color:#bbb}
 .sx-ctry{color:#bababa;font-size:14px;margin-top:4px;display:flex;align-items:center;gap:7px}
@@ -1018,6 +1025,7 @@ body.fs #evv{display:none!important}
  <a class="sx-nl" href="#/versus" data-r="versus"><i>🤖</i><span class="sx-nt">Versus</span></a>
  <a class="sx-nl" href="#/puzzles" data-r="puzzles"><i>🧩</i><span class="sx-nt" data-i18n="nv_puzzles">Puzzles</span></a>
  <a class="sx-nl" href="#/analysis" data-r="analysis"><i>📊</i><span class="sx-nt" data-i18n="nv_analysis">Analysis</span></a>
+ <a class="sx-nl" href="#/staff" data-r="staff" id="sxStaffNav" hidden><i>🛡</i><span class="sx-nt">Staff</span></a>
  <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="nv_friends">Friends</span></a>
  <a class="sx-nl" href="#/play" data-tab="setup"><i>🎯</i><span class="sx-nt" data-i18n="nv_setup">Setup</span></a>
  <a class="sx-nl" href="#/play" data-tab="pieces"><i>✨</i><span class="sx-nt" data-i18n="nv_pieces">Pieces</span></a>
@@ -1132,7 +1140,7 @@ body.fs #evv{display:none!important}
  <section class="sx-page" id="pg-online" hidden></section>
  <section class="sx-page" id="pg-game" hidden></section>
  <section class="sx-page" id="pg-messages" hidden></section>
- <section class="sx-page" id="pg-players" hidden></section>
+ <section class="sx-page" id="pg-players" hidden></section><section class="sx-page" id="pg-staff" hidden></section>
  <section class="sx-page" id="pg-puzzles" hidden></section>
  <section class="sx-page" id="pg-analysis" hidden></section>
 </div>
@@ -3105,13 +3113,16 @@ function flagH(c){
 const WPAWN='data:image/webp;base64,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';
 const DEFAV=(()=>{const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#fff"/><image href="'+WPAWN+'" x="7" y="7" width="50" height="50"/></svg>';try{return URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))}catch(e){return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg)}})();
 const avH=p=>'<img class="sx-pimg" alt="" src="'+(p&&p.photo?esc(p.photo):DEFAV)+'">';
-let modSet=new Set();
-const isMod=uid=>!!uid&&modSet.has(uid);
-const modH=uid=>isMod(uid)?'<span class="sx-mod" title="'+esc(t('moderator'))+'" aria-label="'+esc(t('moderator'))+'" tabindex="0">🔧</span>':'';
+const modMap=new Map();/* uid -> 'admin' | 'mod' (a staff document without a tier is an admin: that is how existing moderators became admins) */
+const isMod=uid=>!!uid&&modMap.has(uid);
+const isAdmin=uid=>!!uid&&modMap.get(uid)==='admin';
+const ICO_WR='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.800-3.800a6 6 0 0 1-7.900 7.900l-6.600 6.600a2.100 2.100 0 0 1-3-3l6.600-6.600a6 6 0 0 1 7.900-7.900z"/></svg>';
+const ICO_SH='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.300 8-8 9-4.700-1-8-4.500-8-9V6z"/></svg>';
+const modH=uid=>{if(!isMod(uid))return'';const a=isAdmin(uid),l=a?'admin':String(t('moderator')).toLowerCase();return'<span class="sx-mod '+(a?'mb-adm':'mb-mod')+'" title="'+esc(l)+'" aria-label="'+esc(l)+'" tabindex="0">'+(a?ICO_WR:ICO_SH)+'<b>'+esc(l)+'</b></span>'};
 const banActive=b=>!!b&&(b.until===0||b.until>Date.now());
 const banned=()=>{const u=me();return !!(u&&banActive(u.ban))};
 async function loadMods(){
- try{const f=await loadFB(),sn=await f.F.getDocs(f.F.collection(f.db,'mods'));modSet=new Set(sn.docs.map(d=>d.id))}catch(e){}
+ try{const f=await loadFB(),sn=await f.F.getDocs(f.F.collection(f.db,'mods'));modMap.clear();sn.docs.forEach(d=>modMap.set(d.id,d.data().tier==='mod'?'mod':'admin'))}catch(e){}
 }
 async function fetchBan(uid){
  try{const f=await loadFB(),d=await f.F.getDoc(f.F.doc(f.db,'bans',uid));if(!d.exists())return null;const x=d.data();return{until:x.until||0,by:x.by||'',at:x.at||0}}catch(e){return null}
@@ -3273,7 +3284,12 @@ const FBK={
   return{players:sn.docs.map(d=>profFrom(d.id,d.data())),last:sn.docs.length?sn.docs[sn.docs.length-1]:null,full:sn.docs.length>=25};
  },
  async demote(uid){const f=await loadFB();try{await f.F.deleteDoc(f.F.doc(f.db,'mods',uid))}catch(e){throw wrap(e)}},
- async promote(uid){const f=await loadFB(),m=this.user;try{await f.F.setDoc(f.F.doc(f.db,'mods',uid),{role:'mod',by:m.uid,at:Date.now()})}catch(e){throw wrap(e)}},
+ async setRank(uid,tier){const f=await loadFB(),m=this.user;try{await f.F.setDoc(f.F.doc(f.db,'mods',uid),{role:'mod',tier:tier,by:m.uid,at:Date.now()})}catch(e){throw wrap(e)}},
+ /* append one line to the staff action log (best effort: never blocks the action itself) */
+ async logAct(type,target,detail){try{const f=await loadFB(),m=this.user;await f.F.addDoc(f.F.collection(f.db,'modlog'),{by:m.uid,byName:m.username,type:type,target:target.uid||'',targetName:target.username||'',detail:String(detail||'').slice(0,200),at:Date.now()})}catch(e){}},
+ async getLog(cursor){const f=await loadFB(),F=f.F,cs=[F.collection(f.db,'modlog'),F.orderBy('at','desc')];if(cursor)cs.push(F.startAfter(cursor));cs.push(F.limit(50));
+  let sn;try{sn=await F.getDocs(F.query.apply(null,cs))}catch(e){throw wrap(e)}
+  return{items:sn.docs.map(d=>Object.assign({id:d.id},d.data())),last:sn.docs.length?sn.docs[sn.docs.length-1]:null,full:sn.docs.length>=50}},
  async getByName(name){
   const f=await loadFB(),F=f.F;
   try{
@@ -3362,7 +3378,7 @@ function updateHeader(){
  const mc=unreadMsgs(),mb=$('#sxBadgeM');if(mb){mb.hidden=!mc;mb.textContent=mc>9?'9+':mc}
  $('#sxSearch').hidden=!Auth.social;
  $('#sxMenuFriends').hidden=!Auth.social;
- {const sf=$('#sxSideFriends');if(sf)sf.hidden=!Auth.social;const ss=$('#sxSideSearch');if(ss)ss.hidden=!Auth.social}
+ {const sn=$('#sxStaffNav');if(sn){sn.hidden=!(Auth.social&&u&&isMod(u.uid));const ic=sn.querySelector('i');if(ic)ic.innerHTML=isAdmin(u&&u.uid)?ICO_WR.replace('14','20').replace('14','20'):ICO_SH.replace('14','20').replace('14','20')}}{const sf=$('#sxSideFriends');if(sf)sf.hidden=!Auth.social;const ss=$('#sxSideSearch');if(ss)ss.hidden=!Auth.social}
  const ml=$('#sxMsgs');if(ml)ml.hidden=!(Auth.social&&u);
  const bn=$('#sxBan');
  if(bn){if(u&&banActive(u.ban)){bn.hidden=false;bn.textContent='⛔ '+(u.ban.until===0?t('ban_perm_you'):t('ban_until_you',{d:new Date(u.ban.until).toLocaleString(prefs.lang==='tr'?'tr-TR':'en-GB')}))}else bn.hidden=true}
@@ -3409,7 +3425,7 @@ const errText=e=>{const k='e_'+((e&&e.code)||'gen'),m=t(k);return m===k?t('e_gen
 const errHtml=e=>esc(errText(e))+(e&&e.raw?'<span class="sx-code">('+esc(e.raw)+')</span>':'');
 
 /* ---------- pages ---------- */
-const PAGES=['home','bots','versus','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis'];
+const PAGES=['staff','home','bots','versus','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis'];
 const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
 const R={};
 let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
@@ -3568,7 +3584,7 @@ R.profile=()=>{
  }
  if($('#sxMsGo'))$('#sxMsGo').onclick=async()=>{const e=$('#sxMsE');e.textContent='';try{const g=id=>Math.round(+$(id).value);const v={rating:g('#sxMsR'),games:g('#sxMsG'),wins:g('#sxMsW'),losses:g('#sxMsL'),draws:g('#sxMsD')};
   if(!(v.rating>=0&&v.rating<=4000)||['games','wins','losses','draws'].some(k=>!(v[k]>=0&&v[k]<=100000)))throw{code:'elo'};
-  await Auth.setMyStats(u.uid,v);Object.assign(u,v);toast(t('mod_done'))}catch(er){e.innerHTML=errHtml(er)}};
+  await Auth.setMyStats(u.uid,v);Object.assign(u,v);Auth.logAct('stats',u,'own stats: rating '+v.rating+', games '+v.games+', W/L/D '+v.wins+'/'+v.losses+'/'+v.draws);toast(t('mod_done'))}catch(er){e.innerHTML=errHtml(er)}};
  const sm=$('#sxShareMe');if(sm)sm.onclick=()=>shareProfile(u,true);
  $('#sxSaveP').onclick=async()=>{try{const up={avatar:av,bio:$('#sxBio').value.slice(0,120)};if(fb){up.photo=photo;up.country=$('#sxCty').value}await Auth.update(up);toast(t('toast_saved'));updateHeader();R.profile()}catch(e){$('#sxPE').innerHTML=errHtml(e)}};
  $('#sxOut').onclick=async()=>{try{await Auth.logOut()}catch(e){}stopSocial();toast(t('toast_bye'));updateHeader();location.hash='#/home'};
@@ -3587,11 +3603,12 @@ function modSelf(u){
  return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>🔧 '+esc(t('mod_mystats'))+'</h3><div class="sx-msg">'+f('sxMsR',t('rating'),u.rating)+f('sxMsG',t('online_games'),u.games)+f('sxMsW',t('st_wins'),u.wins)+f('sxMsL',t('st_losses'),u.losses)+f('sxMsD',t('st_draws'),u.draws)+'</div><div class="sx-row" style="margin-top:12px"><button class="sx-btn s" id="sxMsGo">'+esc(t('mod_setstats'))+'</button></div><div class="sx-e" id="sxMsE"></div></div>';
 }
 function modPanel(p){
- const tg=isMod(p.uid);
- return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>🔧 '+esc(t('mod_tools'))+'</h3>'+(tg?'<div class="sx-modst on">🔧 '+esc(t('moderator'))+'</div>':'<div class="sx-modst'+(banActive(p.ban)?' on':'')+'" id="sxModSt">'+esc(banText(banActive(p.ban)?p.ban:null))+'</div>')+
+ const tg=isMod(p.uid),meAdm=isAdmin(me().uid),tier=modMap.get(p.uid);
+ const rank=!meAdm?'':'<div class="sx-modr"><label>'+esc(t('mod_role'))+'</label>'+(tier==='admin'?'<button class="sx-btn g s" id="sxRk" data-r="mod">'+ICO_SH+' Make moderator</button><button class="sx-btn r s" id="sxRk2" data-r="none">Remove admin</button>':tier==='mod'?'<button class="sx-btn g s" id="sxRk" data-r="admin">'+ICO_WR+' Make admin</button><button class="sx-btn r s" id="sxRk2" data-r="none">Remove moderator</button>':'<button class="sx-btn g s" id="sxRk" data-r="mod">'+ICO_SH+' Make moderator</button><button class="sx-btn g s" id="sxRk2" data-r="admin">'+ICO_WR+' Make admin</button>')+'</div>';
+ return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>'+(isAdmin(me().uid)?ICO_WR:ICO_SH)+' '+esc(t('mod_tools'))+'</h3>'+(tg?'<div class="sx-modst on">'+(tier==='admin'?ICO_WR+' admin':ICO_SH+' '+esc(t('moderator')))+'</div>':'<div class="sx-modst'+(banActive(p.ban)?' on':'')+'" id="sxModSt">'+esc(banText(banActive(p.ban)?p.ban:null))+'</div>')+
   (tg?'':'<div class="sx-modr"><label for="sxBanD">'+esc(t('mod_banfor'))+'</label><input type="number" id="sxBanD" min="1" max="3650" value="1"><span>'+esc(t('mod_days'))+'</span><button class="sx-btn r s" id="sxBanGo">'+esc(t('mod_ban'))+'</button><button class="sx-btn r s" id="sxBanPerm">'+esc(t('mod_banperm'))+'</button>'+(banActive(p.ban)?'<button class="sx-btn g s" id="sxUnban">'+esc(t('mod_unban'))+'</button>':'')+'</div>')+
-  '<div class="sx-modr"><label>'+esc(t('mod_role'))+'</label>'+(tg?'<button class="sx-btn r s" id="sxDemo">'+esc(t('mod_demote'))+'</button>':'<button class="sx-btn g s" id="sxPromo">🔧 '+esc(t('mod_promote'))+'</button>')+'</div>'+
-  '<div class="sx-modr"><label for="sxElo">Elo</label><input type="number" id="sxElo" min="0" max="4000" value="'+p.rating+'"><button class="sx-btn s" id="sxEloGo">'+esc(t('mod_setelo'))+'</button></div><div class="sx-e" id="sxModE"></div></div>';
+  rank+
+  (tg?'':'<div class="sx-modr"><label for="sxElo">Elo</label><input type="number" id="sxElo" min="0" max="4000" value="'+p.rating+'"><button class="sx-btn s" id="sxEloGo">'+esc(t('mod_setelo'))+'</button></div>')+'<div class="sx-e" id="sxModE"></div></div>';
 }
 function userCard(p){
  const m=me(),isMe=m&&p.uid===m.uid,rel=relOf(p.uid);
@@ -3620,18 +3637,19 @@ function paintUser(){
  const sp=$('#sxShareP');if(sp)sp.onclick=()=>shareProfile(p,me()&&p.uid===me().uid);
  if(acc)acc.onclick=()=>doAccept(f.id);
  if(rem)rem.onclick=()=>doRemove(f.id,true);
- if($('#sxEloGo')){
+ if($('#sxEloGo')||$('#sxRk')||$('#sxModE')){
   const run=async fn=>{const e=$('#sxModE');e.textContent='';try{await fn();paintUser()}catch(er){e.innerHTML=errHtml(er)}};
-  const bg=$('#sxBanGo');if(bg)bg.onclick=()=>run(async()=>{const d=Math.floor(+$('#sxBanD').value);if(!(d>=1&&d<=3650))throw{code:'days'};const until=Date.now()+d*86400000;await Auth.setBan(p.uid,until);p.ban={until:until};toast(t('mod_done'))});
-  const bp=$('#sxBanPerm');if(bp)bp.onclick=()=>run(async()=>{await Auth.setBan(p.uid,0);p.ban={until:0};toast(t('mod_done'))});
-  const ub=$('#sxUnban');if(ub)ub.onclick=()=>run(async()=>{await Auth.clearBan(p.uid);p.ban=null;toast(t('mod_done'))});
-  const pr=$('#sxPromo');if(pr)pr.onclick=()=>{
-   if(!pr.dataset.sure){pr.dataset.sure=1;pr.className='sx-btn r s';pr.textContent=t('mod_promote_sure',{n:p.username});return}
-   run(async()=>{await Auth.promote(p.uid);modSet.add(p.uid);toast(t('mod_promoted',{n:p.username}))})};
-  const dm=$('#sxDemo');if(dm)dm.onclick=()=>{
-   if(!dm.dataset.sure){dm.dataset.sure=1;dm.textContent=t('mod_demote_sure',{n:p.username});return}
-   run(async()=>{await Auth.demote(p.uid);modSet.delete(p.uid);toast(t('mod_demoted',{n:p.username}))})};
-  $('#sxEloGo').onclick=()=>run(async()=>{const v=Math.round(+$('#sxElo').value);if(!(v>=0&&v<=4000))throw{code:'elo'};await Auth.setRating(p.uid,v);p.rating=v;toast(t('mod_done'))});
+  const bg=$('#sxBanGo');if(bg)bg.onclick=()=>run(async()=>{const d=Math.floor(+$('#sxBanD').value);if(!(d>=1&&d<=3650))throw{code:'days'};const until=Date.now()+d*86400000;await Auth.setBan(p.uid,until);p.ban={until:until};Auth.logAct('ban',p,d+' day'+(d>1?'s':''));toast(t('mod_done'))});
+  const bp=$('#sxBanPerm');if(bp)bp.onclick=()=>run(async()=>{await Auth.setBan(p.uid,0);p.ban={until:0};Auth.logAct('ban',p,'permanent');toast(t('mod_done'))});
+  const ub=$('#sxUnban');if(ub)ub.onclick=()=>run(async()=>{await Auth.clearBan(p.uid);p.ban=null;Auth.logAct('unban',p,'');toast(t('mod_done'))});
+  [$('#sxRk'),$('#sxRk2')].forEach(b=>{if(!b)return;b.onclick=()=>{
+   const r=b.dataset.r,old=modMap.get(p.uid)||'';
+   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to confirm';return}
+   run(async()=>{
+    if(r==='none'){await Auth.demote(p.uid);modMap.delete(p.uid);Auth.logAct('remove',p,'removed '+old+' rank')}
+    else{await Auth.setRank(p.uid,r);modMap.set(p.uid,r);Auth.logAct(old?(r==='admin'?'promote':'demote'):'promote',p,old?old+' → '+r:'made '+r)}
+    toast(t('mod_done'))})}});
+  const eg=$('#sxEloGo');if(eg)eg.onclick=()=>run(async()=>{const v=Math.round(+$('#sxElo').value);if(!(v>=0&&v<=4000))throw{code:'elo'};const old=p.rating;await Auth.setRating(p.uid,v);p.rating=v;Auth.logAct('rating',p,old+' → '+v);toast(t('mod_done'))});
  }
 }
 R.user=async(name)=>{
@@ -3684,6 +3702,38 @@ R.players=(sub)=>{
  plLoad();
 };
 
+
+/* ----- staff page: action log + staff list (moderators and admins only) ----- */
+let STF=null;
+const stfTime=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
+const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Own stats',promote:'New rank',demote:'Rank lowered',remove:'Rank removed'};
+const stfRow=x=>'<div class="stf-row t-'+esc(x.type)+'"><span class="stf-ty">'+esc(STF_T[x.type]||x.type)+'</span><div class="stf-tx"><b translate="no">'+esc(x.byName||'?')+'</b> → <b translate="no">'+esc(x.targetName||'?')+'</b>'+(x.detail?' <span class="stf-d">'+esc(x.detail)+'</span>':'')+'</div><time>'+esc(stfTime(x.at))+'</time></div>';
+function stfPaint(){
+ if(!STF)return;const l=$('#stfList'),f=$('#stfFoot');if(!l)return;
+ const it=STF.f?STF.items.filter(x=>x.type===STF.f):STF.items;
+ l.innerHTML=it.length?it.map(stfRow).join(''):(STF.loading?'':'<div class="sx-empty">No actions logged yet.</div>');
+ f.innerHTML=STF.loading?'<div class="sx-srm">'+esc(t('search_load'))+'</div>':STF.err?'<div class="sx-err-box">'+errHtml(STF.err)+'</div>':(STF.done?'':'<button type="button" class="sx-btn g" id="stfMore">'+esc(t('pl_more'))+'</button>');
+ const mb=$('#stfMore');if(mb)mb.onclick=()=>stfLoad();
+}
+async function stfLoad(){
+ const g=STF;if(!g||g.loading)return;g.loading=true;g.err=null;stfPaint();
+ try{const r=await Auth.getLog(g.cursor);if(STF!==g)return;g.items=g.items.concat(r.items);g.cursor=r.last||g.cursor;g.done=!r.full}catch(e){if(STF!==g)return;g.err=e}
+ g.loading=false;stfPaint();
+}
+R.staff=async()=>{
+ const box=$('#pg-staff'),m=me();
+ if(!Auth.social||!m){location.replace('#/home');return}
+ await loadMods();
+ if(!isMod(m.uid)){location.replace('#/home');return}
+ STF={items:[],cursor:null,done:false,loading:false,err:null,f:''};
+ const staff=[...modMap.entries()].sort((a,b)=>(a[1]==='admin'?0:1)-(b[1]==='admin'?0:1));
+ box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>Staff</h1><select class="pl-sort" id="stfF" translate="no"><option value="">All actions</option>'+Object.keys(STF_T).map(k=>'<option value="'+k+'">'+STF_T[k]+'</option>').join('')+'</select></div>'+
+  '<div class="sx-card" style="margin-bottom:14px"><h3>Team</h3><div class="stf-team" id="stfTeam"></div></div>'+
+  '<div class="sx-card"><h3>Action log</h3><p class="an-hint" style="margin-bottom:10px">Every ban, Elo change and rank change made by staff is recorded here and cannot be edited or deleted.</p><div id="stfList"></div><div class="pl-foot" id="stfFoot"></div></div></div>';
+ $('#stfF').onchange=e=>{STF.f=e.target.value;stfPaint()};
+ stfLoad();
+ try{const pr=await Auth.getProfiles(staff.map(x=>x[0]));if(!$('#stfTeam'))return;$('#stfTeam').innerHTML=staff.map(x=>{const p=pr[x[0]];return'<a class="stf-m" href="#/user/'+encodeURIComponent(p?p.username:'')+'"><span class="sx-av">'+avH(p)+'</span><span translate="no" class="notranslate">'+esc(p?p.username:'?')+'</span>'+modH(x[0])+'</a>'}).join('')}catch(e){}
+};
 /* ----- friends page ----- */
 async function refreshProfiles(uids){
  if(!uids.length)return;
@@ -3827,7 +3877,8 @@ R.account=(sub)=>{
 /* usernames are never auto-translated */
 {const SEL='.sx-sname,.sx-hnm,.pl-nm b,.sx-prof h1,.sx-bigp h1,.sx-pi a,.og-nm b,.hm-who b,#sxProfileTxt,.nm,.sx-person a,.sx-cn,.sx-cname';
  const mark=()=>document.querySelectorAll(SEL).forEach(e=>{if(e.getAttribute('translate')!=='no'){e.setAttribute('translate','no');e.classList.add('notranslate')}});
- let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(mark,60)}).observe(document.body,{childList:true,subtree:true});mark()}
+ const mark2=()=>document.querySelectorAll('.sx-mod').forEach(b=>{const e=b.previousElementSibling;if(!e)return;const c=b.classList.contains('mb-adm')?'nm-adm':'nm-mod';if(!e.classList.contains(c))e.classList.add(c)});
+ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{mark();mark2()},60)}).observe(document.body,{childList:true,subtree:true});mark();mark2()}
 /* ---------- search bar ---------- */
 const sq=$('#sxQ'),sr=$('#sxSR');let sTimer=0,sSeq=0;
 function showSR(html){sr.innerHTML=html;sr.hidden=false}
@@ -3903,7 +3954,7 @@ function route(){
  $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&a.dataset.r==='bots'&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
  {const sd=$('#sxSide'),cu=sd&&$('[aria-current=page]',sd);if(cu&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=Math.max(0,cu.offsetLeft-70)}
- document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',staff:'Staff',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
 }
 window.addEventListener('hashchange',route);
 
@@ -3923,7 +3974,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 /* ---------- API for other modules (online play) ---------- */
 window.SX={t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth,loadFB:loadFB,me:me,R:R,leave:leave,parse:parse,route:route,updateHeader:updateHeader,
  prefs:()=>prefs,ago:ago,wrap:wrap,errText:errText,errHtml:errHtml,toMs:toMs,pairId:pairId,applyI18n:applyI18n,addNote:addNote,
- friendships:()=>friendships,profFrom:profFrom,avH:avH,DEFAV:DEFAV,flagH:flagH,modH:modH,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
+ friendships:()=>friendships,profFrom:profFrom,avH:avH,DEFAV:DEFAV,flagH:flagH,modH:modH,isAdmin:isAdmin,modMap:modMap,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
 
 /* ---------- logo pawn (uses the game's own piece art) ---------- */
 /* mobile: the search box opens as a bar under the button row (Search button); wide screens keep it in the banner */

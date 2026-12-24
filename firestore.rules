@@ -20,6 +20,12 @@ service cloud.firestore {
     function isMod() {
       return request.auth != null && exists(/databases/$(database)/documents/mods/$(request.auth.uid));
     }
+    // admins are moderators whose /mods/{uid} document has no tier field (all moderators that existed before tiers
+    // were introduced) or tier == 'admin'. tier == 'mod' is a plain moderator.
+    function isAdmin() {
+      return isMod()
+          && get(/databases/$(database)/documents/mods/$(request.auth.uid)).data.get('tier', 'admin') == 'admin';
+    }
     // a ban is /bans/{uid} with until = ms timestamp (0 = permanent)
     function notBanned() {
       return !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
@@ -193,23 +199,34 @@ service cloud.firestore {
               && request.resource.data.delta.w >= -40 && request.resource.data.delta.w <= 40);
     }
 
-    // moderator list (read by signed-in users so badges can be shown; created by existing moderators or from the Firebase console)
+    // staff list (read by signed-in users so badges can be shown).
+    // Only ADMINS can add, change or remove staff; nobody can change their own rank.
     match /mods/{uid} {
       allow read: if request.auth != null;
-      // an existing moderator can promote someone else
-      allow create: if isMod()
+      allow create, update: if isAdmin()
                     && request.auth.uid != uid
-                    && request.resource.data.keys().hasOnly(['role','by','at'])
+                    && request.resource.data.keys().hasOnly(['role','tier','by','at'])
                     && request.resource.data.role == 'mod'
+                    && request.resource.data.tier in ['mod', 'admin']
                     && request.resource.data.by == request.auth.uid;
-      allow update: if false;
-      // removing a moderator: never yourself; a moderator you promoted yourself, or (if you were added in the console)
-      // any moderator that was itself promoted from the site. Console-added moderators can't be removed by others.
-      allow delete: if isMod()
-                    && request.auth.uid != uid
-                    && (resource.data.get('by', '') == request.auth.uid
-                        || (!('by' in get(/databases/$(database)/documents/mods/$(request.auth.uid)).data)
-                            && 'by' in resource.data));
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // moderation log: every staff action is recorded here (staff can read and append, nobody can edit or delete)
+    match /modlog/{id} {
+      allow read: if isMod();
+      allow create: if isMod()
+                    && request.resource.data.keys().hasOnly(['by','byName','type','target','targetName','detail','at'])
+                    && request.resource.data.by == request.auth.uid
+                    && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
+                    && request.resource.data.type in ['ban','unban','rating','stats','promote','demote','remove']
+                    && request.resource.data.target is string && request.resource.data.target.size() <= 60
+                    && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 40
+                    && request.resource.data.detail is string && request.resource.data.detail.size() <= 200
+                    && request.resource.data.at is int
+                    && request.resource.data.at > request.time.toMillis() - 120000
+                    && request.resource.data.at < request.time.toMillis() + 120000;
+      allow update, delete: if false;
     }
 
     // bans: a moderator writes them, the banned player can read their own
