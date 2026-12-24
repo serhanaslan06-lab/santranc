@@ -216,7 +216,8 @@ body[data-gt=play]:not(.fs) #playfoot #drawb,body[data-gt=play]:not(.fs) #playfo
 body[data-gt=play]:not(.fs) #playfoot #pause[hidden]{display:none}
 body[data-gt=play]:not(.fs) #playfoot #newg{display:none!important}
 body[data-gt=play]:not(.fs) #playfoot.pf-idle #newg{display:block!important;flex:1 1 100%;order:-1;margin:6px 6px 4px!important;padding:14px;font-size:18px}
-body[data-gt=play]:not(.fs) #t-play{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:82vh;overflow-y:auto;background:var(--boxs,#262421);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:flex!important;flex-direction:column;gap:10px;transform:translate3d(0,105%,0);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s .45s;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
+body[data-gt=play]:not(.fs) #t-play{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:min(82vh,calc(var(--vvh,100vh) - 44px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--boxs,#262421);border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:flex!important;flex-direction:column;gap:10px;transform:translate3d(0,105%,0);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s .45s;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
+body[data-gt=play]:not(.fs) #t-play>*{flex-shrink:0}
 body.opts[data-gt=play]:not(.fs) #t-play{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s}
 body[data-gt=play]:not(.fs) #optBack{display:block;position:fixed;inset:0;z-index:80;background:transparent;opacity:0;pointer-events:none;transition:opacity .45s ease-out}
 body.opts[data-gt=play]:not(.fs) #optBack{opacity:1;pointer-events:auto}
@@ -5864,6 +5865,7 @@ let wasGm=false,asked=false;
 const isGame=()=>{const h=location.hash;if(/^#\/game\//.test(h))return'og';if(/^#\/play(\/|$)/.test(h)&&!/^#\/play\/analysis/.test(h)&&document.body.dataset.gt==='play')return'bot';return''};
 const H=s=>{const e=document.querySelector(s);if(!e)return 0;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return 0;return e.getBoundingClientRect().height};
 function fit(){
+ document.documentElement.style.setProperty('--vvh',(window.visualViewport?visualViewport.height:innerHeight)+'px');
  const kind=mq.matches?isGame():'',gm=!!kind;
  document.body.classList.toggle('gm',gm);
  const app=document.getElementById('app'),pg=document.getElementById('pg-game');
