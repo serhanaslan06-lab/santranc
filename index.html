@@ -1153,6 +1153,7 @@ body.fs #evv{display:none!important}
   </div>
   <div class="body" id="t-analysis" hidden>
    <div class="row"><span>Quality</span><select id="anQ"><option value="fast">Fast</option><option value="std" selected>Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option></select></div>
+   <div class="row"><small id="sfTag" style="color:#989795"></small></div>
    <button class="btn" id="anBtn">Analyze game</button>
    <div class="prog" id="anProg" hidden><div></div></div>
    <div id="anOut" hidden>
@@ -1498,8 +1499,44 @@ let setup=std(),setupTurn='w',tool='wP',tab='play',sel=null,dropSel=null,flip=fa
 let els=Array(64).fill(null),sqEls=[];
 const T=(x,y)=>`translate(${x*100}%,${y*100}%)`;
 const pos=i=>{const k=flip?63-i:i;return[k&7,k>>3]};
-/* ---------- Stockfish (loaded in the browser from a CDN; built-in engine is the fallback) ---------- */
-const SF={state:'off',hasElo:false};const sfAllowed=()=>false,useSF=()=>false;async function sfEnsure(){}function engUI(){}
+/* ---------- Stockfish 16.1 (WebAssembly, single thread, files in /sf). The built-in engine is the fallback whenever it is missing or still loading. ---------- */
+const SF={state:'off',hasElo:true,eMin:1320,eMax:3190,w:null,p:null,chain:Promise.resolve()};
+const sfOK=s=>std_only(s)&&(!game||(game.v=='std'&&!game.fog&&!game.ill));
+const useSF=()=>SF.state=='ok';
+function sfTag(){const e=document.getElementById('sfTag');if(e)e.textContent=SF.state=='ok'?'Engine: Stockfish 16.1':SF.state=='loading'?'Engine: loading Stockfish…':'Engine: built-in'}
+function sfEnsure(){
+ if(SF.p)return SF.p;SF.state='loading';sfTag();
+ SF.p=new Promise(res=>{
+  let w;const fail=()=>{if(SF.state!='ok'){SF.state='bad';try{w&&w.terminate()}catch(e){}SF.w=null;sfTag()}res(false)};
+  try{w=new Worker('sf/stockfish.js')}catch(e){fail();return}
+  const to=setTimeout(fail,60000);let step=0;
+  w.onerror=()=>{clearTimeout(to);fail()};
+  w.onmessage=ev=>{const l=String(ev.data);
+   if(step==0&&l.startsWith('uciok')){step=1;w.postMessage('setoption name Hash value 32');w.postMessage('isready')}
+   else if(step==1&&l.startsWith('readyok')){step=2;clearTimeout(to);SF.w=w;SF.state='ok';w.onmessage=null;sfTag();res(true)}};
+  w.postMessage('uci')});
+ return SF.p}
+const sfReady=async ms=>{if(SF.state=='ok')return true;if(SF.state=='bad')return false;await Promise.race([sfEnsure(),new Promise(r=>setTimeout(r,ms))]);return SF.state=='ok'};
+/* one search at a time: {skill,limit(Elo, 0 = full strength),depth,movetime,mpv} -> {best,cp,mate,sc:[,line1,line2]} */
+function sfGo(fenStr,o){
+ const run=()=>new Promise(res=>{
+  const w=SF.w;if(!w){res(null);return}
+  const sc=[],T=Math.max(30,o.movetime||800);let done=false;
+  const fin=r=>{if(done)return;done=true;clearTimeout(to);w.onmessage=null;res(r)};
+  const to=setTimeout(()=>{try{w.postMessage('stop')}catch(e){}setTimeout(()=>fin(null),1500)},T+8000);
+  w.onmessage=ev=>{const l=String(ev.data);
+   if(l.startsWith('info')&&l.includes(' score ')){const n=+((l.match(/ multipv (\d+)/)||[0,1])[1]),m=l.match(/ score (cp|mate) (-?\d+)/);if(m&&!/ (lowerbound|upperbound)/.test(l)){const v={};v[m[1]]=+m[2];if(m[1]=='cp')v.mate=null;else v.cp=null;v.pv=(l.match(/ pv (\S+)/)||[0,''])[1];sc[n]=v}}
+   else if(l.startsWith('bestmove')){const b=l.split(' ')[1];if(!b||b=='(none)'){fin(null);return}
+    const t=sc[1]||{};fin({best:b,cp:t.cp==null?0:t.cp,mate:t.mate==null?null:t.mate,sc})}};
+  const lim=o.limit>0;
+  w.postMessage('setoption name MultiPV value '+(o.mpv||1));
+  w.postMessage('setoption name UCI_LimitStrength value '+(lim?'true':'false'));
+  if(lim)w.postMessage('setoption name UCI_Elo value '+Math.max(SF.eMin,Math.min(SF.eMax,Math.round(o.limit))));
+  else w.postMessage('setoption name Skill Level value '+(o.skill==null?20:o.skill));
+  w.postMessage('position fen '+fenStr);
+  w.postMessage('go '+(o.depth>0?'depth '+o.depth+' ':'')+'movetime '+T)});
+ const p=SF.chain.then(run,run);SF.chain=p.catch(()=>{});return p}
+function engUI(){sfTag()}
 function eloParams(elo,cap){
  if(SF.hasElo)return{skill:20,limit:elo>SF.eMax?0:Math.max(SF.eMin,elo),depth:0,movetime:Math.max(80,Math.min(cap,elo<1800?400:elo<2400?800:1500))};
  const skill=Math.max(0,Math.min(20,Math.round((elo-800)/100)));
@@ -1510,7 +1547,7 @@ const scoreCp=r=>r.mate!=null?Math.sign(r.mate)*(10000-Math.abs(r.mate)*100):(r.
 async function think(s,elo,clockMs){const ms=legal(s);if(!ms.length)return null;
  if(game&&game.ill&&chance(.3)){const w=wildMove(s);if(w)return w}const cap=Math.max(100,clockMs/22);
  if(elo<1200&&chance((1200-elo)/1700)){lastScore=evalS(s);return pick(ms)}
- if(useSF()&&std_only(s)){try{const r=await sfGo(fen(s),eloParams(elo,cap));
+ if(sfOK(s)&&await sfReady(2500)){try{const r=await sfGo(fen(s),eloParams(elo,cap));
    if(r&&r.best){const m=fromUci(s,r.best,ms);if(m){lastScore=scoreCp(r);return m}}}catch(e){}}
  TCAP=cap;let m=null;try{m=botMove(s,eloLv(elo))}catch(e){}TCAP=1e9;return m}
 /* ---------- clocks ---------- */
@@ -1884,7 +1921,7 @@ function fbEval(s,ms,T){dl=Date.now()+T;order(ms,s);let res=null;
  return res}
 async function evalPos(s,Tov){const ms=legal(s);if(!ms.length){const cp=inCheck(s,s.turn)?-10000:0;return{cp:s.turn=='w'?cp:-cp,best:null}}
  const T=Tov||AN_T[$('anQ').value]||800;let cps=null,best=null,second=null,all=null;
- if(SF.state=='ok'&&$('engSel').value=='sf'&&std_only(s)){const r=await sfGo(fen(s),{movetime:T,mpv:2});
+ if(sfOK(s)&&await sfReady(6000)){const r=await sfGo(fen(s),{movetime:T,mpv:2});
   if(r&&r.best){cps=scoreCp(r);best=fromUci(s,r.best,ms);if(r.sc[2])second=(s.turn=='w'?1:-1)*scoreCp(r.sc[2])}}
  if(cps==null){const sc=fbEval(s,ms.slice(),T);if(sc){cps=sc[0][0];best=sc[0][1];if(sc[1])second=(s.turn=='w'?1:-1)*sc[1][0];all=sc.map(x=>[s.turn=='w'?x[0]:-x[0],x[1]])}else cps=0}
  return{cp:s.turn=='w'?cps:-cps,best,second,all}}
@@ -2478,7 +2515,7 @@ $('drawb').onclick=()=>{if(game.over||game.idle||game.human=='bots')return;const
  if(game.human!='both'){const bot=game.human=='w'?'b':'w',adv=bot=='w'?d:-d;if(adv>150){sayK(bot,'win');const b=$('drawb');b.textContent='Declined';setTimeout(()=>b.textContent='Draw',1200);return}}
  pre=[];sel=null;game.over={w:null,t:'Draw',s:'by agreement'};render();setTimeout(endFx,100)};
 $('blind').addEventListener('change',engUI);$('who').addEventListener('change',engUI);$('live').onchange=()=>{liveLast=null;if(liveOn()){liveRate()}else{$('evv').hidden=true}render()};
-buildSquares();palette();botUI();uiMode();tcUI();engUI();newGame();game.idle=true;game.started=false;render();
+buildSquares();palette();botUI();uiMode();tcUI();engUI();setTimeout(()=>{try{sfEnsure()}catch(e){}},600);newGame();game.idle=true;game.started=false;render();
 </script><script>
 /* ===== SITE SETTINGS (edit these) =====
    siteName   : text shown next to the logo
