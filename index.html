@@ -1649,12 +1649,14 @@ function doMove(m,instant,ms){const s=game.s,mover=s.turn;
  const e=game.hist[game.hist.length-1];if(game.over&&game.over.s=='by checkmate')e.san+='#';else if(inCheck(ns,ns.turn))e.san+='+';
  render();checkFx(ns,instant?0:(isBot(mover)?940:600));
  if(game.over){pre=[];refreshPre();setTimeout(endFx,instant?60:(isBot(mover)?650:320));const w=game.over.w;for(const cc of['w','b'])if(isBot(cc))sayK(cc,!w?'draw':w==cc?'win':'lose')}
- else{if(liveOn())setTimeout(liveRate,120);if(game.v=='sh')shufSoon(mover,instant,ms);else maybeBot();armIdle();if(pre.length&&!isBot(game.s.turn)&&isBot(mover))setTimeout(runPre,0);
+ else{if(liveOn())setTimeout(liveRate,120);if(game.v=='sh'&&shDue())shufSoon(mover,instant,ms);else maybeBot();armIdle();if(pre.length&&!isBot(game.s.turn)&&isBot(mover))setTimeout(runPre,0);
   if(game.human=='both'){const g=game,n=g.hist.length;setTimeout(()=>{if(g!==game||g.hist.length!=n||g.over)return;if($('autoflip').checked)setFlip(g.s.turn=='b');g.coverOK=false;render()},500)}}}
 function showVarNote(){const n=$('varNote');if(!n)return;const v=$('variant').value,T={std:'',fog:'',960:'Chess960: randomized back rank (new each game). Castle by moving the king to its usual square or onto its rook.',zh:'Crazyhouse: captured pieces go to your pocket (side columns of the board). Drag a pocket piece onto an empty square, or click it and then the square. Promoted pieces turn back into pawns when captured. Drops cannot be premoved. Analysis and live eval are off.',
  '3c':'3-Check: give three checks to win immediately (counter by each name). Analysis is off.',ga:'Giveaway: lose all your pieces or get stalemated to win. Captures are optional. No checks, the king is a normal piece, pawns can promote to kings. Analysis is off.',
- sh:'Shuffle Chess: after every move all pieces are shuffled to new squares (no mate, stalemate or forced mate is created by a shuffle). Castling is lost after a shuffle. Premoves and analysis are off.'};
+ sh:'Shuffle Chess: every 2 moves (one by each side) all pieces are shuffled to new squares, and every capture adds 1 to that number (no mate, stalemate or forced mate is created by a shuffle). Castling is lost after a shuffle. Premoves and analysis are off.'};
  n.textContent=T[v]||'';n.hidden=!T[v]}
+/* Shuffle Chess schedule: every X plies (X starts at 2, +1 for every capture) */
+function shDue(){let n=0,x=2,due=false;for(const e of game.hist){n++;if(e.cap)x++;due=n>=x;if(due)n=0}return due}
 function shufSoon(mover,instant,ms){const g=game;g.busy=true;const d=(instant?0:(ms||(isBot(mover)?560:230)))+475;
  setTimeout(()=>{if(g!==game){g.busy=false;return}let t=0;try{t=shuffleNow()||0}catch(e){}setTimeout(()=>{g.busy=false;if(g===game){try{render()}catch(e){}maybeBot()}},t+120);if(g===game){try{render()}catch(e){}}},d)}
 function shuffleNow(){const g=game;if(!g||g.over||g.v!='sh')return 0;const s=g.s,mover=s.turn=='w'?'b':'w',src=[];s.b.forEach((p,i)=>{if(p)src.push(i)});
@@ -2749,6 +2751,7 @@ function start(){
  for(let c=0;c<8;c++){b[c]='b'+o[c];b[8+c]='bP';b[48+c]='wP';b[56+c]='w'+o[c]}
  const s={b,turn:'w',cr:{wK:1,wQ:1,bK:1,bQ:1},ep:-1,hm:0,fm:1,ck:{w:0,b:0}};
  if(VAR==='zh'){s.pk={w:{},b:{}};s.pm=Array(64).fill(false)}
+ if(VAR==='sh'){s.sn=0;s.sx=2}
  return s;
 }
 const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
@@ -2808,7 +2811,7 @@ function crOff(cr,q){for(const w of['w','b']){const base=w==='w'?56:0;if(q===bas
 /* rook square used by a castling move (Chess960: you may also click the rook) */
 const castleRook=m=>(m.f>>3===7?56:0)+(m.cs==='K'?CF.kr:CF.qr);
 function mk(s,m){
- const b=s.b.slice(),col=s.turn,o=opp(col),cr=Object.assign({},s.cr);let ep=-1,hm=s.hm+1,pk=s.pk,pm=s.pm;
+ const b=s.b.slice(),col=s.turn,o=opp(col),cr=Object.assign({},s.cr);let ep=-1,hm=s.hm+1,pk=s.pk,pm=s.pm,capd=false;
  if(m.d){
   b[m.t]=col+m.d;hm=0;
   if(pk){pk={w:Object.assign({},pk.w),b:Object.assign({},pk.b)};pk[col][m.d]--}
@@ -2816,7 +2819,7 @@ function mk(s,m){
  }else{
   const p=b[m.f];
   const cap=m.cs?null:(b[m.t]||(m.ep?o+'P':null));
-  if(cap||p[1]==='P')hm=0;
+  if(cap||p[1]==='P')hm=0;capd=!!cap;
   if(pk&&cap&&cap[1]!=='K'){pk={w:Object.assign({},pk.w),b:Object.assign({},pk.b)};const ty=(pm&&pm[m.t]&&!m.ep)?'P':cap[1];pk[col]=Object.assign({},pk[col]);pk[col][ty]=(pk[col][ty]||0)+1}
   if(pm){pm=pm.slice();pm[m.t]=!!(pm[m.f]||m.pr);pm[m.f]=false}
   if(m.cs){
@@ -2831,6 +2834,7 @@ function mk(s,m){
  }
  const n={b,turn:o,cr,ep,hm,fm:s.fm+(col==='b'?1:0)};
  if(pk)n.pk=pk;if(pm)n.pm=pm;
+ if(VAR==='sh'){n.sn=(s.sn||0)+1;n.sx=(s.sx||2)+(capd?1:0)}
  if(VAR==='3c'){const ck=Object.assign({w:0,b:0},s.ck);if(inCheck(n,n.turn))ck[col]++;n.ck=ck}
  else if(s.ck)n.ck=s.ck;
  return n;
@@ -2866,7 +2870,7 @@ function shuf(n){
 }
 function make(s,m){
  const n=mk(s,m);
- if(VAR==='sh'&&legal(n).length)return shuf(n);
+ if(VAR==='sh'&&legal(n).length&&n.sn>=n.sx){const x=n.sx,r=shuf(n);r.sn=0;r.sx=x;return r}
  return n;
 }
 const uci=m=>m.d?m.d+'@'+sqn(m.t):sqn(m.f)+sqn(m.t)+(m.pr?m.pr.toLowerCase():'');
@@ -4318,7 +4322,7 @@ const D=window.SITE_I18N;
 Object.assign(D.en,{
  o_variant:'Variant',o_var_casual:'Variant games are casual (unrated).',o_playing_n:'playing now',o_inqueue:'waiting in queue',
  v_std:'Standard',v_3c:'Three-check',v_ga:'Giveaway',v_koth:'King of the Hill',v_960:'Chess960',v_zh:'Crazyhouse',v_sh:'Shuffle Chess',v_fog:'Fog of War',
- v_960_d:'Randomised back rank, same for both players. Castle by moving the king two squares or onto your rook.',v_zh_d:'Captured pieces go to your pocket. Tap a pocket piece, then an empty square, to drop it.',v_sh_d:'After every move all pieces are shuffled to new squares. Castling is lost after the first shuffle.',v_fog_d:'You only see squares your pieces can reach. No check: capture the king to win. Casual only: a tech-savvy player could peek.',o_r_kingcapture:'king captured',
+ v_960_d:'Randomised back rank, same for both players. Castle by moving the king two squares or onto your rook.',v_zh_d:'Captured pieces go to your pocket. Tap a pocket piece, then an empty square, to drop it.',v_sh_d:'Every 2 moves all pieces are shuffled to new squares; each capture adds 1 to that number. Castling is lost after the first shuffle.',v_fog_d:'You only see squares your pieces can reach. No check: capture the king to win. Casual only: a tech-savvy player could peek.',o_r_kingcapture:'king captured',
  v_3c_d:'Give check three times to win.',v_ga_d:'Captures are forced. Lose all your pieces (or get stalemated) to win.',v_koth_d:'Walk your king to the centre (d4, e4, d5 or e5) to win.',
  o_r_threecheck:'by three checks',o_r_koth:'king reached the hill',o_r_giveaway:'by giveaway rules',
  o_play:'Play online',o_title:'Play Chess',o_rated:'Rated',o_casual:'Casual',o_rated_d:'Your rating changes after the game',o_casual_d:'Just for fun, no rating change',
@@ -4336,7 +4340,7 @@ Object.assign(D.en,{
 Object.assign(D.tr,{
  o_variant:'Varyant',o_var_casual:'Varyant oyunları dostane (puansız) oynanır.',o_playing_n:'şu an oynuyor',o_inqueue:'sırada bekliyor',
  v_std:'Standart',v_3c:'Üç şah',v_ga:'Giveaway',v_koth:'Tepenin Kralı',v_960:'Chess960',v_zh:'Crazyhouse',v_sh:'Shuffle Satranç',v_fog:'Sis Savaşı',
- v_960_d:'İki oyuncu için aynı rastgele dizilim. Şahı iki kare oynatarak ya da kalenin üstüne taşıyarak rok yap.',v_zh_d:'Aldığın taşlar cebine gider. Cebindeki bir taşa, sonra boş bir kareye dokunarak taşı bırak.',v_sh_d:'Her hamleden sonra tüm taşlar yeni karelere karışır. İlk karıştırmadan sonra rok hakkı biter.',v_fog_d:'Sadece taşlarının gidebildiği kareleri görürsün. Şah yok: şahı alan kazanır. Dostane oyun: meraklı biri hile yapabilir.',o_r_kingcapture:'şah alındı',
+ v_960_d:'İki oyuncu için aynı rastgele dizilim. Şahı iki kare oynatarak ya da kalenin üstüne taşıyarak rok yap.',v_zh_d:'Aldığın taşlar cebine gider. Cebindeki bir taşa, sonra boş bir kareye dokunarak taşı bırak.',v_sh_d:'Her 2 hamlede bir tüm taşlar yeni karelere karışır; her alınan taş bu sayıyı 1 artırır. İlk karıştırmadan sonra rok hakkı biter.',v_fog_d:'Sadece taşlarının gidebildiği kareleri görürsün. Şah yok: şahı alan kazanır. Dostane oyun: meraklı biri hile yapabilir.',o_r_kingcapture:'şah alındı',
  v_3c_d:'Üç kez şah çekerek kazan.',v_ga_d:'Taş almak zorunlu. Tüm taşlarını kaybet (ya da pat ol) ve kazan.',v_koth_d:'Şahını merkeze (d4, e4, d5 veya e5) götürerek kazan.',
  o_r_threecheck:'üç şahla',o_r_koth:'şah tepeye ulaştı',o_r_giveaway:'giveaway kuralıyla',
  o_play:'Çevrimiçi oyna',o_title:'Satranç oyna',o_rated:'Dereceli',o_casual:'Dostane',o_rated_d:'Oyun sonunda puanın değişir',o_casual_d:'Sadece eğlence, puan değişmez',
@@ -4691,8 +4695,9 @@ function paintBoard(){
  const live=i===G.hist.length-1&&d&&d.status==='active'&&G.my&&turnOf(d)===G.my&&!G.busy;
  G.live=!!live;
  const fog=d&&d.variant==='fog'&&d.status==='active'&&G.my?G.my:null;
- const fwd=G.pi!=null&&i===G.pi+1&&Rules.getVariant()!=='sh';G.pi=i;
- G.bd.set({st,flip:G.flip,last:i>0&&Rules.getVariant()!=='sh'?G.lasts[i-1]:null,can:live?G.my:null,fog,reset:true,anim:fwd});
+ const shuf=Rules.getVariant()==='sh'&&i>0&&st.sn===0;
+ const fwd=G.pi!=null&&i===G.pi+1&&!shuf;G.pi=i;
+ G.bd.set({st,flip:G.flip,last:i>0&&!shuf?G.lasts[i-1]:null,can:live?G.my:null,fog,reset:true,anim:fwd});
  if(!(d&&d.status==='done'&&i===G.hist.length-1)&&G.bd.fx)G.bd.fx(null);
 }
 function paintMoves(){
