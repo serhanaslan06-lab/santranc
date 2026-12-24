@@ -124,7 +124,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .ot{font-size:28px;font-weight:800;color:#fff}.os{color:#989795;margin:4px 0 16px}
 .ocard .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#989795;font-size:18px;cursor:pointer}
 #panel{width:400px;background:var(--panel);border-radius:8px;height:calc(var(--bs) + 88px);min-height:440px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-.tabs{display:flex;background:var(--box2c,#21201d)}
+.tabs{display:flex;background:var(--box2c,#21201d)}body.anmode .tabs{display:none}
 .tab{flex:1;padding:14px 4px;text-align:center;font-weight:700;cursor:pointer;color:#989795;border-bottom:3px solid transparent;transition:color .15s,background .15s,border-color .15s;font-size:14px}
 .tab:hover{color:#fff}.tab.on{color:#fff;background:var(--panel);border-color:var(--green)}
 .pzm{font-size:17px;font-weight:700;padding:14px;background:rgba(255,255,255,.06);border-radius:6px;text-align:center}.pzm.bad{color:#ff7b6b;animation:pzs .35s}.pzm.ok{color:var(--acc3,#8bd24a)}@keyframes pzs{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}#playfoot{padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,.07);flex:none}#playfoot[hidden]{display:none}.body{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;animation:fade .2s}
@@ -647,7 +647,6 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 @media(max-width:900px) and (not ((orientation:landscape) and (max-height:520px))){
  #t-play:not([hidden]){display:flex;flex-direction:column}
  #t-play #newg{order:-5}#t-play #status{order:-4}#t-play #moves{order:-3;max-height:96px;overflow-y:auto}
- body.anmode .tabs{display:none}
  #t-analysis:not([hidden]){display:flex;flex-direction:column}
  #anOut:not([hidden]){display:flex;flex-direction:column}
  #anOut .an-nav{order:-4;margin-bottom:6px}#anOut #anNote{order:-3;margin-bottom:6px}#anOut .acc{order:-2}#anOut .cls{order:-1}
