@@ -767,6 +767,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0
 .stf-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
 .stf-ty{font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);text-align:center}.t-ban .stf-ty,.t-remove .stf-ty{color:#ff9a9a}.t-unban .stf-ty,.t-promote .stf-ty{color:var(--acc3,#9fd36a)}.t-rating .stf-ty,.t-stats .stf-ty{color:#8ec9ff}
 .stf-d{color:#b9b8b6}.stf-row time{color:#8a8886;font-size:13px;white-space:nowrap}
+.stf-tabs{display:flex;gap:8px;margin:0 0 12px}.stf-tabs button{padding:9px 18px;border-radius:999px;border:0;background:var(--btnc,#3c3a37);color:#fff;font:inherit;font-weight:800;cursor:pointer}.stf-tabs button.on{background:var(--green);color:#fff}
+.stf-rp{padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.07)}.stf-rh{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.stf-rh time{color:#8a8886;font-size:13px;white-space:nowrap}
+.stf-dt{margin:8px 0 0;color:#cfcdca;white-space:pre-wrap;word-break:break-word}.stf-ra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+@media(max-width:600px){.stf-rh{grid-template-columns:1fr}}
 .stf-team{display:flex;flex-wrap:wrap;gap:8px}.stf-m{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font-weight:700}.stf-m .sx-av{width:28px;height:28px}
 @media(max-width:700px){.stf-row{grid-template-columns:1fr;gap:4px}}
 .sx-flag{display:inline-block;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
@@ -3352,6 +3356,10 @@ const FBK={
  async logAct(type,target,detail){try{const f=await loadFB(),m=this.user;await f.F.addDoc(f.F.collection(f.db,'modlog'),{by:m.uid,byName:m.username,type:type,target:target.uid||'',targetName:target.username||'',detail:String(detail||'').slice(0,200),at:Date.now()})}catch(e){}},
  async getMyGames(){const f=await loadFB(),F=f.F,u=this.user;if(!u)return[];let sn;try{sn=await F.getDocs(F.query(F.collection(f.db,'games'),F.where('users','array-contains',u.uid),F.limit(200)))}catch(e){throw wrap(e)}
   return sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(d=>d.status==='done'&&Array.isArray(d.moves)&&d.moves.length)},
+ async sendReport(target,reason,detail,game){const f=await loadFB(),m=this.user;if(!m)throw{code:'auth'};const d={by:m.uid,byName:m.username,target:target.uid,targetName:target.username,reason:reason,detail:String(detail||'').slice(0,300),status:'open',at:Date.now()};if(game)d.game=String(game).slice(0,40);try{await f.F.addDoc(f.F.collection(f.db,'reports'),d)}catch(e){throw wrap(e)}},
+ async getReports(open){const f=await loadFB(),F=f.F;let sn;try{sn=await F.getDocs(F.query(F.collection(f.db,'reports'),open?F.where('status','==','open'):F.where('status','in',['resolved','dismissed']),F.limit(100)))}catch(e){throw wrap(e)}
+  return sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.at||0)-(a.at||0))},
+ async handleReport(id,status){const f=await loadFB(),m=this.user;try{await f.F.updateDoc(f.F.doc(f.db,'reports',id),{status:status,handledBy:m.uid,handledByName:m.username,handledAt:Date.now()})}catch(e){throw wrap(e)}},
  async getLog(cursor){const f=await loadFB(),F=f.F,cs=[F.collection(f.db,'modlog'),F.orderBy('at','desc')];if(cursor)cs.push(F.startAfter(cursor));cs.push(F.limit(50));
   let sn;try{sn=await F.getDocs(F.query.apply(null,cs))}catch(e){throw wrap(e)}
   return{items:sn.docs.map(d=>Object.assign({id:d.id},d.data())),last:sn.docs.length?sn.docs[sn.docs.length-1]:null,full:sn.docs.length>=50}},
@@ -3690,6 +3698,7 @@ function userCard(p){
  else if(rel==='incoming')act='<button class="sx-btn" id="sxUA">'+t('f_accept')+'</button><button class="sx-btn g s" id="sxUR">'+t('f_decline')+'</button>';
  else act='<button class="sx-btn" id="sxUAdd">➕ '+t('f_add')+'</button>';
  act+='<button class="sx-btn g s" id="sxShareP">🔗 '+esc(t('pf_share'))+'</button>';
+ if(!isMe&&m)act+='<button class="sx-btn g s" id="sxRep">⚑ Report</button>';
  if(!isMe&&m)act+='<a class="sx-btn g s" href="#/messages/'+encodeURIComponent(p.username)+'">💬 '+t('message')+'</a>';
  return '<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-bigp"><div class="sx-avatar">'+avH(p)+'</div><div><h1>'+unm(p.username)+modH(p.uid)+'</h1><div class="sx-ctry">'+flagH(p.country)+' '+esc(cname(p.country))+'</div><small style="color:#989795;display:block;margin-top:4px">'+t('member_since',{d:dateStr(p.created)})+'</small>'+
   '<small style="display:block;margin-top:6px;color:'+(online?'#4ade80':'#989795')+'">'+(online?'● '+t('online'):'○ '+(p.lastSeen?t('last_seen',{t:ago(p.lastSeen)}):t('never_seen')))+'</small></div></div>'+
@@ -3703,6 +3712,7 @@ function paintUser(){
  box.innerHTML=userCard(p);
  const f=friendshipWith(p.uid),add=$('#sxUAdd'),acc=$('#sxUA'),rem=$('#sxUR');
  if(add)add.onclick=async()=>{add.disabled=true;try{await Auth.sendRequest(p);toast(t('toast_req'))}catch(e){add.disabled=false;$('#sxUE').innerHTML=errHtml(e)}};
+ const rp0=$('#sxRep');if(rp0)rp0.onclick=()=>reportDialog(p);
  const sp=$('#sxShareP');if(sp)sp.onclick=()=>shareProfile(p,me()&&p.uid===me().uid);
  if(acc)acc.onclick=()=>doAccept(f.id);
  if(rem)rem.onclick=()=>doRemove(f.id,true);
@@ -3792,7 +3802,7 @@ R.players=(sub)=>{
 /* ----- staff page: action log + staff list (moderators and admins only) ----- */
 let STF=null;
 const stfTime=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Own stats',promote:'New rank',demote:'Rank lowered',remove:'Rank removed'};
+const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Own stats',promote:'New rank',demote:'Rank lowered',remove:'Rank removed',report:'Report handled'};
 const stfRow=x=>'<div class="stf-row t-'+esc(x.type)+'"><span class="stf-ty">'+esc(STF_T[x.type]||x.type)+'</span><div class="stf-tx"><b translate="no">'+esc(x.byName||'?')+'</b> → <b translate="no">'+esc(x.targetName||'?')+'</b>'+(x.detail?' <span class="stf-d">'+esc(x.detail)+'</span>':'')+'</div><time>'+esc(stfTime(x.at))+'</time></div>';
 function stfPaint(){
  if(!STF)return;const l=$('#stfList'),f=$('#stfFoot');if(!l)return;
@@ -3806,6 +3816,45 @@ async function stfLoad(){
  try{const r=await Auth.getLog(g.cursor);if(STF!==g)return;g.items=g.items.concat(r.items);g.cursor=r.last||g.cursor;g.done=!r.full}catch(e){if(STF!==g)return;g.err=e}
  g.loading=false;stfPaint();
 }
+
+/* ----- reports: dialog for players, list for staff ----- */
+const REP_R={cheating:'Cheating',abuse:'Abusive behaviour',username:'Inappropriate username',spam:'Spam',other:'Other'};
+function reportDialog(target,game){
+ const m=me();if(!m){flash=t('search_login');location.replace('#/account/login');return}
+ const old=$('#rpModal');if(old)old.remove();
+ const el=document.createElement('div');el.id='rpModal';el.className='og-modal';el.style.zIndex=500;
+ el.innerHTML='<div class="og-mc" style="text-align:left"><button class="og-x" aria-label="close">✕</button><h2 style="font-size:22px;margin-bottom:10px">Report <span translate="no" class="notranslate">'+esc(target.username)+'</span></h2>'+
+  '<label style="display:block;font-size:13px;color:#989795;margin-bottom:4px">Reason</label><select id="rpR" translate="no">'+Object.keys(REP_R).map(k=>'<option value="'+k+'">'+REP_R[k]+'</option>').join('')+'</select>'+
+  '<label style="display:block;font-size:13px;color:#989795;margin:12px 0 4px">Details (optional)</label><textarea id="rpD" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:var(--box2c,#1f1d1b);color:#fff;padding:8px;font:inherit" placeholder="What happened?"></textarea>'+
+  '<div class="sx-e" id="rpE" style="min-height:20px"></div><div class="og-srow"><button class="sx-btn g" id="rpC">Cancel</button><button class="sx-btn" id="rpS">Send report</button></div></div>';
+ document.body.appendChild(el);ddEnhance($('#rpR'));
+ const close=()=>el.remove();$('.og-x',el).onclick=close;$('#rpC').onclick=close;el.addEventListener('pointerdown',e=>{if(e.target===el)close()});
+ $('#rpS').onclick=async()=>{
+  const k='cs_rep_'+target.uid;let last=0;try{last=+localStorage.getItem(k)||0}catch(e){}
+  if(Date.now()-last<60000){$('#rpE').innerHTML='<span class="bad">Please wait a minute before reporting this player again.</span>';return}
+  const b=$('#rpS');b.disabled=true;
+  try{await Auth.sendReport(target,$('#rpR').value,$('#rpD').value.trim(),game);try{localStorage.setItem(k,String(Date.now()))}catch(e){}close();toast('Report sent. Thank you.')}
+  catch(e){b.disabled=false;$('#rpE').innerHTML=errHtml(e)}};
+}
+const rpRow=(x,open)=>'<div class="stf-rp"><div class="stf-rh"><span class="stf-ty">'+esc(REP_R[x.reason]||x.reason)+'</span><div class="stf-tx"><b translate="no">'+esc(x.byName||'?')+'</b> reported <a href="#/user/'+encodeURIComponent(x.targetName||'')+'"><b translate="no">'+esc(x.targetName||'?')+'</b></a></div><time>'+esc(stfTime(x.at))+'</time></div>'+
+ (x.detail?'<p class="stf-dt">'+esc(x.detail)+'</p>':'')+
+ '<div class="stf-ra">'+(x.game?'<a class="sx-btn g s" href="#/game/'+encodeURIComponent(x.game)+'">View game</a>':'')+'<a class="sx-btn g s" href="#/user/'+encodeURIComponent(x.targetName||'')+'">Open profile</a>'+
+ (open?'<button class="sx-btn s" data-rp="resolved" data-id="'+esc(x.id)+'">Resolve</button><button class="sx-btn g s" data-rp="dismissed" data-id="'+esc(x.id)+'">Dismiss</button>':'<span class="stf-d">'+esc(x.status==='resolved'?'Resolved':'Dismissed')+' by '+esc(x.handledByName||'?')+(x.handledAt?' · '+esc(stfTime(x.handledAt)):'')+'</span>')+'</div></div>';
+async function stfReports(){
+ const g=STF;if(!g)return;const box=$('#stfRep');if(!box)return;
+ box.innerHTML='<div class="sx-srm">'+esc(t('search_load'))+'</div>';
+ try{
+  const open=await Auth.getReports(true);if(STF!==g)return;
+  const done=g.showDone?await Auth.getReports(false):null;if(STF!==g)return;
+  const cnt=$('#stfRc');if(cnt)cnt.textContent=open.length?' ('+open.length+')':'';
+  box.innerHTML='<div class="sx-row" style="margin-bottom:10px;justify-content:space-between"><b>Open reports'+(open.length?' ('+open.length+')':'')+'</b><button class="sx-btn g s" id="stfDone">'+(g.showDone?'Hide handled':'Show handled')+'</button></div>'+
+   (open.length?open.map(x=>rpRow(x,true)).join(''):'<div class="sx-empty">No open reports.</div>')+
+   (done?'<h4 style="margin:18px 0 8px">Handled</h4>'+(done.length?done.map(x=>rpRow(x,false)).join(''):'<div class="sx-empty">Nothing handled yet.</div>'):'');
+  $('#stfDone').onclick=()=>{g.showDone=!g.showDone;stfReports()};
+  box.onclick=async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const id=b.dataset.id,st=b.dataset.rp,rep=open.find(x=>x.id===id);if(!rep)return;
+   b.disabled=true;try{await Auth.handleReport(id,st);Auth.logAct('report',{uid:rep.target,username:rep.targetName},(st==='resolved'?'resolved':'dismissed')+' report: '+(REP_R[rep.reason]||rep.reason)+' (from '+(rep.byName||'?')+')');toast(t('mod_done'));stfReports()}catch(er){b.disabled=false;toast('Could not update the report')}};
+ }catch(e){if(STF===g)box.innerHTML='<div class="sx-err-box">'+errHtml(e)+'</div>'}
+}
 R.staff=async()=>{
  const box=$('#pg-staff'),m=me();
  if(!Auth.social||!m){location.replace('#/home');return}
@@ -3813,10 +3862,14 @@ R.staff=async()=>{
  if(!isMod(m.uid)){location.replace('#/home');return}
  STF={items:[],cursor:null,done:false,loading:false,err:null,f:''};
  const staff=[...modMap.entries()].sort((a,b)=>(a[1]==='admin'?0:1)-(b[1]==='admin'?0:1));
- box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>Staff</h1><select class="pl-sort" id="stfF" translate="no"><option value="">All actions</option>'+Object.keys(STF_T).map(k=>'<option value="'+k+'">'+STF_T[k]+'</option>').join('')+'</select></div>'+
+ box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>Staff</h1></div>'+
   '<div class="sx-card" style="margin-bottom:14px"><h3>Team</h3><div class="stf-team" id="stfTeam"></div></div>'+
-  '<div class="sx-card"><h3>Action log</h3><p class="an-hint" style="margin-bottom:10px">Every ban, Elo change and rank change made by staff is recorded here and cannot be edited or deleted.</p><div id="stfList"></div><div class="pl-foot" id="stfFoot"></div></div></div>';
+  '<div class="stf-tabs"><button type="button" data-tb="rep" class="on">Reports<span id="stfRc"></span></button><button type="button" data-tb="log">Logs</button></div>'+
+  '<div class="sx-card" id="stfPRep"><div id="stfRep"></div></div>'+
+  '<div class="sx-card" id="stfPLog" hidden><div class="pl-head" style="margin-bottom:8px"><h3 style="margin:0">Action log</h3><select class="pl-sort" id="stfF" translate="no"><option value="">All actions</option>'+Object.keys(STF_T).map(k=>'<option value="'+k+'">'+STF_T[k]+'</option>').join('')+'</select></div><p class="an-hint" style="margin-bottom:10px">Every ban, Elo change, rank change and handled report is recorded here and cannot be edited or deleted.</p><div id="stfList"></div><div class="pl-foot" id="stfFoot"></div></div></div>';
  $('#stfF').onchange=e=>{STF.f=e.target.value;stfPaint()};ddEnhance($('#stfF'));
+ $$('.stf-tabs button').forEach(b=>b.onclick=()=>{$$('.stf-tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#stfPRep').hidden=b.dataset.tb!=='rep';$('#stfPLog').hidden=b.dataset.tb!=='log'});
+ stfReports();
  stfLoad();
  try{const pr=await Auth.getProfiles(staff.map(x=>x[0]));if(!$('#stfTeam'))return;$('#stfTeam').innerHTML=staff.map(x=>{const p=pr[x[0]];return'<a class="stf-m" href="#/user/'+encodeURIComponent(p?p.username:'')+'"><span class="sx-av">'+avH(p)+'</span><span translate="no" class="notranslate">'+esc(p?p.username:'?')+'</span>'+modH(x[0])+'</a>'}).join('')}catch(e){}
 };
@@ -4059,7 +4112,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#sxdd'))$('#sxdd').c
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 
 /* ---------- API for other modules (online play) ---------- */
-window.SX={t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth,loadFB:loadFB,me:me,R:R,leave:leave,parse:parse,route:route,updateHeader:updateHeader,
+window.SX={reportDialog:reportDialog,t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth,loadFB:loadFB,me:me,R:R,leave:leave,parse:parse,route:route,updateHeader:updateHeader,
  prefs:()=>prefs,ago:ago,wrap:wrap,errText:errText,errHtml:errHtml,toMs:toMs,pairId:pairId,applyI18n:applyI18n,addNote:addNote,
  friendships:()=>friendships,profFrom:profFrom,avH:avH,DEFAV:DEFAV,flagH:flagH,modH:modH,unm:unm,isAdmin:isAdmin,modMap:modMap,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
 
@@ -4749,7 +4802,7 @@ function onOver(){
  m=document.createElement('div');m.id='ogModal';m.className='og-modal';
  m.innerHTML='<div class="og-mc"><button class="og-x" aria-label="close">✕</button><h2 class="'+(draw||d.reason==='aborted'?'':won?'w':'l')+'">'+esc(title)+'</h2><p class="og-why">'+esc(resText(d))+'</p>'+
   (dl!==null?'<div class="og-rc"><span>'+esc(t('o_new_rating'))+'</span><b id="ogRC">'+(d.ratings[G.my]+dl)+'</b><em class="'+(dl>=0?'up':'dn')+'">'+(dl>=0?'+':'')+dl+'</em></div>':'')+
-  '<div class="og-srow"><button class="sx-btn" id="ogM1">'+esc(t('o_new'))+'</button><button class="sx-btn g" id="ogM2">'+esc(t('o_close'))+'</button></div>'+(saved?'<div class="og-srow"><button class="sx-btn g s" id="ogM3">🔗 '+esc(t('an_share'))+'</button><a class="sx-btn g s" id="ogM4" href="#/analysis/'+saved.id+'">📊 '+esc(t('an_t'))+'</a></div>':'')+'</div>';
+  '<div class="og-srow"><button class="sx-btn" id="ogM1">'+esc(t('o_new'))+'</button><button class="sx-btn g" id="ogM2">'+esc(t('o_close'))+'</button></div>'+(saved?'<div class="og-srow"><button class="sx-btn g s" id="ogM3">🔗 '+esc(t('an_share'))+'</button><a class="sx-btn g s" id="ogM4" href="#/analysis/'+saved.id+'">📊 '+esc(t('an_t'))+'</a></div>':'')+'<div class="og-srow"><button class="sx-btn g s" id="ogM5">⚑ Report opponent</button></div></div>';
  document.body.appendChild(m);
  {const bh=$('#ogBoard'),old=bh&&bh.querySelector('.og-eye');if(old)old.remove();
   const eye=document.createElement('button');eye.type='button';eye.className='og-eye';eye.setAttribute('aria-label','Hide or show result');
@@ -4768,7 +4821,7 @@ function onOver(){
     if(kd&&K(lc)>=0)L.push({i:K(lc),c:rs==='checkmate'||rs==='threecheck'?'#c23b32':'#7a7876',icon:kd[0],label:kd[1]})}
    if(L.length)setTimeout(()=>{if(G.view<0)G.bd.fx(L)},350)}
   if(won&&typeof window.confetti==='function')setTimeout(()=>{try{window.confetti()}catch(e){}},500)}catch(e){}
- $('#ogM1').onclick=()=>{m.remove();go('#/online')};$('#ogM2').onclick=()=>m.remove();if($('#ogM3'))$('#ogM3').onclick=()=>X.Games.share(saved);if($('#ogM4'))$('#ogM4').onclick=()=>m.remove();
+ $('#ogM1').onclick=()=>{m.remove();go('#/online')};$('#ogM2').onclick=()=>m.remove();$('#ogM5').onclick=()=>{const o=G.my==='w'?'b':'w',uid=d.players&&d.players[o];if(uid)X.reportDialog({uid:uid,username:d.names[o]},G.id)};if($('#ogM3'))$('#ogM3').onclick=()=>X.Games.share(saved);if($('#ogM4'))$('#ogM4').onclick=()=>m.remove();
 }
 async function applyRating(d){
  G.applied=true;const me=X.me(),id=G.id;
