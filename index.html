@@ -589,9 +589,15 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
  body.gm #pg-game .og-bar{width:var(--obs);height:44px}
  body.gm #pg-game .og-side{display:contents}
  body.gm #pg-game .og-hd{display:none}
- body.gm #pg-game #ogChatHost{display:block;position:fixed;left:0;right:0;bottom:var(--ctlh,90px);z-index:72}
- body.gm #pg-game .og-chat{margin:0;border-radius:14px 14px 0 0;border:0;box-shadow:0 -6px 20px rgba(0,0,0,.45)}
- body.gm #pg-game .og-chf{max-height:min(30dvh,220px)}
+ body.gm #pg-game #ogChatHost{display:block;position:fixed;left:0;right:0;bottom:0;z-index:95;transform:translate3d(0,105%,0);visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.25,1),visibility 0s .4s}
+ body.gm.gcsheet #pg-game #ogChatHost{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.25,1),visibility 0s}
+ body.gm #pg-game .og-chat{margin:0;border-radius:18px 18px 0 0;border:0;box-shadow:0 -12px 40px rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
+ body.gm #pg-game .og-chat.closed .og-chf{display:block}body.gm #pg-game .og-chat.closed .og-chin{display:flex}
+ body.gm #pg-game .og-chh{padding:14px 16px;font-size:16px}body.gm #pg-game .og-chh::after{content:'\2715';margin-left:10px;color:#a8a6a3;font-size:18px}
+ body.gm #pg-game .og-chf{max-height:min(38dvh,300px);min-height:110px}
+ body.gm #pg-game .og-chin input{height:42px;font-size:16px}
+ #ogChatBtn{display:none;position:relative}body.gm #ogChatBtn{display:flex}
+.og-bdg{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;background:#e8452c;color:#fff;font:800 12px/20px "Segoe UI",sans-serif;padding:0 5px;text-align:center;font-style:normal;box-sizing:border-box}.og-bdg[hidden]{display:none}
  body.gm #pg-game .og-moves{grid-column:2;grid-row:2;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;overflow-y:hidden;min-height:0;max-height:none;height:44px;background:none;padding:0;align-items:center;font-size:18px;scrollbar-width:none}
  body.gm #pg-game .og-moves::-webkit-scrollbar{display:none}
  body.gm #pg-game .og-mr{display:flex;flex:none;align-items:center;background:none!important}
@@ -3688,7 +3694,7 @@ function modPanel(p){
  return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>'+(isAdmin(me().uid)?ICO_WR:ICO_SH)+' '+esc(t('mod_tools'))+'</h3>'+(tg?'<div class="sx-modst on">'+(tier==='admin'?ICO_WR+' admin':ICO_SH+' '+esc(t('moderator')))+'</div>':'<div class="sx-modst'+(banActive(p.ban)?' on':'')+'" id="sxModSt">'+esc(banText(banActive(p.ban)?p.ban:null))+'</div>')+
   (tg?'':'<div class="sx-modr"><label for="sxBanD">'+esc(t('mod_banfor'))+'</label><input type="number" id="sxBanD" min="1" max="3650" value="1"><span>'+esc(t('mod_days'))+'</span><button class="sx-btn r s" id="sxBanGo">'+esc(t('mod_ban'))+'</button><button class="sx-btn r s" id="sxBanPerm">'+esc(t('mod_banperm'))+'</button>'+(banActive(p.ban)?'<button class="sx-btn g s" id="sxUnban">'+esc(t('mod_unban'))+'</button>':'')+'</div>')+
   rank+
-  (tg?'':'<div class="sx-modr"><label for="sxElo">Elo</label><input type="number" id="sxElo" min="0" max="4000" value="'+p.rating+'"><button class="sx-btn s" id="sxEloGo">'+esc(t('mod_setelo'))+'</button></div>')+'<div class="sx-e" id="sxModE"></div></div>';
+  '<div class="sx-modr"><label for="sxElo">Elo</label><input type="number" id="sxElo" min="0" max="4000" value="'+p.rating+'"><button class="sx-btn s" id="sxEloGo">'+esc(t('mod_setelo'))+'</button></div>'+'<div class="sx-e" id="sxModE"></div></div>';
 }
 function userCard(p){
  const m=me(),isMe=m&&p.uid===m.uid,rel=relOf(p.uid);
@@ -4479,7 +4485,7 @@ X.leave.online=()=>{liveStop();if(sch&&!sch.failed)stopSearch(false);else sch=nu
 let G=null;
 X.isPlaying=()=>{try{return !!(G&&G.doc&&G.doc.status==='active'&&!G.over)}catch(e){return false}};
 function resetG(){Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
-X.leave.game=()=>{resetG();const m=$('#ogModal');if(m)m.remove()};
+X.leave.game=()=>{document.body.classList.remove('gcsheet','gcun');resetG();const m=$('#ogModal');if(m)m.remove()};
 
 X.R.game=async(id)=>{
  const me=X.me();if(!me)return;
@@ -4691,8 +4697,11 @@ function paintCtl(){
    h+='<button class="sx-btn g" id="ogDraw"'+(d.drawOffer===G.my?' disabled':'')+'>'+OI.draw+'<span>'+esc(d.drawOffer===G.my?t('o_draw_sent'):t('o_draw'))+'</span></button><button class="sx-btn g" id="ogRes">'+OI.flag+'<span>'+esc(t('o_resign'))+'</span></button>';
   }
  }
+ h+='<button class="sx-btn g" id="ogChatBtn">'+OIS('<path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1.100-4.600A8 8 0 1 1 21 12z"/>')+'<span>Chat</span><i class="og-bdg" hidden></i></button>';
  c.innerHTML=h;
  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+ setTimeout(()=>{try{gcPaint()}catch(e){}},0);
+ on('ogChatBtn',()=>{const o=document.body.classList.toggle('gcsheet');if(o){GC.open=true;GC.unread=false;GC.seen=GC.msgs.length;const b=$('#ogChatBox');if(b)b.classList.remove('closed');gcPaint()}});
  on('ogAbort',()=>finish('*','aborted'));
  on('ogDraw',()=>patch({drawOffer:G.my}));
  on('ogRes',()=>{G.confirmResign=true;paintCtl()});
@@ -4997,6 +5006,8 @@ function gcPaint(){
  feed.innerHTML=GC.msgs.length?GC.msgs.map(x=>'<p class="'+(x.from===m.uid?'me':'')+'"><b>'+esc(x.from===m.uid?t('you'):GC.opp)+'</b>'+esc(x.text)+'</p>').join(''):'<p style="color:#989795">'+esc(t('ch_empty'))+'</p>';
  feed.scrollTop=feed.scrollHeight;
  const d=$('.og-chh .dot',h);if(d)d.hidden=!GC.unread;
+ document.body.classList.toggle('gcun',!!GC.unread&&!document.body.classList.contains('gcsheet'));
+ {const sh=document.body.classList.contains('gcsheet');if(sh)GC.seen=GC.msgs.length;const n=sh?0:GC.msgs.slice(GC.seen||0).filter(x=>x.from!==m.uid).length,b=document.querySelector('#ogChatBtn .og-bdg');if(b){b.hidden=!n;b.textContent=n>9?'9+':String(n)}}
 }
 X.gameChat={
  async mount(gid,host,opp){
@@ -5007,6 +5018,7 @@ X.gameChat={
   host.innerHTML='<div class="og-chat" id="ogChatBox"><div class="og-chh" id="ogChH"><span>💬 '+esc(t('ch_title'))+'</span><span class="dot" hidden></span><i>'+esc(t('ch_empty'))+'</i></div><div class="og-chf"></div><div class="og-chin"><input id="ogChIn" maxlength="200" autocomplete="off" placeholder="'+esc(t('ch_ph'))+'"'+(dis?' disabled':'')+'><button class="sx-btn s" id="ogChGo"'+(dis?' disabled':'')+'>'+esc(t('ch_send'))+'</button></div></div>';
   const box=$('#ogChatBox',host);
   if(matchMedia('(max-width:900px)').matches){GC.open=false;box.classList.add('closed')}
+  host.addEventListener('click',e=>{if(document.body.classList.contains('gm')&&e.target.closest('#ogChH')){e.stopImmediatePropagation();document.body.classList.remove('gcsheet')}},true);
   $('#ogChH',host).onclick=()=>{GC.open=!GC.open;box.classList.toggle('closed',!GC.open);if(GC.open){GC.unread=false;gcPaint()}};
   const inp=$('#ogChIn',host),go=async()=>{
    const v=inp.value.trim();if(!v||X.banned())return;inp.value='';
@@ -5023,7 +5035,7 @@ X.gameChat={
    GC.msgs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
    if(GC.msgs.length>prev&&prev>=0){
     const last=GC.msgs[GC.msgs.length-1];
-    if(last.from!==X.me().uid){snd('notify');if(!GC.open)GC.unread=true}
+    if(last.from!==X.me().uid){snd('notify');if(!GC.open||!document.body.classList.contains('gcsheet'))GC.unread=true}
    }
    gcPaint();
   },()=>{});
@@ -5934,7 +5946,7 @@ function fit(){
   const bs=Math.max(200,Math.min(wmax,vh-hd-rest));
   app.style.setProperty('--bs',bs+'px');app.style.paddingBottom=(foot+6)+'px';
  }else if(pg){
-  const ctl=H('#ogCtl'),chh=document.getElementById('ogChatBox')?40:0,rest=H('#ogTop')+H('#ogBot')+44+22+ctl+chh+10;pg.style.setProperty('--ctlh',ctl+'px');
+  const ctl=H('#ogCtl'),chh=0,rest=H('#ogTop')+H('#ogBot')+44+22+ctl+chh+10;pg.style.setProperty('--ctlh',ctl+'px');
   pg.style.setProperty('--obs',Math.max(200,Math.min(wmax,vh-hd-rest))+'px');
   const sd=pg.querySelector('.og');if(sd)sd.style.paddingBottom=(ctl+chh)+'px';
  }
