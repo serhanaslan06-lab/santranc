@@ -2044,7 +2044,7 @@ window.loadAnalysis=function(rec,depth){
    const why=/resign/.test(y)?'by resignation':/time/.test(y)?'on time':/abandon|left/.test(y)?'opponent left':/agree/.test(y)?'by agreement':/repet/.test(y)?'by repetition':/50/.test(y)?'by the 50-move rule':/insuff/.test(y)?'insufficient material':(y||'');
    game.over={w,t:w?(w=='w'?'White':'Black')+' wins':'Draw',s:why}}
   resetAnalysisUI();clearFx();syncPieces(game.s.b);setFlip(false);
-  location.hash='#/play';
+  location.hash='#/play/analysis';
   setTimeout(()=>{showTab('analysis');if(depth)$('anQ').value=depth;analyze()},60);
   return true;
  }catch(e){console.error(e);return false}
@@ -3991,6 +3991,7 @@ function route(){
   if(Auth.pending){app.hidden=true;pagesBox.hidden=false;$$('.sx-page').forEach(p=>p.hidden=(p.id!=='pg-'+r.page));$('#pg-'+r.page).innerHTML='<div class="sx-loading">'+t('loading')+'</div>';return}
   flash=t('sign_first');location.replace('#/account/login');return}
  if(r.page==='account'&&u&&!flash&&!(u.noProfile&&r.sub==='username')){location.replace(u.noProfile?'#/account/username':'#/profile');return}
+ if(r.page==='play'&&r.sub==='analysis'&&!(typeof game!=='undefined'&&game&&game.loaded)){location.replace('#/analysis');return}
  const pz=r.page==='puzzles'&&r.sub==='solve',play=r.page==='play'||pz;
  document.body.classList.toggle('pzmode',pz);
  app.hidden=!play;pagesBox.hidden=play;
@@ -4003,7 +4004,7 @@ function route(){
   if(pz){const tb=$('.tab[data-t="puzzle"]');if(tb&&!tb.classList.contains('on'))tb.click();pendingTab=null}
   else if(pendingTab){const tb=$('.tab[data-t="'+pendingTab+'"]');if(tb)tb.click();pendingTab=null}
   else{const on=$('.tab.on');if(on&&on.dataset.t==='puzzle'){const tb=$('.tab[data-t="play"]');if(tb)tb.click()}}}
- $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&a.dataset.r==='bots'&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&r.sub==='analysis'&&a.dataset.r==='analysis')||(r.page==='play'&&r.sub!=='analysis'&&a.dataset.r==='bots'&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
  {const sd=$('#sxSide'),cu=sd&&$('[aria-current=page]',sd);if(cu&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=Math.max(0,cu.offsetLeft-70)}
  document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',staff:'Staff',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
