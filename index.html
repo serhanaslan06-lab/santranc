@@ -4570,6 +4570,8 @@ X.leave.online=()=>{liveStop();if(sch&&!sch.failed)stopSearch(false);else sch=nu
 let G=null;
 X.inGame=()=>!!(G&&G.doc&&G.doc.status==='active'&&G.my);
 X.isPlaying=()=>{try{return !!(G&&G.doc&&G.doc.status==='active'&&!G.over)}catch(e){return false}};
+/* the rules engine keeps one global variant: make sure it is this game's before any move is computed */
+function ensureVar(d){d=d||(G&&G.doc);if(!d)return;const v=d.variant||'std';if(Rules.getVariant()!==v)Rules.setVariant(v,d.start)}
 function resetG(){if(G){G.shPend=null}Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
 X.leave.game=()=>{{const b=document.getElementById('ogRm');if(b)b.remove()}document.body.classList.remove('gcsheet','gcun');resetG();const m=$('#ogModal');if(m)m.remove()};
 
@@ -4652,6 +4654,7 @@ function onDoc(snap){
  if(!G.profs){G.profs={};const g0=G;X.Auth.getProfiles([d.players.w,d.players.b]).then(r=>{if(G===g0){G.profs=r;paintBars()}}).catch(()=>{})}
  if(d.status==='pending'){$('#ogMsg').textContent=t('o_start');G.doc=d;paintBars();return}
  try{if(d.status==='active')localStorage.setItem(ck(),G.id)}catch(e){}
+ ensureVar(d);
  const mv=d.moves||[],loc=G.ucis,prevN=G.doc?G.doc.n:-1;
  // a snapshot older than what we already played locally must never roll the game back
  if(!force&&mv.length<loc.length&&d.status!=='done')return;
@@ -4724,7 +4727,7 @@ function paintCaps(){
  }
 }
 function paintBoard(){
- const i=viewIdx(),st=G.hist[i],d=G.doc;
+ const i=viewIdx(),st=G.hist[i],d=G.doc;ensureVar(d);
  if(G.shPend&&G.shPend.i===i)return; // the move + shuffle animation is playing
  const shMid=G.shMid&&G.shMid.i===i?G.shMid.b:null;G.shMid=null;
  const live=i===G.hist.length-1&&d&&d.status==='active'&&G.my&&turnOf(d)===G.my&&!G.busy;
@@ -4868,6 +4871,7 @@ async function finish(result,reason){
 }
 async function onUserMove(m){
  const d=G.doc;if(!d||d.status!=='active'||G.busy||viewIdx()!==G.hist.length-1)return;
+ ensureVar(d);
  const n=G.ucis.length;
  if(turnOf({n})!==G.my)return;
  const st=G.st,uci=Rules.uci(m),ns=Rules.make(st,m),sn=Rules.san(st,m),keys=G.keys.concat(Rules.key(ns));
@@ -5257,7 +5261,7 @@ function demo(host){
  reset();
  timer=setInterval(()=>{
   if(!document.body.contains(host)){clearInterval(timer);return}
-  if(document.hidden)return;
+  if(document.hidden||!host.offsetParent)return; /* hidden home page: never touch the shared rules engine during an online game */
   if(wait>0){wait--;if(!wait)reset();return}
   const m=ply<160?demoPick(Rules,st,elo[st.turn]):null;
   if(!m){wait=3;return}
