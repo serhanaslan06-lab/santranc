@@ -889,11 +889,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0
 
 
 /* ===== v10: side menu (PC) / button row under the banner (mobile) ===== */
-:root{--hb:60px;--hn:0px;--sb:150px}
+:root{--hb:60px;--hn:0px;--sb:202px}
 #sxBurger,#sxdd,#sxnav{display:none!important}
 #sxSide{position:fixed;left:0;top:var(--hh);bottom:0;width:var(--sb);z-index:70;background:var(--boxc,#262421);border-right:1px solid rgba(255,255,255,.08);padding:8px 6px 14px;display:flex;flex-direction:column;gap:1px;overflow-y:auto;box-shadow:4px 0 16px rgba(0,0,0,.25)}
-#sxSide .sx-nl{width:100%;justify-content:flex-start;gap:8px;padding:7px 10px;font-size:14px;background:transparent;border:0;border-radius:7px;color:#d8d8d6;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
-#sxSide .sx-nl i{font-style:normal;font-size:14px;width:18px;text-align:center;flex:none;opacity:.9}
+#sxSide .sx-nl{width:100%;justify-content:flex-start;gap:11px;padding:10px 14px;font-size:19px;background:transparent;border:0;border-radius:7px;color:#d8d8d6;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
+#sxSide .sx-nl i{font-style:normal;font-size:19px;width:25px;text-align:center;flex:none;opacity:.9}#sxSide .sx-nl i svg,#sxSide .sx-nl .ic{width:1.25em;height:1.25em}
 #sxSide .sx-nl:hover,#sxSide .sx-nl:focus-visible{background:rgba(255,255,255,.07);color:#fff}
 #sxSide .sx-nl[aria-current=page]{background:var(--sxg);color:#fff;box-shadow:none}
 #sxSide .sx-badge{margin-left:auto}
@@ -937,10 +937,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0
 @supports(height:100dvh){@media(orientation:landscape) and (max-height:520px){#app{--bs:max(170px,calc(100dvh - 104px - var(--hh)))}}}
 
 @media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
- :root{--sb:116px}
+ :root{--sb:157px}
  #sxSide{padding:5px 4px;gap:1px}
- #sxSide .sx-nl{padding:6px 8px;font-size:13px;gap:6px}
- #sxSide .sx-nl i{font-size:13px;width:16px}
+ #sxSide .sx-nl{padding:8px 11px;font-size:17.5px;gap:8px}
+ #sxSide .sx-nl i{font-size:17.5px;width:22px}
 }
 
 /* ===== v10: mobile game page - same board size as online play, page scrolls ===== */
