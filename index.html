@@ -1182,7 +1182,7 @@ body.fs #evv{display:none!important}
    <div class="small">White to move. Checkmate Black within the number of moves. Any move is allowed and Black always defends with its best move. If it escapes you can take your move back, retry or keep playing.</div>
    <div id="pzMsg" class="pzm">White to move</div>
    <button class="btn" id="pzNew" style="display:block;width:100%">New puzzle</button>
-   <button class="btn g" id="pzUndo" style="display:block;width:100%">Take back</button>
+   <button class="btn g" id="pzUndo" style="display:block;width:100%">Undo</button>
    <button class="btn g" id="pzRetry" style="display:block;width:100%">Retry</button>
    <button class="btn g" id="pzSol" style="display:block;width:100%">Show solution</button>
    <button class="btn g" id="pzFs" style="display:block;width:100%">⛶ Full screen</button>
@@ -1834,7 +1834,7 @@ function render(){
  const cell=i=>{if(!H[i])return'<div></div>';const k=an&&an.cls[i],b=k?ico(k,18):'';return`<div data-k="${i+1}" class="${i==cur?'cur':''}">${esc(fogOn()&&H[i].col!==fogMe()?'· · ·':H[i].san)}${b}</div>`};
  for(let i=0;i<H.length;i+=2)mh+=`<div class="n">${i/2+1}</div>${cell(i)}${cell(i+1)}`;
  $('moves').innerHTML=mh;$('moves').classList.toggle('rv',rv);if(view==null){$('moves').scrollTop=1e9;$('moves').scrollLeft=1e9}
- $('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);{const ev=$('ovEye'),can=!!game.over&&tab=='play'&&!game.puzzle;if(!game.over)boardEl.classList.remove('ovre');ev.classList.toggle('on',can);boardEl.classList.toggle('ovh',can&&!!game.dismissed);const hid=can&&game.dismissed;ev.innerHTML=hid?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.200 3.600M6.600 7.200A16 16 0 0 0 3 12s4 6 9 6c1.300 0 2.500-.3 3.600-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>'}$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('playfoot').classList.toggle('pf-idle',!!(game.idle||game.over));$('undo').disabled=!!game.clk||thinking;const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
+ $('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);{const ev=$('ovEye'),can=!!game.over&&tab=='play'&&!game.puzzle;if(!game.over)boardEl.classList.remove('ovre');ev.classList.toggle('on',can);boardEl.classList.toggle('ovh',can&&!!game.dismissed);const hid=can&&game.dismissed;ev.innerHTML=hid?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.200 3.600M6.600 7.200A16 16 0 0 0 3 12s4 6 9 6c1.300 0 2.500-.3 3.600-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>'}$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('playfoot').classList.toggle('pf-idle',!!(game.idle||game.over));$('undo').disabled=thinking||!game.hist.length||undoBlocked()||game.human=='bots';const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
  updAn();overlay()}
 function overlay(){const o=$('over');
  if(!game.over||game.dismissed||tab=='setup'||an){o.hidden=true;o.dataset.k='';return}
@@ -2213,7 +2213,7 @@ $('newg').onclick=playNow;
  const svg=(k,c)=>'<svg class="'+(c||'pf-ic')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
  const btns=document.querySelector('#playfoot .btns'),mk=(id,k,l)=>{const b=document.createElement('button');b.type='button';b.className='btn g pf';b.id=id;b.innerHTML=svg(k)+'<span>'+l+'</span>';return b};
  btns.prepend(mk('optBtn','opt','Options'));btns.insertBefore(mk('hintBtn','bulb','Hint'),$('undo'));
- for(const[id,k,l]of[['resign','flag','Resign'],['undo','undo','Take back'],['drawb','draw','Draw'],['flipb','flip','Flip'],['pause','an','Pause']]){const b=$(id);b.classList.add('pf');b.innerHTML=svg(k)+'<span>'+l+'</span>'}
+ for(const[id,k,l]of[['resign','flag','Resign'],['undo','undo','Undo'],['drawb','draw','Draw'],['flipb','flip','Flip'],['pause','an','Pause']]){const b=$(id);b.classList.add('pf');b.innerHTML=svg(k)+'<span>'+l+'</span>'}
  $('fsBtn').classList.add('pf');$('fsBtn').innerHTML=svg('fs')+'<span>Full</span>';
  $('mvPrev').innerHTML=svg('chev','mv-ic');$('mvNext').innerHTML=svg('chev2','mv-ic');
  const sh=document.createElement('div');sh.className='sh-h';sh.innerHTML='<b>Options</b><button type="button" id="shX" aria-label="Close">'+svg('x','mv-ic')+'</button>';
@@ -2236,9 +2236,10 @@ window.__botPlaying=()=>{try{return !!(game&&game.started&&!game.over&&!game.idl
 function previewVar(){PREV960=null;newGame();game.idle=true;game.started=false;if(VAR=='960')PREV960={b:game.init.slice(),cf:Object.assign({},CF)};render()}
 $('variant').onchange=()=>{showVarNote();applyBlind();if(game&&(game.idle||game.over)&&tab=='play')previewVar()};showVarNote();
 $('playb').onclick=()=>{game.started=true;render();maybeBot();armIdle()};
-$('undo').onclick=()=>{if(thinking||!game.hist.length||game.human=='bots'||game.clk)return;const pop=()=>{game.s=game.hist.pop().s};pop();
+const undoBlocked=()=>!!game.over&&(!!game.over.x||/resign|agreement|time/.test(game.over.s||''));
+$('undo').onclick=()=>{if(thinking||!game.hist.length||game.human=='bots'||undoBlocked())return;const pop=()=>{game.s=game.hist.pop().s};pop();
  if(isBot(game.s.turn)&&game.hist.length)pop();pre=[];an=null;view=null;game.mem={};clearFx();
- const l=game.hist[game.hist.length-1];game.last=l?[l.mv.f,l.mv.t]:null;game.dismissed=false;$('over').hidden=true;$('over').dataset.k='';sel=null;hideAllSay();checkEnd();syncPieces(game.s.b);render();maybeBot();armIdle()};
+ const l=game.hist[game.hist.length-1];game.last=l?[l.mv.f,l.mv.t]:null;game.dismissed=false;$('over').hidden=true;$('over').dataset.k='';sel=null;hideAllSay();if(game.clk)game.clk.t=performance.now();checkEnd();syncPieces(game.s.b);render();maybeBot();armIdle()};
 $('flipb').onclick=()=>setFlip(!flip);
 $('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performance.now();$('pause').textContent=game.paused?'Resume':'Pause';render();if(!game.paused)maybeBot()};
 function uiMode(){const m=$('who').value;
