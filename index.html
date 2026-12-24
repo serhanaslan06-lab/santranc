@@ -2673,8 +2673,8 @@ Object.assign(window.SITE_I18N.en,{
  e_img:'That file could not be used as a picture. Try a JPG or PNG.',e_days:'Enter a number of days from 1 to 3650.',e_elo:'Enter an Elo from 0 to 4000.',
  ban_perm_you:'Your account is banned permanently. You cannot play online or send messages.',ban_until_you:'Your account is banned until {d}. You cannot play online or send messages.',
  ban_perm:'Banned permanently',ban_until:'Banned until {d}',mod_notbanned:'Not banned',mod_tools:'Moderator tools',mod_banfor:'Ban for',mod_days:'days',mod_ban:'Ban',mod_banperm:'Ban permanently',mod_unban:'Unban',mod_setelo:'Set Elo',mod_done:'Done',
- privacy:'Privacy',who_msg:'Who can message me',priv_all:'Everyone',priv_friends:'Friends only',priv_none:'Nobody',priv_note:'Messages are deleted automatically after 24 hours.',
- mg_title:'Messages',mg_none:'No conversations yet.',mg_none2:'Open a player\u2019s profile and press Message, or pick a friend.',mg_pick:'Pick a conversation',mg_ph:'Write a message…',mg_send:'Send',mg_note:'Messages disappear after 24 hours.',
+ privacy:'Privacy',who_msg:'Who can message me',priv_all:'Everyone',priv_friends:'Friends only',priv_none:'Nobody',priv_note:'Messages are deleted automatically after 3 months (conversations between staff are kept).',
+ mg_title:'Messages',mg_none:'No conversations yet.',mg_none2:'Open a player\u2019s profile and press Message, or pick a friend.',mg_pick:'Pick a conversation',mg_ph:'Write a message…',mg_send:'Send',mg_note:'Messages disappear after 3 months.',
  mg_empty:'No messages yet. Say hi!',mg_back:'Back',mg_cant_none:'This player does not accept messages.',mg_cant_friends:'This player only accepts messages from friends.',mg_banned:'You are banned and cannot send messages.',mg_nf:'Player not found.',mg_self:'You cannot message yourself.',
  e_msg:'The message could not be sent.',n_msg:'New message',
  ch_title:'Game chat',ch_ph:'Say something…',ch_empty:'Chat is deleted when the game ends.',ch_send:'Send'
@@ -2688,8 +2688,8 @@ Object.assign(window.SITE_I18N.tr,{
  e_img:'Bu dosya resim olarak kullanılamadı. JPG veya PNG dene.',e_days:'1 ile 3650 arasında gün sayısı gir.',e_elo:'0 ile 4000 arasında bir Elo gir.',
  ban_perm_you:'Hesabın kalıcı olarak yasaklandı. Çevrimiçi oynayamaz ve mesaj gönderemezsin.',ban_until_you:'Hesabın {d} tarihine kadar yasaklı. Çevrimiçi oynayamaz ve mesaj gönderemezsin.',
  ban_perm:'Kalıcı olarak yasaklı',ban_until:'{d} tarihine kadar yasaklı',mod_notbanned:'Yasaklı değil',mod_tools:'Moderatör araçları',mod_banfor:'Yasakla',mod_days:'gün',mod_ban:'Yasakla',mod_banperm:'Kalıcı yasakla',mod_unban:'Yasağı kaldır',mod_setelo:'Elo ayarla',mod_done:'Tamam',
- privacy:'Gizlilik',who_msg:'Bana kimler mesaj atabilir',priv_all:'Herkes',priv_friends:'Sadece arkadaşlar',priv_none:'Kimse',priv_note:'Mesajlar 24 saat sonra otomatik silinir.',
- mg_title:'Mesajlar',mg_none:'Henüz konuşma yok.',mg_none2:'Bir oyuncunun profilini açıp Mesaj\u2019a bas ya da bir arkadaş seç.',mg_pick:'Bir konuşma seç',mg_ph:'Bir mesaj yaz…',mg_send:'Gönder',mg_note:'Mesajlar 24 saat sonra kaybolur.',
+ privacy:'Gizlilik',who_msg:'Bana kimler mesaj atabilir',priv_all:'Herkes',priv_friends:'Sadece arkadaşlar',priv_none:'Kimse',priv_note:'Mesajlar 3 ay sonra otomatik silinir (yetkililer arasındaki yazışmalar saklanır).',
+ mg_title:'Mesajlar',mg_none:'Henüz konuşma yok.',mg_none2:'Bir oyuncunun profilini açıp Mesaj\u2019a bas ya da bir arkadaş seç.',mg_pick:'Bir konuşma seç',mg_ph:'Bir mesaj yaz…',mg_send:'Gönder',mg_note:'Mesajlar 3 ay sonra kaybolur.',
  mg_empty:'Henüz mesaj yok. Merhaba de!',mg_back:'Geri',mg_cant_none:'Bu oyuncu mesaj kabul etmiyor.',mg_cant_friends:'Bu oyuncu sadece arkadaşlarından mesaj kabul ediyor.',mg_banned:'Yasaklısın, mesaj gönderemezsin.',mg_nf:'Oyuncu bulunamadı.',mg_self:'Kendine mesaj gönderemezsin.',
  e_msg:'Mesaj gönderilemedi.',n_msg:'Yeni mesaj',
  ch_title:'Oyun sohbeti',ch_ph:'Bir şey yaz…',ch_empty:'Sohbet oyun bitince silinir.',ch_send:'Gönder'
@@ -5014,7 +5014,12 @@ X.route();
 /* Direct messages (auto-deleted after 24 h) and in-game chat (deleted when the game ends). Needs the Firebase backend. */
 (()=>{'use strict';
 const X=window.SX;if(!X)return;
-const{esc,$,$$,t}=X,A=X.Auth,DAY=86400000;
+const{esc,$,$$,t}=X,A=X.Auth,DAY=86400000,TTL=90*DAY,INF=3153600000000;
+/* chats between two staff members never expire; everyone else's disappear after 3 months */
+const staffPid=pid=>{const p=String(pid).split('_');return p.length===2&&X.isMod(p[0])&&X.isMod(p[1])};
+const ttlPid=pid=>staffPid(pid)?INF:TTL;
+const modsReady=()=>!!(X.modMap&&X.modMap.size>0); /* never tidy up before the staff list is known */
+const ttlC=c=>ttlPid(c.id||(c.users||[]).slice().sort().join('_'));
 const snd=(n,d)=>{try{window.SXSnd&&window.SXSnd.play(n,d)}catch(e){}};
 const fb=()=>X.loadFB();
 const mid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -5029,7 +5034,7 @@ if(!A.social){
 let CH=[],unsub=null,first=true,PC={},seenNote={},cleaned={};
 const myIdx=c=>c.users.indexOf(X.me().uid);
 const other=c=>c.users.find(u=>u!==X.me().uid);
-const unreadOf=c=>{const m=X.me();return !!(m&&c.lastFrom&&c.lastFrom!==m.uid&&c.lastAt>Date.now()-DAY&&c.lastAt>(c['s'+myIdx(c)]||0))};
+const unreadOf=c=>{const m=X.me();return !!(m&&c.lastFrom&&c.lastFrom!==m.uid&&c.lastAt>Date.now()-ttlC(c)&&c.lastAt>(c['s'+myIdx(c)]||0))};
 let curThread=null;
 X.hooks.unread=()=>CH.filter(unreadOf).length;
 X.hooks.unreadList=()=>CH.filter(unreadOf).map(c=>({id:c.id,name:(c.names&&c.names[other(c)])||'?',at:c.lastAt}));
@@ -5050,7 +5055,7 @@ X.hooks.start=()=>{
    }else list.forEach(c=>{seenNote[c.id+':'+c.lastAt]=1});
    first=false;CH=list;
    // tidy up conversations whose last message is older than 24 hours
-   for(const c of list)if(c.lastAt<Date.now()-DAY&&!cleaned[c.id]){cleaned[c.id]=1;F.deleteDoc(F.doc(f.db,'chats',c.id)).catch(()=>{})}
+   for(const c of list)if(modsReady()&&c.lastAt<Date.now()-ttlC(c)&&!cleaned[c.id]){cleaned[c.id]=1;F.deleteDoc(F.doc(f.db,'chats',c.id)).catch(()=>{})}
    fillNames();X.updateHeader();
    if(X.parse().page==='messages')paintList();
   },()=>{});
@@ -5067,7 +5072,7 @@ async function fillNames(){
 let tsub=null;
 function closeThread(){if(tsub){try{tsub()}catch(e){}tsub=null}curThread=null}
 X.leave.messages=closeThread;
-const live=()=>CH.filter(c=>c.lastAt>Date.now()-DAY).sort((a,b)=>b.lastAt-a.lastAt);
+const live=()=>CH.filter(c=>c.lastAt>Date.now()-ttlC(c)).sort((a,b)=>b.lastAt-a.lastAt);
 function paintList(){
  const box=$('#mgList');if(!box)return;
  const l=live(),m=X.me();
@@ -5110,8 +5115,8 @@ async function openThread(name){
  const f=await fb(),F=f.F;
  if(curThread!==th)return;
  // delete this conversation's expired messages (best effort)
- F.getDocs(F.query(F.collection(f.db,'chats',pid,'msgs'),F.where('ts','<=',Date.now()-DAY),F.limit(50))).then(s=>s.docs.forEach(d=>F.deleteDoc(d.ref).catch(()=>{}))).catch(()=>{});
- tsub=F.onSnapshot(F.query(F.collection(f.db,'chats',pid,'msgs'),F.where('ts','>',Date.now()-DAY),F.orderBy('ts')),snap=>{
+ if(modsReady())F.getDocs(F.query(F.collection(f.db,'chats',pid,'msgs'),F.where('ts','<=',Date.now()-ttlPid(pid)),F.limit(50))).then(s=>s.docs.forEach(d=>F.deleteDoc(d.ref).catch(()=>{}))).catch(()=>{});
+ tsub=F.onSnapshot(F.query(F.collection(f.db,'chats',pid,'msgs'),F.where('ts','>',Date.now()-ttlPid(pid)),F.orderBy('ts')),snap=>{
   if(curThread!==th)return;
   const prev=th.msgs.length;
   th.msgs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -5143,7 +5148,7 @@ async function send(text){
  const now=Date.now(),idx=th.pid.split('_').indexOf(m.uid);
  try{
   const f=await fb(),F=f.F;
-  await F.setDoc(F.doc(f.db,'chats',th.pid,'msgs',mid()),{from:m.uid,text:text,ts:now,exp:now+DAY});
+  await F.setDoc(F.doc(f.db,'chats',th.pid,'msgs',mid()),{from:m.uid,text:text,ts:now,exp:now+ttlPid(th.pid)});
   const ref=F.doc(f.db,'chats',th.pid),ex=await F.getDoc(ref),base={lastText:text.slice(0,80),lastFrom:m.uid,lastAt:now};
   base['s'+idx]=now;
   if(ex.exists())await F.updateDoc(ref,base);
@@ -6285,6 +6290,7 @@ X.challenge={open,offers:()=>OFF.filter(c=>Date.now()-tsOf(c)<LIFE),accept,decli
 const X=window.SX;if(!X)return;
 const $=X.$,esc=X.esc;
 const me=()=>X.me();
+{const st=document.createElement('style');st.textContent='.poll{margin:10px 0 6px;display:flex;flex-direction:column;gap:6px}.poll-o{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--btnc,#3d3a37);color:#fff;border:2px solid transparent;border-radius:9px;padding:10px 12px;font:700 14px sans-serif;cursor:pointer}.poll-o .po-bar{position:absolute;left:0;top:0;bottom:0;background:rgba(var(--accrgb,129,182,76),.35);transition:width .4s}.poll-o .po-t,.poll-o b{position:relative;z-index:1}.poll-o b{font:800 12px sans-serif;color:#d6d6d4;white-space:nowrap}.poll-o.on{border-color:var(--green,#81b64c)}.poll-f{font:600 12px sans-serif;color:#989795}';document.head.appendChild(st)}
 /* ---- device (system) notifications. They appear while the app or browser is running in the background; a fully closed app would need a push server. ---- */
 const canDev=()=>'Notification' in window;
 const allowed=()=>{try{return localStorage.getItem('cs_notif_off')!=='1'}catch(e){return true}};
@@ -6374,10 +6380,11 @@ const annUnread=()=>ANN.filter(a=>a.notify!==false&&a.at>annSeen()&&a.by!==(me()
 function markAnn(){const m=Math.max(0,...ANN.map(a=>a.at));try{localStorage.setItem(annKey(),String(m))}catch(e){}}
 const canDel=a=>{const u=me();return !!u&&(X.isAdmin(u.uid)||(X.isMod(u.uid)&&a.by===u.uid))};
 async function delAnn(id){try{const f=await X.loadFB();await f.F.deleteDoc(f.F.doc(f.db,'announcements',id));X.toast('Post deleted')}catch(e){X.toast('Could not delete the post')}}
-async function postAnn(title,body,notifyOn){
- const u=me(),f=await X.loadFB(),F=f.F;
- await F.addDoc(F.collection(f.db,'announcements'),{title,body,by:u.uid,byName:u.username,role:X.isAdmin(u.uid)?'admin':'mod',notify:!!notifyOn,at:Date.now()});
- try{X.Auth.logAct('post',{uid:'',username:''},(notifyOn?'posted: ':'posted silently: ')+title.slice(0,120))}catch(e){}
+async function postAnn(title,body,notifyOn,poll){
+ const u=me(),f=await X.loadFB(),F=f.F,d={title,body,by:u.uid,byName:u.username,role:X.isAdmin(u.uid)?'admin':'mod',notify:!!notifyOn,at:Date.now()};
+ if(poll&&poll.length>=2)d.poll={options:poll};
+ await F.addDoc(F.collection(f.db,'announcements'),d);
+ try{X.Auth.logAct('post',{uid:'',username:''},(notifyOn?'posted: ':'posted silently: ')+(d.poll?'[poll] ':'')+title.slice(0,110))}catch(e){}
 }
 function annStart(){
  if(annUnsub||!me())return;
@@ -6387,7 +6394,7 @@ function annStart(){
    const before=new Set(ANN.map(a=>a.id));
    ANN=sn.docs.map(d=>Object.assign({id:d.id},d.data()));
    if(!annFirst)for(const a of ANN)if(!before.has(a.id)&&a.notify!==false&&a.by!==me().uid&&a.at>Date.now()-120000){toast('📢 '+a.title);notify('📢 '+a.title,a.body.slice(0,120),'ann-'+a.id,'#/notifications')}
-   annFirst=false;changed();if(X.parse().page==='staff'&&annRender)annRender();
+   annFirst=false;voteSync(f);changed();if(X.parse().page==='staff'&&annRender)annRender();
   },()=>{});
  }).catch(()=>{});
 }
@@ -6396,18 +6403,25 @@ const annForm=a=>'<div class="ann-form"><input class="an-t" maxlength="80" place
  '<textarea class="an-b" maxlength="600" rows="4" placeholder="Write the announcement…" style="width:100%;background:var(--btnc,#3d3a37);color:#fff;border:0;border-radius:8px;padding:10px;font:600 14px sans-serif;box-sizing:border-box;resize:vertical">'+esc(a?a.body:'')+'</textarea>'+
  '<div style="margin:10px 0 4px;font:700 12px sans-serif;color:#989795;text-transform:uppercase;letter-spacing:.04em">Notifications for this post</div>'+
  '<div class="an-nm" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="sx-btn s an-allow'+(!a||a.notify!==false?'':' g')+'" data-v="1">Allow notifications</button><button type="button" class="sx-btn s an-deny'+(a&&a.notify===false?'':' g')+'" data-v="0">Don\'t allow</button></div>'+
- '<p class="an-hint" style="margin:6px 0 10px">Allow: badge, pop-up and device notification for everyone. Don\'t allow: the post just appears quietly in their Notifications tab.</p>'+
+ '<p class="an-hint" style="margin:6px 0 10px">Allow: badge, pop-up and device notification for everyone. Don\'t allow: the post just appears quietly in their Notifications tab.</p>'+(a?'':'<div class="an-poll"><button type="button" class="sx-btn g s an-padd">📊 Add a poll</button><div class="an-popts" hidden></div></div>')+
  '<div class="sx-row"><button type="button" class="sx-btn an-go">'+(a?'Save changes':'Publish')+'</button><button type="button" class="sx-btn g an-cx">Cancel</button></div><div class="sx-e an-e"></div></div>';
 function bindForm(root,a,done){
- let allow=!a||a.notify!==false;
+ let allow=!a||a.notify!==false,popts=null;
+ const pbox=root.querySelector('.an-popts'),padd=root.querySelector('.an-padd');
+ const grab=()=>popts=[...root.querySelectorAll('.an-po')].map(i=>i.value);
+ const pdraw=()=>{if(!pbox)return;if(!popts){pbox.hidden=true;padd.hidden=false;return}padd.hidden=true;pbox.hidden=false;
+  pbox.innerHTML='<div style="font:700 12px sans-serif;color:#989795;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 6px">Poll options (only signed-in players can vote)</div>'+popts.map((v,i)=>'<div class="an-pr" style="display:flex;gap:6px;margin-bottom:6px"><input class="an-po" maxlength="60" placeholder="Option '+(i+1)+'" value="'+esc(v)+'" style="flex:1;min-width:0;background:var(--btnc,#3d3a37);color:#fff;border:0;border-radius:8px;padding:9px;font:600 14px sans-serif"><button type="button" class="sx-btn g s an-px" data-i="'+i+'">✕</button></div>').join('')+'<div class="sx-row">'+(popts.length<20?'<button type="button" class="sx-btn g s an-pmore">+ Add option</button>':'')+'<button type="button" class="sx-btn g s an-pdel">Remove poll</button></div>'};
+ if(padd)padd.onclick=()=>{popts=['',''];pdraw()};
+ if(pbox)pbox.onclick=e=>{const b=e.target.closest('button');if(!b)return;grab();if(b.classList.contains('an-pmore'))popts.push('');else if(b.classList.contains('an-pdel'))popts=null;else if(b.classList.contains('an-px')){popts.splice(+b.dataset.i,1);if(popts.length<2)popts.push('')}pdraw()};
  const paint=()=>{root.querySelector('.an-allow').classList.toggle('g',!allow);root.querySelector('.an-deny').classList.toggle('g',allow)};
  root.querySelector('.an-nm').onclick=e=>{const b=e.target.closest('button');if(!b)return;allow=b.dataset.v==='1';paint()};
  root.querySelector('.an-cx').onclick=()=>done(false);
  root.querySelector('.an-go').onclick=async()=>{
   const t=root.querySelector('.an-t').value.trim(),b=root.querySelector('.an-b').value.trim(),e=root.querySelector('.an-e'),btn=root.querySelector('.an-go');e.textContent='';
   if(!t||!b){e.innerHTML='<span class="bad">Write a title and a message first.</span>';return}
+  let poll=null;if(popts){grab();poll=[...new Set(popts.map(x=>x.trim()).filter(Boolean))];if(poll.length<2){e.innerHTML='<span class="bad">A poll needs at least 2 different options.</span>';return}}
   btn.disabled=true;
-  try{if(a)await editAnn(a,t,b,allow);else await postAnn(t,b,allow);X.toast(a?'Post updated':'Announcement published');done(true)}
+  try{if(a)await editAnn(a,t,b,allow);else await postAnn(t,b,allow,poll);X.toast(a?'Post updated':'Announcement published');done(true)}
   catch(er){btn.disabled=false;e.innerHTML='<span class="bad">Could not save. Make sure the updated Firestore rules are published.</span>'}};
 }
 async function editAnn(a,title,body,notifyOn){
@@ -6415,11 +6429,26 @@ async function editAnn(a,title,body,notifyOn){
  await F.updateDoc(F.doc(f.db,'announcements',a.id),{title,body,notify:!!notifyOn,editedAt:Date.now()});
  try{X.Auth.logAct('post',{uid:'',username:''},'edited: '+title.slice(0,120))}catch(e){}
 }
-const annCard=(a,del)=>'<div class="sx-note-item'+(a.notify!==false&&a.at>annSeen()&&a.by!==(me()&&me().uid)?' un':'')+'"><span class="sx-dot"></span><div style="flex:1"><h3>📢 '+esc(a.title)+'</h3><p style="white-space:pre-wrap">'+esc(a.body)+'</p><time><span translate="no" class="notranslate">'+esc(a.byName||'staff')+'</span> · '+esc(a.role==='admin'?'Admin':'Moderator')+' · '+esc(X.dateStr(a.at))+(a.editedAt?' · edited':'')+(a.notify===false?' · quiet post':'')+'</time>'+(del&&canDel(a)?'<div class="sx-row" style="margin-top:8px"><button class="sx-btn g s" data-ann-edit="'+esc(a.id)+'">Edit</button><button class="sx-btn g s" data-annx="'+esc(a.id)+'">Delete</button></div>':'')+'</div></div>';
+let VOTES={},voteUn={};
+const pollH=a=>{if(!a.poll||!a.poll.options)return'';const V=VOTES[a.id]||{counts:[],mine:-1,total:0},show=V.mine>=0||isStaff();
+ return '<div class="poll">'+a.poll.options.map((o,i)=>{const n=V.counts[i]||0,pc=V.total?Math.round(n*100/V.total):0;return '<button type="button" class="poll-o'+(V.mine===i?' on':'')+'" data-vote="'+esc(a.id)+'" data-opt="'+i+'"><span class="po-bar" style="width:'+(show?pc:0)+'%"></span><span class="po-t">'+esc(o)+'</span>'+(show?'<b>'+pc+'% · '+n+'</b>':'')+'</button>'}).join('')+'<div class="poll-f">'+V.total+' vote'+(V.total===1?'':'s')+(V.mine>=0?' · tap another option to change your vote':' · tap an option to vote')+'</div></div>'};
+async function castVote(id,opt){
+ const u=me();if(!u){X.toast('Sign in to vote');return}if(X.banned&&X.banned()){X.toast('You are banned');return}
+ try{const f=await X.loadFB(),F=f.F;await F.setDoc(F.doc(f.db,'announcements',id,'votes',u.uid),{choice:opt,at:Date.now()})}catch(e){X.toast('Could not save your vote')}
+}
+function voteSync(f){
+ const F=f.F;
+ for(const a of ANN)if(a.poll&&!voteUn[a.id]){const id=a.id;
+  voteUn[id]=F.onSnapshot(F.collection(f.db,'announcements',id,'votes'),sn=>{const n=(ANN.find(x=>x.id===id)||{poll:{options:[]}}).poll.options.length,counts=Array(n).fill(0);let mine=-1,total=0;const u=me();
+   sn.docs.forEach(d=>{const c=d.data().choice;if(Number.isInteger(c)&&c>=0&&c<n){counts[c]++;total++;if(u&&d.id===u.uid)mine=c}});VOTES[id]={counts,mine,total};changed()},()=>{})}
+ for(const id of Object.keys(voteUn))if(!ANN.some(a=>a.id===id)){try{voteUn[id]()}catch(e){}delete voteUn[id];delete VOTES[id]}
+}
+const annCard=(a,del)=>'<div class="sx-note-item'+(a.notify!==false&&a.at>annSeen()&&a.by!==(me()&&me().uid)?' un':'')+'"><span class="sx-dot"></span><div style="flex:1"><h3>📢 '+esc(a.title)+'</h3><p style="white-space:pre-wrap">'+esc(a.body)+'</p>'+pollH(a)+'<time><span translate="no" class="notranslate">'+esc(a.byName||'staff')+'</span> · '+esc(a.role==='admin'?'Admin':'Moderator')+' · '+esc(X.dateStr(a.at))+(a.editedAt?' · edited':'')+(a.notify===false?' · quiet post':'')+'</time>'+(del&&canDel(a)?'<div class="sx-row" style="margin-top:8px"><button class="sx-btn g s" data-ann-edit="'+esc(a.id)+'">Edit</button><button class="sx-btn g s" data-annx="'+esc(a.id)+'">Delete</button></div>':'')+'</div></div>';
 /* the compose box and the edit / delete buttons work inside any container */
 function wireAnn(box){
  const nb=box.querySelector('#annNewBtn');
  if(nb)nb.onclick=()=>{const c=box.querySelector('#annNewBox');c.innerHTML=annForm(null);bindForm(c,null,()=>{c.innerHTML='';changed();if(annRender)annRender()})};
+ box.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>castVote(b.dataset.vote,+b.dataset.opt));
  box.querySelectorAll('[data-annx]').forEach(b=>b.onclick=()=>{if(confirm('Delete this post for everyone?')){b.disabled=true;delAnn(b.dataset.annx)}});
  box.querySelectorAll('[data-ann-edit]').forEach(b=>b.onclick=()=>{const a=ANN.find(x=>x.id===b.dataset.annEdit),card=b.closest('.sx-note-item');if(!a||!card)return;
   card.innerHTML='<div style="flex:1">'+annForm(a)+'</div>';bindForm(card,a,()=>{changed();if(annRender)annRender()})});
@@ -6446,7 +6475,7 @@ function tick(){
 }
 setInterval(tick,6000);setTimeout(tick,2500);
 const hs=X.hooks.start,hp=X.hooks.stop;X.hooks.start=()=>{if(hs)hs();reqSeen=null;annFirst=true;setTimeout(tick,3000);annStart()};
-X.hooks.stop=()=>{if(hp)hp();if(annUnsub){try{annUnsub()}catch(e){}annUnsub=null}ANN=[]};
+X.hooks.stop=()=>{if(hp)hp();if(annUnsub){try{annUnsub()}catch(e){}annUnsub=null}ANN=[];for(const k in voteUn){try{voteUn[k]()}catch(e){}}voteUn={};VOTES={}};
 if(me())annStart();
 if(X.challenge)X.challenge.onChange=()=>changed();
 })();

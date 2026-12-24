@@ -55,6 +55,11 @@ service cloud.firestore {
     function isIn(pid) {
       return request.auth != null && request.auth.uid in pid.split('_');
     }
+    // two staff members (both have a /mods document): their conversation never expires
+    function staffPair(pid) {
+      return exists(/databases/$(database)/documents/mods/$(pid.split('_')[0]))
+          && exists(/databases/$(database)/documents/mods/$(pid.split('_')[1]));
+    }
     function canMsg(pid) {
       let p = get(/databases/$(database)/documents/users/$(other(pid))).data.get('msgPriv', 'all');
       return p == 'all'
@@ -333,7 +338,12 @@ service cloud.firestore {
     match /announcements/{id} {
       allow read: if request.auth != null;
       allow create: if isMod()
-                    && request.resource.data.keys().hasOnly(['title','body','by','byName','role','notify','at'])
+                    && request.resource.data.keys().hasOnly(['title','body','by','byName','role','notify','at','poll'])
+                    && (!('poll' in request.resource.data)
+                        || (request.resource.data.poll.keys().hasOnly(['options'])
+                            && request.resource.data.poll.options is list
+                            && request.resource.data.poll.options.size() >= 2
+                            && request.resource.data.poll.options.size() <= 20))
                     && request.resource.data.by == request.auth.uid
                     && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 80
                     && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 600
@@ -351,6 +361,20 @@ service cloud.firestore {
                     && request.resource.data.notify is bool
                     && request.resource.data.editedAt is int;
       allow delete: if isAdmin() || (isMod() && resource.data.by == request.auth.uid);
+
+      // poll votes: one document per signed-in player (id = their uid); they can change or remove their vote
+      match /votes/{uid} {
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null
+                      && request.auth.uid == uid
+                      && notBanned()
+                      && request.resource.data.keys().hasOnly(['choice','at'])
+                      && request.resource.data.choice is int
+                      && request.resource.data.choice >= 0
+                      && get(/databases/$(database)/documents/announcements/$(id)).data.get('poll', null) != null
+                      && request.resource.data.choice < get(/databases/$(database)/documents/announcements/$(id)).data.poll.options.size();
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
     }
 
     // bans: a moderator writes them, the banned player can read their own
@@ -379,10 +403,10 @@ service cloud.firestore {
       allow update: if isIn(pid)
                     && request.auth.uid in resource.data.users
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText','lastFrom','lastAt','s0','s1','names']);
-      // either player may remove the conversation once its last message is older than 24 hours
-      allow delete: if isIn(pid) && resource.data.lastAt < request.time.toMillis() - 86400000;
+      // either player may remove the conversation once its last message is older than 3 months (never for two staff members)
+      allow delete: if isIn(pid) && resource.data.lastAt < request.time.toMillis() - 7776000000 && !staffPair(pid);
 
-      // messages expire after 24 hours (the app also removes them; you can add a Firestore TTL policy on "exp" too)
+      // messages expire after 3 months, staff-to-staff messages never (the app removes expired ones itself; staff-to-staff messages get an expiry 100 years ahead)
       match /msgs/{mid} {
         allow read: if isIn(pid);
         allow create: if isIn(pid)
@@ -395,7 +419,8 @@ service cloud.firestore {
                       && request.resource.data.ts is int
                       && request.resource.data.ts > request.time.toMillis() - 120000
                       && request.resource.data.ts < request.time.toMillis() + 120000
-                      && request.resource.data.exp == request.resource.data.ts + 86400000
+                      && (request.resource.data.exp == request.resource.data.ts + 7776000000
+                          || (staffPair(pid) && request.resource.data.exp == request.resource.data.ts + 3153600000000))
                       && canMsg(pid);
         allow delete: if isIn(pid)
                       && (resource.data.from == request.auth.uid || resource.data.exp < request.time.toMillis());
