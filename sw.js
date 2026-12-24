@@ -6,3 +6,11 @@ self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
  e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp)).catch(()=>{})}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
 });
+
+/* tapping a device notification opens (or focuses) the app on the right page */
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();const h=(e.notification.data&&e.notification.data.url)||'#/notifications';
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
+  for(const c of l){if('focus' in c){c.focus();try{c.postMessage({go:h})}catch(_){}return}}
+  return self.clients.openWindow('./'+h)}));
+});

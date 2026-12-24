@@ -1094,6 +1094,7 @@ body.fs #evv{display:none!important}
    <div class="sx-sr" id="sxSR" hidden></div>
   </div>
   <div class="sx-right">
+   <a class="sx-nl sx-ic" href="#/notifications" data-r="notifications" id="sxNots" hidden aria-label="Notifications" title="Notifications"><span aria-hidden="true">🔔</span><b class="sx-badge" id="sxBadgeN" hidden>0</b></a>
    <a class="sx-nl sx-ic" href="#/messages" data-r="messages" id="sxMsgs" hidden data-i18n-aria="messages" data-i18n-title="messages" aria-label="Messages" title="Messages"><span aria-hidden="true">💬</span><b class="sx-badge" id="sxBadgeM" hidden>0</b></a>
    <a class="sx-nl" href="#/profile" data-r="profile" id="sxProfile"><span id="sxProfileTxt" data-i18n="profile">Profile</span></a>
    <a class="sx-nl sx-set sx-ic" href="#/settings" data-r="settings" data-i18n-aria="settings" data-i18n-title="settings" aria-label="Settings" title="Settings"><span aria-hidden="true">⚙</span></a>
@@ -3470,11 +3471,12 @@ function seedFor(u){
  S.set(flag,true);
 }
 const unreadMsgs=()=>hooks.unread?hooks.unread():0;
-const unread=()=>notes().filter(n=>!n.read).length+incoming().length;
+const unread=()=>notes().filter(n=>!n.read).length+incoming().length+(hooks.extra?hooks.extra():0);
 function updateHeader(){
  const u=me(),p=$('#sxProfileTxt');
  if(u){p.removeAttribute('data-i18n');p.innerHTML='<span class="sx-hav">'+avH(u)+'</span><span class="sx-hnm">'+unm(u.username)+'</span>'+modH(u.uid)}else{p.setAttribute('data-i18n','profile');p.textContent=t('profile')}
  const c=unread();['#sxBadge','#sxBadge2'].forEach(s=>{const b=$(s);b.hidden=!c;b.textContent=c>9?'9+':c});
+ {const nb=$('#sxBadgeN'),nc=unread(),nl=$('#sxNots');if(nl)nl.hidden=!(Auth.social&&u);if(nb){nb.hidden=!nc;nb.textContent=nc>9?'9+':nc}}
  const mc=unreadMsgs(),mb=$('#sxBadgeM');if(mb){mb.hidden=!mc;mb.textContent=mc>9?'9+':mc}
  $('#sxSearch').hidden=!Auth.social;
  $('#sxMenuFriends').hidden=!Auth.social;
@@ -3553,11 +3555,13 @@ R.notifications=()=>{
  const l=notes(),u=me(),reqs=u?incoming():[];
  const reqHtml=reqs.map(f=>{const o=f.users.find(x=>x!==u.uid),nm=(f.names&&f.names[o])||'?';
   return '<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>'+esc(t('n_req_t',{n:nm}))+'</h3><p>'+esc(t('n_req_b'))+'</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" data-acc="'+esc(f.id)+'">'+t('f_accept')+'</button><button class="sx-btn g s" data-dec="'+esc(f.id)+'">'+t('f_decline')+'</button></div></div></div>'}).join('');
- $('#pg-notifications').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-row" style="justify-content:space-between;margin-bottom:16px"><h1>'+t('notes_title')+'</h1>'+(l.some(n=>!n.read)?'<button class="sx-btn g s" id="sxReadAll">'+t('mark_read')+'</button>':'')+'</div>'+reqHtml+
-  (l.length?l.map(n=>'<div class="sx-note-item'+(n.read?'':' un')+'"><span class="sx-dot"></span><div><h3>'+esc(t('n_'+n.k+'_t',{n:u?u.username:''}))+'</h3><p>'+esc(t('n_'+n.k+'_b',{n:u?u.username:''}))+'</p><time>'+dateStr(n.time)+'</time></div></div>').join(''):(reqs.length?'':'<div class="sx-empty">🔔<br>'+t('no_notes')+'</div>'))+'</div>';
+ const top=hooks.noteTop?hooks.noteTop():'';
+ $('#pg-notifications').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-row" style="justify-content:space-between;margin-bottom:16px"><h1>'+t('notes_title')+'</h1>'+(l.some(n=>!n.read)?'<button class="sx-btn g s" id="sxReadAll">'+t('mark_read')+'</button>':'')+'</div>'+top+reqHtml+
+  (l.length?l.map(n=>'<div class="sx-note-item'+(n.read?'':' un')+'"><span class="sx-dot"></span><div><h3>'+esc(t('n_'+n.k+'_t',{n:u?u.username:''}))+'</h3><p>'+esc(t('n_'+n.k+'_b',{n:u?u.username:''}))+'</p><time>'+dateStr(n.time)+'</time></div></div>').join(''):(reqs.length||top?'':'<div class="sx-empty">🔔<br>'+t('no_notes')+'</div>'))+'</div>';
  const b=$('#sxReadAll');if(b)b.onclick=()=>{const k=noteKey(),x=S.get(k,[]);x.forEach(n=>n.read=true);S.set(k,x);updateHeader();R.notifications()};
  $$('#pg-notifications [data-acc]').forEach(x=>x.onclick=()=>doAccept(x.dataset.acc));
  $$('#pg-notifications [data-dec]').forEach(x=>x.onclick=()=>doRemove(x.dataset.dec));
+ if(hooks.noteBind)hooks.noteBind();
 };
 
 const GT_LANGS=[['tr','Türkçe'],['es','Español'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['pt','Português'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['fa','فارسی'],['zh-CN','中文 (简体)'],['zh-TW','中文 (繁體)'],['ja','日本語'],['ko','한국어'],['vi','Tiếng Việt'],['th','ไทย'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['nl','Nederlands'],['pl','Polski'],['uk','Українська'],['cs','Čeština'],['ro','Română'],['hu','Magyar'],['el','Ελληνικά'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['sv','Svenska'],['da','Dansk'],['no','Norsk'],['fi','Suomi'],['he','עברית'],['az','Azərbaycanca'],['ka','ქართული'],['sq','Shqip']];
@@ -5027,6 +5031,7 @@ const other=c=>c.users.find(u=>u!==X.me().uid);
 const unreadOf=c=>{const m=X.me();return !!(m&&c.lastFrom&&c.lastFrom!==m.uid&&c.lastAt>Date.now()-DAY&&c.lastAt>(c['s'+myIdx(c)]||0))};
 let curThread=null;
 X.hooks.unread=()=>CH.filter(unreadOf).length;
+X.hooks.unreadList=()=>CH.filter(unreadOf).map(c=>({id:c.id,name:(c.names&&c.names[other(c)])||'?',at:c.lastAt}));
 X.hooks.start=()=>{
  if(unsub||!X.me())return;first=true;
  fb().then(f=>{
@@ -5039,7 +5044,7 @@ X.hooks.start=()=>{
      if(!unreadOf(c))continue;
      const key=c.id+':'+c.lastAt;if(seenNote[key])continue;seenNote[key]=1;
      const viewing=curThread&&curThread.pid===c.id&&X.parse().page==='messages';
-     if(!viewing){snd('notify');const nm=(c.names&&c.names[other(c)])||'?';X.toast(t('n_msg')+': '+nm)}
+     if(!viewing){snd('notify');const nm=(c.names&&c.names[other(c)])||'?';X.toast(t('n_msg')+': '+nm);if(X.notify)X.notify('New message from '+nm,'Tap to read it','msg-'+c.id,'#/messages/'+encodeURIComponent(nm))}
     }
    }else list.forEach(c=>{seenNote[c.id+':'+c.lastAt]=1});
    first=false;CH=list;
@@ -6251,7 +6256,7 @@ async function refresh(){
   const b=document.createElement('div');b.id='chBan';
   b.innerHTML='<div class="ch-t"><b translate="no" class="notranslate u-link" data-u="'+esc(c.fromName)+'">'+esc(c.fromName)+'</b> challenges you<small>'+esc(label(c))+'</small></div><div class="ch-b"><button class="sx-btn s" id="chY">Accept</button><button class="sx-btn g s" id="chN">Decline</button></div><div class="ch-tm"></div>';
   document.body.appendChild(b);$('#chY',b).onclick=()=>accept(c);$('#chN',b).onclick=()=>decline(c);
-  if(!seen[c.id]){seen[c.id]=1;snd('notify')}
+  if(!seen[c.id]){seen[c.id]=1;snd('notify');if(X.notify)X.notify('⚔ '+c.fromName+' challenges you',label(c),'ch-'+c.id,'#/notifications')}
  }finally{busy=false}
 }
 function start(){
@@ -6259,7 +6264,7 @@ function start(){
  fb().then(f=>{
   if(unsub||!me())return;const F=f.F;
   unsub=F.onSnapshot(F.query(F.collection(f.db,'challenges'),F.where('to','==',m.uid),F.where('status','==','offer')),sn=>{
-   OFF=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>tsOf(b)-tsOf(a));refresh()},()=>{});
+   OFF=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>tsOf(b)-tsOf(a));refresh();if(X.challenge&&X.challenge.onChange)X.challenge.onChange()},()=>{});
   tick=setInterval(()=>{if(OFF.length||document.getElementById('chBan'))refresh()},2000);
  }).catch(()=>{});
 }
@@ -6269,7 +6274,101 @@ X.hooks.start=()=>{if(hs)hs();start()};
 X.hooks.stop=()=>{if(hp)hp();stop()};
 if(me())start();
 window.addEventListener('hashchange',()=>{if(OFF.length)setTimeout(refresh,300)});
-X.challenge={open};
+X.challenge={open,offers:()=>OFF.filter(c=>Date.now()-tsOf(c)<LIFE),accept,decline,onChange:null};
+})();
+</script>
+
+<script>
+/* ---------- notifications tab: challenges, friend requests, unread messages, milestones + device notifications ---------- */
+(()=>{'use strict';
+const X=window.SX;if(!X)return;
+const $=X.$,esc=X.esc;
+const me=()=>X.me();
+/* ---- device (system) notifications. They appear while the app or browser is running in the background; a fully closed app would need a push server. ---- */
+const canDev=()=>'Notification' in window;
+function notify(title,body,tag,hash){
+ try{
+  if(!canDev()||Notification.permission!=='granted')return;
+  if(!document.hidden)return; // when you are looking at the site the in-app toast / banner is enough
+  const o={body:body||'',icon:'icon-192.png',badge:'icon-192.png',tag:tag||undefined,renotify:!!tag,data:{url:hash||'#/notifications'}};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)).catch(()=>{try{new Notification(title,o)}catch(e){}});
+  else new Notification(title,o);
+ }catch(e){}
+}
+X.notify=notify;
+/* ---- milestones (stored in this browser; achievements already earned when the feature first runs are listed as read) ---- */
+const RT=[200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400];
+const MS=[];
+RT.forEach(r=>MS.push({id:'r'+r,ic:r>=1000?'🏆':'📈',t:'You reached '+r+' rating',b:r>=1000?'A four digit rating. Impressive!':'Your rating is climbing.',ok:u=>u.rating>=r}));
+[[1,'First game','🎮','You played your first online game.'],[10,'10 games','🎯','Ten online games played.'],[25,'25 games','🎯','25 online games played.'],[50,'50 games','🎯','50 online games played.'],[100,'100 games','💯','100 online games played.'],[250,'250 games','💯','250 online games played.'],[500,'500 games','🔥','500 online games played.'],[1000,'1000 games','🔥','1000 online games played.']]
+ .forEach(([n,t,ic,b])=>MS.push({id:'g'+n,ic,t,b,ok:u=>u.games>=n}));
+[[1,'First win','🥇','You won your first online game.'],[10,'10 wins','🥇','Ten online wins.'],[50,'50 wins','🏅','50 online wins.'],[100,'100 wins','🏅','100 online wins.']]
+ .forEach(([n,t,ic,b])=>MS.push({id:'w'+n,ic,t,b,ok:u=>u.wins>=n}));
+[[1,'First friend','🤝','You made your first friend.'],[5,'5 friends','👥','You have 5 friends.'],[10,'10 friends','👥','You have 10 friends.'],[25,'25 friends','🎉','You have 25 friends.'],[50,'50 friends','🎉','You have 50 friends.']]
+ .forEach(([n,t,ic,b])=>MS.push({id:'f'+n,ic,t,b,ok:(u,f)=>f>=n}));
+const key=()=>'cs_ms_'+(me()?me().uid:'x');
+const load=()=>{try{return JSON.parse(localStorage.getItem(key())||'null')}catch(e){return null}};
+const save=d=>{try{localStorage.setItem(key(),JSON.stringify(d))}catch(e){}};
+const friendsN=()=>{try{return X.friendships().filter(f=>f.status==='accepted').length}catch(e){return 0}};
+let lastBadge=-1;
+function check(){
+ const u=me();if(!u||u.rating==null)return;
+ const stats={rating:u.rating||0,games:u.games||0,wins:u.wins||0},fn=friendsN();
+ let d=load(),fresh=false;
+ if(!d){d={a:{},r:{}};fresh=true}
+ let added=[],dirty=fresh;
+ for(const m of MS){if(d.a[m.id])continue;if(m.ok(stats,fn)){d.a[m.id]=fresh?1:Date.now();if(fresh)d.r[m.id]=1;else added.push(m)}}
+ // friends is loaded a moment after sign-in: treat anything that appears in the first 20 seconds as "already had"
+ if(!fresh&&d.t0&&Date.now()-d.t0<20000){added.forEach(m=>{d.r[m.id]=1;d.a[m.id]=1});if(added.length)dirty=true;added=[]}
+ if(fresh)d.t0=Date.now();
+ if(added.length||dirty)save(d);
+ for(const m of added){X.toast(m.ic+' '+m.t);notify(m.ic+' '+m.t,m.b,'ms-'+m.id,'#/notifications')}
+ if(added.length||fresh)changed();
+}
+const unreadMs=()=>{const d=load();if(!d)return 0;return Object.keys(d.a).filter(k=>!d.r[k]).length};
+function markMs(){const d=load();if(!d)return;Object.keys(d.a).forEach(k=>d.r[k]=1);save(d)}
+/* ---- everything that counts towards the bell ---- */
+const offers=()=>X.challenge&&X.challenge.offers?X.challenge.offers():[];
+const chats=()=>X.hooks.unreadList?X.hooks.unreadList():[];
+X.hooks.extra=()=>offers().length+unreadMs()+chats().length;
+function changed(){
+ try{X.updateHeader()}catch(e){}
+ if(X.parse().page==='notifications')try{X.R.notifications()}catch(e){}
+}
+/* ---- the notifications page: extra sections on top of the existing friend requests and welcome notes ---- */
+const ago=ts=>ts>1?X.ago(ts):'';
+X.hooks.noteTop=()=>{
+ const u=me();if(!u)return'';let h='';
+ const perm=canDev()?Notification.permission:'unsupported';
+ if(perm==='default')h+='<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>🔔 Turn on device notifications</h3><p>Get a notification on this phone or computer for challenges, messages and friend requests while the app or browser is open in the background.</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" id="ntDev">Turn on</button></div></div></div>';
+ else if(perm==='denied')h+='<div class="sx-note-item"><div style="flex:1"><h3>🔕 Device notifications are blocked</h3><p>Allow notifications for this site in your browser or phone settings to turn them on.</p></div></div>';
+ const of=offers();
+ h+=of.map(c=>'<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>⚔ <span translate="no" class="notranslate u-link" data-u="'+esc(c.fromName)+'">'+esc(c.fromName)+'</span> challenges you</h3><p>'+esc((c.rated?'Rated':'Casual')+' · '+X.t('v_'+(c.v||'std'))+' · '+(c.i?(c.b/60)+' | '+c.i:(c.b/60)+' min'))+'</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" data-chy="'+esc(c.id)+'">Accept</button><button class="sx-btn g s" data-chn="'+esc(c.id)+'">Decline</button></div></div></div>').join('');
+ h+=chats().map(c=>'<a class="sx-note-item un" href="#/messages/'+encodeURIComponent(c.name)+'" style="text-decoration:none;color:inherit"><span class="sx-dot"></span><div><h3>💬 New message from <span translate="no" class="notranslate">'+esc(c.name)+'</span></h3><p>Tap to read it.</p>'+(c.at?'<time>'+esc(ago(c.at))+'</time>':'')+'</div></a>').join('');
+ const d=load();
+ if(d){const ids=Object.keys(d.a).sort((a,b)=>d.a[b]-d.a[a]);
+  h+=ids.map(id=>{const m=MS.find(x=>x.id===id);if(!m)return'';return '<div class="sx-note-item'+(d.r[id]?'':' un')+'">'+(d.r[id]?'':'<span class="sx-dot"></span>')+'<div><h3>'+m.ic+' '+esc(m.t)+'</h3><p>'+esc(m.b)+'</p>'+(d.a[id]>1?'<time>'+esc(X.dateStr(d.a[id]))+'</time>':'')+'</div></div>'}).join('')}
+ return h;
+};
+X.hooks.noteBind=()=>{
+ const dv=$('#ntDev');if(dv)dv.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}changed()};
+ document.querySelectorAll('#pg-notifications [data-chy]').forEach(b=>b.onclick=()=>{const c=offers().find(x=>x.id===b.dataset.chy);if(c)X.challenge.accept(c)});
+ document.querySelectorAll('#pg-notifications [data-chn]').forEach(b=>b.onclick=()=>{const c=offers().find(x=>x.id===b.dataset.chn);if(c)X.challenge.decline(c)});
+ // looking at the page marks the milestones as seen
+ setTimeout(()=>{if(X.parse().page==='notifications'&&unreadMs()){markMs();try{X.updateHeader()}catch(e){}}},2500);
+};
+/* ---- watchers: new friend requests, plus a steady check for milestones ---- */
+let reqSeen=null;
+function tick(){
+ const u=me();if(!u){reqSeen=null;return}
+ check();try{X.updateHeader()}catch(e){}
+ try{const inc=X.friendships().filter(f=>f.status==='pending'&&f.from!==u.uid),ids=inc.map(f=>f.id);
+  if(reqSeen===null)reqSeen=new Set(ids);
+  else for(const f of inc)if(!reqSeen.has(f.id)){reqSeen.add(f.id);const o=f.users.find(x=>x!==u.uid),nm=(f.names&&f.names[o])||'Someone';X.toast('👥 Friend request from '+nm);notify('Friend request','From '+nm,'fr-'+f.id,'#/notifications')}}catch(e){}
+}
+setInterval(tick,6000);setTimeout(tick,2500);
+const hs=X.hooks.start;X.hooks.start=()=>{if(hs)hs();reqSeen=null;setTimeout(tick,3000)};
+if(X.challenge)X.challenge.onChange=()=>changed();
 })();
 </script>
 
@@ -6305,7 +6404,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ha]');if(!
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;upd()});
 window.addEventListener('appinstalled',()=>{DEF=null;upd()});
 window.__pwaUpd=upd;
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)location.hash=e.data.go})}
 })();
 </script>
 </body></html>
