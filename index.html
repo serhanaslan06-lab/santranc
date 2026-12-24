@@ -574,6 +574,40 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
  .og-moves{min-height:90px;max-height:170px;flex:none}
  .og-bar{height:46px}.og-clk{font-size:19px;padding:7px 10px;min-width:76px}
 }
+.og-ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.og-ctl .sx-btn span{display:inline}
+/* ===== phones: bot + online game screens fit the screen exactly, no scrolling ===== */
+@media(max-width:900px) and (not ((orientation:landscape) and (max-height:520px))){
+ body.gm #sxSide{display:none!important}
+ body.gm{--hn:0px;--hh:54px}
+ body.gm #pages{overflow:hidden}
+ body.gm[data-gt=play] #app{overflow:hidden!important}
+ body.gm[data-gt=play] #left{margin:0 auto}
+ body.gm #pg-game .og{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;grid-template-rows:auto 44px auto;gap:0;padding:2px 6px 0;align-items:center;justify-items:stretch;width:100%;height:auto}
+ body.gm #pg-game .og-main{grid-column:1/-1;grid-row:1;width:var(--obs);margin:0 auto;gap:0}
+ body.gm #pg-game .og-bar{width:var(--obs);height:44px}
+ body.gm #pg-game .og-side{display:contents}
+ body.gm #pg-game .og-hd,body.gm #pg-game #ogChatHost{display:none}
+ body.gm #pg-game .og-moves{grid-column:2;grid-row:2;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;overflow-y:hidden;min-height:0;max-height:none;height:44px;background:none;padding:0;align-items:center;font-size:18px;scrollbar-width:none}
+ body.gm #pg-game .og-moves::-webkit-scrollbar{display:none}
+ body.gm #pg-game .og-mr{display:flex;flex:none;align-items:center;background:none!important}
+ body.gm #pg-game .og-mr span{color:#8a8886;padding:5px 2px 5px 12px;font-size:16px}
+ body.gm #pg-game .og-mr a{padding:5px 8px;font-size:18px;font-weight:800;min-height:0;border-radius:0}
+ body.gm #pg-game .og-mr a.on{background:none;box-shadow:inset 0 -3px 0 #8a8886}
+ body.gm #pg-game .og-me{padding:0;text-align:left}
+ body.gm #pg-game .og-nav{display:contents}
+ body.gm #pg-game .og-nav button{background:none;border:0;color:#a8a6a3;font-size:22px;padding:0;height:44px;display:block}
+ body.gm #pg-game .og-nav button[data-a=prev]{grid-column:1;grid-row:2}
+ body.gm #pg-game .og-nav button[data-a=next]{grid-column:3;grid-row:2}
+ body.gm #pg-game .og-nav button[data-a=first],body.gm #pg-game .og-nav button[data-a=last],body.gm #pg-game .og-nav button[data-a=flip]{display:none}
+ body.gm #pg-game .og-msg{grid-column:1/-1;grid-row:3;min-height:0;height:22px;line-height:22px;font-size:13px}
+ body.gm #pg-game .og-ctl{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--boxs,#262421);box-shadow:0 -8px 24px rgba(0,0,0,.4);display:flex;flex-wrap:wrap;gap:0;padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
+ body.gm #pg-game .og-ctl>.sx-btn{background:none!important;border:0!important;box-shadow:none!important;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#cfcdca;font-size:15px;font-weight:800;padding:8px 2px;min-height:68px;border-radius:10px;text-shadow:none}
+ body.gm #pg-game .og-ctl>.sx-btn:active{background:rgba(255,255,255,.08)!important}
+ body.gm #pg-game .og-ctl>.sx-btn:disabled{opacity:.35}
+ body.gm #pg-game .og-ctl .og-ic{display:block;width:32px;height:32px;margin:0}
+ body.gm #pg-game .og-offer{order:-1;margin:4px}
+}
+
 @media(max-height:520px) and (orientation:landscape){
  #pg-online,#pg-game{--obs:max(170px,calc(100vh - var(--hh) - 110px))}
  .og,.og-lobby{flex-direction:row;align-items:flex-start;padding:4px}.og .og-side,.og-lobby .og-side{width:300px;height:auto;max-height:calc(100vh - var(--hh) - 10px);overflow:auto}
@@ -4586,17 +4620,19 @@ function resText(d){
  if(d.result==='1/2-1/2')return t('o_drew')+' – '+why;
  return w+' '+(d.result==='1-0'?'1-0':'0-1')+' '+why;
 }
+const OIS=p=>'<svg class="og-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const OI={flag:OIS('<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>'),draw:OIS('<path d="M5 12h14M12 5v14"/><circle cx="12" cy="12" r="9"/>'),x:OIS('<path d="M6 6l12 12M18 6L6 18"/>'),play:OIS('<path d="M7 4l13 8-13 8z"/>')};
 function paintCtl(){
  const d=G.doc,c=$('#ogCtl');if(!d||!G.my)return;
- if(d.status!=='active'){c.innerHTML='<button class="sx-btn" id="ogNew">'+esc(t('o_new'))+'</button>';$('#ogNew').onclick=()=>go('#/online');return}
+ if(d.status!=='active'){c.innerHTML='<button class="sx-btn" id="ogNew">'+OI.play+'<span>'+esc(t('o_new'))+'</span></button>';$('#ogNew').onclick=()=>go('#/online');return}
  let h='';
  if(d.drawOffer&&d.drawOffer!==G.my)h+='<div class="og-offer"><span>'+esc(t('o_draw_in'))+'</span><button class="sx-btn s" id="ogAcc">'+esc(t('o_accept'))+'</button><button class="sx-btn g s" id="ogDec">'+esc(t('o_decline'))+'</button></div>';
  const myMoves=G.my==='w'?Math.ceil(d.n/2):Math.floor(d.n/2);
- if(myMoves===0)h+='<button class="sx-btn g" id="ogAbort">'+esc(t('o_abort'))+'</button>';
+ if(myMoves===0)h+='<button class="sx-btn g" id="ogAbort">'+OI.x+'<span>'+esc(t('o_abort'))+'</span></button>';
  else{
   if(G.confirmResign)h+='<div class="og-offer"><span>'+esc(t('o_resign_q'))+'</span><button class="sx-btn r s" id="ogRY">'+esc(t('o_yes'))+'</button><button class="sx-btn g s" id="ogRN">'+esc(t('o_no'))+'</button></div>';
   else{
-   h+='<button class="sx-btn g" id="ogDraw"'+(d.drawOffer===G.my?' disabled':'')+'>½ '+esc(d.drawOffer===G.my?t('o_draw_sent'):t('o_draw'))+'</button><button class="sx-btn g" id="ogRes">🏳 '+esc(t('o_resign'))+'</button>';
+   h+='<button class="sx-btn g" id="ogDraw"'+(d.drawOffer===G.my?' disabled':'')+'>'+OI.draw+'<span>'+esc(d.drawOffer===G.my?t('o_draw_sent'):t('o_draw'))+'</span></button><button class="sx-btn g" id="ogRes">'+OI.flag+'<span>'+esc(t('o_resign'))+'</span></button>';
   }
  }
  c.innerHTML=h;
@@ -5817,6 +5853,43 @@ function enhance(inp){
 const scan=r=>{(r.querySelectorAll?r.querySelectorAll('input[type=color]'):[]).forEach(enhance);if(r.matches&&r.matches('input[type=color]'))enhance(r)};
 scan(document);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)scan(n)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* phones: game screens fit the screen exactly (no scrolling) and go fullscreen automatically */
+(()=>{'use strict';
+const mq=matchMedia('(max-width:900px) and (not ((orientation:landscape) and (max-height:520px)))');
+let wasGm=false,asked=false;
+const isGame=()=>{const h=location.hash;if(/^#\/game\//.test(h))return'og';if(/^#\/play(\/|$)/.test(h)&&!/^#\/play\/analysis/.test(h)&&document.body.dataset.gt==='play')return'bot';return''};
+const H=s=>{const e=document.querySelector(s);if(!e)return 0;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return 0;return e.getBoundingClientRect().height};
+function fit(){
+ const kind=mq.matches?isGame():'',gm=!!kind;
+ document.body.classList.toggle('gm',gm);
+ const app=document.getElementById('app'),pg=document.getElementById('pg-game');
+ if(!gm){app.style.removeProperty('--bs');app.style.removeProperty('padding-bottom');if(pg)pg.style.removeProperty('--obs');
+  if(wasGm){wasGm=false;asked=false;try{if(document.fullscreenElement&&!document.body.classList.contains('fs'))document.exitFullscreen()}catch(e){}}return}
+ wasGm=true;
+ const vh=window.visualViewport?visualViewport.height:innerHeight,hd=document.getElementById('sxh').getBoundingClientRect().bottom,wmax=document.documentElement.clientWidth-12;
+ if(kind==='bot'){
+  const foot=H('#playfoot'),rest=H('#topbar')+H('#botbar')+H('#mvStrip')+foot+14;
+  const bs=Math.max(200,Math.min(wmax,vh-hd-rest));
+  app.style.setProperty('--bs',bs+'px');app.style.paddingBottom=(foot+6)+'px';
+ }else if(pg){
+  const rest=H('#ogTop')+H('#ogBot')+44+22+H('#ogCtl')+10;
+  pg.style.setProperty('--obs',Math.max(200,Math.min(wmax,vh-hd-rest))+'px');
+  const sd=pg.querySelector('.og');if(sd)sd.style.paddingBottom=H('#ogCtl')+'px';
+ }
+}
+document.addEventListener('pointerup',()=>{
+ if(!mq.matches||!isGame()||asked||document.fullscreenElement||document.body.classList.contains('fs'))return;
+ asked=true;const el=document.documentElement;
+ try{const r=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(e){}
+},true);
+['resize','orientationchange','hashchange'].forEach(e=>window.addEventListener(e,fit));
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));
+setInterval(fit,300);fit();
 })();
 </script>
 
