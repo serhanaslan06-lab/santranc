@@ -999,6 +999,16 @@ body.fs #evv{display:none!important}
 .hm-all i svg{width:30px;height:30px}
 .hm-all b{font-size:16px}.hm-all small{color:#a8a6a3;font-size:13px;line-height:1.25}
 .hm-bav{width:72px;height:72px;margin:0 auto 4px}.hm-bav svg{width:100%;height:100%;display:block}
+
+.dd{position:relative;display:inline-block}
+.dd-b{display:flex;align-items:center;gap:10px;background:var(--boxc,#262421);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 14px 11px 16px;font:700 15px "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:background .15s,border-color .15s}
+.dd-b:hover{background:#2f2d2a;border-color:rgba(255,255,255,.22)}.dd-b:focus-visible,.dd.open .dd-b{border-color:var(--sxg,#81b64c);outline:0}
+.dd-b svg{transition:transform .2s;flex:none;opacity:.8}.dd.open .dd-b svg{transform:rotate(180deg)}
+.dd-m{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:100%;width:max-content;max-width:86vw;background:#2b2926;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s,transform .18s,visibility 0s .18s}
+.dd.open .dd-m{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
+.dd-o{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;background:none;border:0;color:#d8d6d3;text-align:left;font:600 15px "Segoe UI",system-ui,sans-serif;padding:10px 12px;border-radius:9px;cursor:pointer}
+.dd-o:hover{background:rgba(255,255,255,.08);color:#fff}.dd-o.on{color:var(--sxg,#9fd36a);background:rgba(129,182,76,.12)}
+.dd-ck{opacity:0;flex:none}.dd-o.on .dd-ck{opacity:1}
 </style></head><body><noscript><div style="padding:24px;color:#fff;font:16px sans-serif;text-align:center">ChessPuzzles needs JavaScript to run. Please turn it on in your browser.</div></noscript><div id="glow"><i></i><i></i><i></i></div><canvas id="confetti" hidden></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f1efea"/><stop offset="1" stop-color="#cfcdc8"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#78736f"/><stop offset="0.6" stop-color="#4a4745"/><stop offset="1" stop-color="#2c2a28"/></linearGradient></defs></svg>
 <header id="sxh"><div class="sx-in">
@@ -3668,6 +3678,23 @@ R.user=async(name)=>{
 
 /* ----- players page (opened by pressing Enter in the search bar) ----- */
 let PG=null;
+/* custom dropdown that replaces a native <select> (keeps the select for the value and change events) */
+function ddEnhance(sel){
+ if(!sel||sel.dataset.dd)return;sel.dataset.dd=1;sel.hidden=true;
+ const w=document.createElement('div');w.className='dd';w.setAttribute('translate','no');
+ const chev='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+ const chk='<svg class="dd-ck" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+ w.innerHTML='<button type="button" class="dd-b" aria-haspopup="listbox" aria-expanded="false"><span class="dd-t"></span>'+chev+'</button><div class="dd-m" role="listbox"></div>';
+ sel.parentNode.insertBefore(w,sel.nextSibling);
+ const b=w.querySelector('.dd-b'),m=w.querySelector('.dd-m'),tx=w.querySelector('.dd-t');
+ const paint=()=>{tx.textContent=sel.options[sel.selectedIndex].text;m.innerHTML=[...sel.options].map((o,i)=>'<button type="button" role="option" class="dd-o'+(i===sel.selectedIndex?' on':'')+'" data-i="'+i+'"><span>'+esc(o.text)+'</span>'+chk+'</button>').join('')};
+ const close=()=>{w.classList.remove('open');b.setAttribute('aria-expanded','false')};
+ b.onclick=e=>{e.stopPropagation();const o=!w.classList.contains('open');document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'));if(o){paint();w.classList.add('open');b.setAttribute('aria-expanded','true')}};
+ m.onclick=e=>{const o=e.target.closest('.dd-o');if(!o)return;sel.selectedIndex=+o.dataset.i;sel.dispatchEvent(new Event('change'));paint();close()};
+ document.addEventListener('click',e=>{if(!w.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ paint();
+}
 const PLS=[['rating','Sort: highest rating'],['rating_a','Sort: lowest rating'],['name','Sort: name A\u2013Z'],['name_d','Sort: name Z\u2013A'],['games','Sort: most games'],['wins','Sort: most wins'],['new','Sort: newest'],['seen','Sort: recently active']];
 const plCmp={rating:(a,b)=>b.rating-a.rating,rating_a:(a,b)=>a.rating-b.rating,name:(a,b)=>a.username.toLowerCase()<b.username.toLowerCase()?-1:1,name_d:(a,b)=>a.username.toLowerCase()<b.username.toLowerCase()?1:-1,games:(a,b)=>b.games-a.games,wins:(a,b)=>b.wins-a.wins,new:(a,b)=>b.created-a.created,seen:(a,b)=>(b.lastSeen||0)-(a.lastSeen||0)};
 function plRow(p,rank){
@@ -3698,7 +3725,7 @@ R.players=(sub)=>{
   '<form class="pl-find" id="plForm"><input id="plQ" type="search" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+esc(t('search_ph'))+'" value="'+esc(q)+'"><button class="sx-btn" type="submit">'+esc(t('search'))+'</button>'+(q?'<a class="sx-btn g" href="#/players">'+esc(t('pl_clear'))+'</a>':'')+'</form>'+
   '<div class="pl-list" id="plList"></div><div class="pl-foot" id="plFoot"></div></div>';
  $('#plForm').onsubmit=e=>{e.preventDefault();const v=$('#plQ').value.trim();location.hash='#/players'+(v?'/'+encodeURIComponent(v):'')};
- $('#plSort').onchange=e=>{PG.sort=e.target.value;plPaint();if(!PG.done)plLoad()};
+ $('#plSort').onchange=e=>{PG.sort=e.target.value;plPaint();if(!PG.done)plLoad()};ddEnhance($('#plSort'));
  plLoad();
 };
 
@@ -3730,7 +3757,7 @@ R.staff=async()=>{
  box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>Staff</h1><select class="pl-sort" id="stfF" translate="no"><option value="">All actions</option>'+Object.keys(STF_T).map(k=>'<option value="'+k+'">'+STF_T[k]+'</option>').join('')+'</select></div>'+
   '<div class="sx-card" style="margin-bottom:14px"><h3>Team</h3><div class="stf-team" id="stfTeam"></div></div>'+
   '<div class="sx-card"><h3>Action log</h3><p class="an-hint" style="margin-bottom:10px">Every ban, Elo change and rank change made by staff is recorded here and cannot be edited or deleted.</p><div id="stfList"></div><div class="pl-foot" id="stfFoot"></div></div></div>';
- $('#stfF').onchange=e=>{STF.f=e.target.value;stfPaint()};
+ $('#stfF').onchange=e=>{STF.f=e.target.value;stfPaint()};ddEnhance($('#stfF'));
  stfLoad();
  try{const pr=await Auth.getProfiles(staff.map(x=>x[0]));if(!$('#stfTeam'))return;$('#stfTeam').innerHTML=staff.map(x=>{const p=pr[x[0]];return'<a class="stf-m" href="#/user/'+encodeURIComponent(p?p.username:'')+'"><span class="sx-av">'+avH(p)+'</span><span translate="no" class="notranslate">'+esc(p?p.username:'?')+'</span>'+modH(x[0])+'</a>'}).join('')}catch(e){}
 };
