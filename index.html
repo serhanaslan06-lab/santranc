@@ -2964,6 +2964,7 @@ window.SXSnd={play,forMove,unlock:ctx};
 const CFG=window.SITE_CONFIG||{},D=window.SITE_I18N;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unm=s=>'<span translate="no" class="notranslate">'+esc(s)+'</span>';
 
 /* ---------- storage (falls back to memory if the browser blocks it) ---------- */
 const mem={};
@@ -3356,7 +3357,7 @@ const unreadMsgs=()=>hooks.unread?hooks.unread():0;
 const unread=()=>notes().filter(n=>!n.read).length+incoming().length;
 function updateHeader(){
  const u=me(),p=$('#sxProfileTxt');
- if(u){p.removeAttribute('data-i18n');p.innerHTML='<span class="sx-hav">'+avH(u)+'</span><span class="sx-hnm">'+esc(u.username)+'</span>'+modH(u.uid)}else{p.setAttribute('data-i18n','profile');p.textContent=t('profile')}
+ if(u){p.removeAttribute('data-i18n');p.innerHTML='<span class="sx-hav">'+avH(u)+'</span><span class="sx-hnm">'+unm(u.username)+'</span>'+modH(u.uid)}else{p.setAttribute('data-i18n','profile');p.textContent=t('profile')}
  const c=unread();['#sxBadge','#sxBadge2'].forEach(s=>{const b=$(s);b.hidden=!c;b.textContent=c>9?'9+':c});
  const mc=unreadMsgs(),mb=$('#sxBadgeM');if(mb){mb.hidden=!mc;mb.textContent=mc>9?'9+':mc}
  $('#sxSearch').hidden=!Auth.social;
@@ -3416,7 +3417,7 @@ let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
 R.home=()=>{
  const u=me(),icons=['🤖','🎲','🧩','📊','✨','🌐'];
  let cards='';for(let i=1;i<=6;i++)cards+='<div class="sx-card"><div class="sx-ico">'+icons[i-1]+'</div><h3>'+t('f'+i+'_t')+'</h3><p>'+t('f'+i+'_d')+'</p></div>';
- $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+esc(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
+ $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
 R.info=(sub)=>{
@@ -3549,7 +3550,7 @@ R.profile=()=>{
  const u=me();if(!u)return;
  const fb=Auth.social;
  const cs=CC.map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],prefs.lang));
- $('#pg-profile').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-prof"><div class="sx-avatar" id="sxAvBig">'+avH(u)+'</div><div><h1>'+esc(u.username)+modH(u.uid)+'</h1>'+(fb?'<div class="sx-ctry">'+flagH(u.country)+' '+esc(cname(u.country))+'</div>':'')+'<small>'+t('member_since',{d:dateStr(u.created)})+'</small></div></div>'+
+ $('#pg-profile').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-prof"><div class="sx-avatar" id="sxAvBig">'+avH(u)+'</div><div><h1>'+unm(u.username)+modH(u.uid)+'</h1>'+(fb?'<div class="sx-ctry">'+flagH(u.country)+' '+esc(cname(u.country))+'</div>':'')+'<small>'+t('member_since',{d:dateStr(u.created)})+'</small></div></div>'+
   '<div class="sx-stats"><div class="sx-stat"><b>'+u.rating+'</b><span>'+t('rating')+' · '+t('rating_prov')+'</span></div><div class="sx-stat"><b>'+u.games+'</b><span>'+t('online_games')+'</span></div>'+(fb?'<div class="sx-stat"><b>'+friendships.filter(f=>f.status==='accepted').length+'</b><span>'+t('friends')+'</span></div>':'')+'</div>'+(fb?'<div class="sx-row" style="margin-top:14px"><button class="sx-btn g s" id="sxShareMe">🔗 '+t('pf_share')+'</button><a class="sx-btn g s" href="#/friends">👥 '+t('friends')+'</a><a class="sx-btn g s" href="#/messages">💬 '+t('messages')+'</a></div>':'')+'</div>'+
   '<div class="sx-card sx-f" style="margin-top:14px"><label>'+t('photo')+'</label>'+
   (fb?'<div class="sx-row" style="align-items:center;gap:12px"><div class="sx-avatar sm" id="sxPhPrev">'+avH(u)+'</div><button type="button" class="sx-btn g s" id="sxPhUp">📷 '+t('photo_up')+'</button><button type="button" class="sx-btn g s" id="sxPhDel"'+(u.photo?'':' hidden')+'>'+t('photo_del')+'</button><input type="file" id="sxPhFile" accept="image/*" hidden></div><p class="sx-note" style="margin:8px 0 0">'+t('photo_note')+'</p><div style="height:14px"></div><label>'+t('avatar')+'</label>':'<label>'+t('avatar')+'</label>')+
@@ -3604,7 +3605,7 @@ function userCard(p){
  else act='<button class="sx-btn" id="sxUAdd">➕ '+t('f_add')+'</button>';
  act+='<button class="sx-btn g s" id="sxShareP">🔗 '+esc(t('pf_share'))+'</button>';
  if(!isMe&&m)act+='<a class="sx-btn g s" href="#/messages/'+encodeURIComponent(p.username)+'">💬 '+t('message')+'</a>';
- return '<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-bigp"><div class="sx-avatar">'+avH(p)+'</div><div><h1>'+esc(p.username)+modH(p.uid)+'</h1><div class="sx-ctry">'+flagH(p.country)+' '+esc(cname(p.country))+'</div><small style="color:#989795;display:block;margin-top:4px">'+t('member_since',{d:dateStr(p.created)})+'</small>'+
+ return '<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-bigp"><div class="sx-avatar">'+avH(p)+'</div><div><h1>'+unm(p.username)+modH(p.uid)+'</h1><div class="sx-ctry">'+flagH(p.country)+' '+esc(cname(p.country))+'</div><small style="color:#989795;display:block;margin-top:4px">'+t('member_since',{d:dateStr(p.created)})+'</small>'+
   '<small style="display:block;margin-top:6px;color:'+(online?'#4ade80':'#989795')+'">'+(online?'● '+t('online'):'○ '+(p.lastSeen?t('last_seen',{t:ago(p.lastSeen)}):t('never_seen')))+'</small></div></div>'+
   (p.bio?'<p style="margin:16px 0 0">'+esc(p.bio)+'</p>':'')+
   '<div class="sx-stats"><div class="sx-stat"><b>'+p.rating+'</b><span>'+t('rating')+'</span></div><div class="sx-stat"><b>'+p.games+'</b><span>'+t('online_games')+'</span></div></div>'+
@@ -3649,14 +3650,16 @@ R.user=async(name)=>{
 
 /* ----- players page (opened by pressing Enter in the search bar) ----- */
 let PG=null;
+const PLS=[['rating','Sort: highest rating'],['rating_a','Sort: lowest rating'],['name','Sort: name A\u2013Z'],['name_d','Sort: name Z\u2013A'],['games','Sort: most games'],['wins','Sort: most wins'],['new','Sort: newest'],['seen','Sort: recently active']];
+const plCmp={rating:(a,b)=>b.rating-a.rating,rating_a:(a,b)=>a.rating-b.rating,name:(a,b)=>a.username.toLowerCase()<b.username.toLowerCase()?-1:1,name_d:(a,b)=>a.username.toLowerCase()<b.username.toLowerCase()?1:-1,games:(a,b)=>b.games-a.games,wins:(a,b)=>b.wins-a.wins,new:(a,b)=>b.created-a.created,seen:(a,b)=>(b.lastSeen||0)-(a.lastSeen||0)};
 function plRow(p,rank){
  const m=me(),you=m&&p.uid===m.uid,rel=relLabel(relOf(p.uid));
- return '<a class="pl-row" href="#/user/'+encodeURIComponent(p.username)+'">'+(rank?'<span class="pl-rk">'+rank+'</span>':'')+'<span class="pl-av">'+avH(p)+'</span><span class="pl-nm"><b>'+esc(p.username)+modH(p.uid)+(you?' <em>'+esc(t('you'))+'</em>':'')+'</b><small>'+flagH(p.country)+' '+esc(cname(p.country))+'</small></span><span class="pl-meta"><b>'+p.rating+'</b><small>'+esc(t('rating'))+'</small></span>'+(rel?'<span class="sx-rel">'+esc(rel)+'</span>':'')+'</a>';
+ return '<a class="pl-row" href="#/user/'+encodeURIComponent(p.username)+'">'+(rank?'<span class="pl-rk">'+rank+'</span>':'')+'<span class="pl-av">'+avH(p)+'</span><span class="pl-nm"><b>'+unm(p.username)+modH(p.uid)+(you?' <em>'+esc(t('you'))+'</em>':'')+'</b><small>'+flagH(p.country)+' '+esc(cname(p.country))+'</small></span><span class="pl-meta"><b>'+p.rating+'</b><small>'+esc(t('rating'))+'</small></span>'+(rel?'<span class="sx-rel">'+esc(rel)+'</span>':'')+'</a>';
 }
 function plPaint(){
  if(!PG)return;
  const l=$('#plList'),f=$('#plFoot');if(!l)return;
- l.innerHTML=PG.items.length?PG.items.map((p,i)=>plRow(p,PG.q?0:i+1)).join(''):(PG.loading?'':'<div class="sx-empty">🔍<br>'+esc(t('search_none'))+'</div>');
+ const srt=PG.items.slice().sort(plCmp[PG.sort]||plCmp.rating);l.innerHTML=PG.items.length?srt.map((p,i)=>plRow(p,PG.sort==='rating'&&!PG.q?i+1:0)).join(''):(PG.loading?'':'<div class="sx-empty">🔍<br>'+esc(t('search_none'))+'</div>');
  f.innerHTML=PG.loading?'<div class="sx-srm">'+esc(t('search_load'))+'</div>':PG.err?'<div class="sx-err-box">'+errHtml(PG.err)+'</div>':(PG.items.length?(PG.done?'<div class="pl-end">'+esc(t('pl_end'))+'</div>':'<button type="button" class="sx-btn g" id="plMore">'+esc(t('pl_more'))+'</button>'):'');
  const mb=$('#plMore');if(mb)mb.onclick=()=>plLoad();
 }
@@ -3666,16 +3669,18 @@ async function plLoad(){
  try{const r=g.q?await Auth.searchPage(g.q,g.cursor):await Auth.listPlayers(g.cursor);if(PG!==g)return;g.items=g.items.concat(r.players);g.cursor=r.last||g.cursor;g.done=!r.full}
   catch(e){if(PG!==g)return;g.err=e}
  g.loading=false;plPaint();
+ if(!g.err&&!g.done&&g.items.length<500&&g.sort!==(g.q?'name':'rating'))plLoad();
  if(!g.q&&!g.err){const ids=g.items.slice(-25).map(p=>p.uid);}
 }
 R.players=(sub)=>{
  const box=$('#pg-players'),q=String(sub||'').trim();
  if(!Auth.social){box.innerHTML='<div class="sx-loading">'+t('user_nf')+'</div>';return}
- PG={q:q,items:[],cursor:null,done:false,loading:false,err:null};
- box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>'+esc(q?t('pl_results',{q:q}):t('pl_all'))+'</h1><span class="pl-sort">'+esc(q?t('pl_sort_name'):t('pl_sort'))+'</span></div>'+
+ PG={q:q,items:[],cursor:null,done:false,loading:false,err:null,sort:q?'name':'rating'};
+ box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>'+esc(q?t('pl_results',{q:q}):t('pl_all'))+'</h1><select class="pl-sort" id="plSort" aria-label="Sort players" translate="no">'+PLS.map(o=>'<option value="'+o[0]+'"'+(o[0]===PG.sort?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+
   '<form class="pl-find" id="plForm"><input id="plQ" type="search" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+esc(t('search_ph'))+'" value="'+esc(q)+'"><button class="sx-btn" type="submit">'+esc(t('search'))+'</button>'+(q?'<a class="sx-btn g" href="#/players">'+esc(t('pl_clear'))+'</a>':'')+'</form>'+
   '<div class="pl-list" id="plList"></div><div class="pl-foot" id="plFoot"></div></div>';
  $('#plForm').onsubmit=e=>{e.preventDefault();const v=$('#plQ').value.trim();location.hash='#/players'+(v?'/'+encodeURIComponent(v):'')};
+ $('#plSort').onchange=e=>{PG.sort=e.target.value;plPaint();if(!PG.done)plLoad()};
  plLoad();
 };
 
@@ -3693,7 +3698,7 @@ function person(f,kind){
   acts='<a class="sx-btn g s" href="#/messages/'+encodeURIComponent(nm)+'">💬 '+t('message')+'</a><button class="sx-btn g s" data-rem="'+esc(f.id)+'">'+t('f_remove')+'</button>'}
  else if(kind==='in'){sub=t('f_incoming');acts='<button class="sx-btn s" data-acc="'+esc(f.id)+'">'+t('f_accept')+'</button><button class="sx-btn g s" data-rem="'+esc(f.id)+'">'+t('f_decline')+'</button>'}
  else{sub=t('fr_waiting');acts='<button class="sx-btn g s" data-rem="'+esc(f.id)+'">'+t('f_cancel')+'</button>'}
- return '<div class="sx-person"><div class="sx-av">'+av+(kind==='friend'?'<span class="sx-dotp'+(online?' on':'')+'"></span>':'')+'</div><div class="sx-pi"><a href="#/user/'+encodeURIComponent(nm)+'">'+esc(nm)+'</a>'+(p?modH(p.uid)+'<span class="sx-fl">'+flagH(p.country)+'</span>':'')+'<small>'+sub+'</small></div><div class="sx-acts">'+acts+'</div></div>';
+ return '<div class="sx-person"><div class="sx-av">'+av+(kind==='friend'?'<span class="sx-dotp'+(online?' on':'')+'"></span>':'')+'</div><div class="sx-pi"><a href="#/user/'+encodeURIComponent(nm)+'">'+unm(nm)+'</a>'+(p?modH(p.uid)+'<span class="sx-fl">'+flagH(p.country)+'</span>':'')+'<small>'+sub+'</small></div><div class="sx-acts">'+acts+'</div></div>';
 }
 function paintFriends(){
  const m=me();if(!m)return;
@@ -3714,7 +3719,7 @@ R.friends=()=>{
 };
 
 /* ----- sign up / log in ----- */
-const GOOGLE_LOGIN=false;/* flip to true after enabling Google in Firebase Authentication */
+const GOOGLE_LOGIN=true;/* flip to true after enabling Google in Firebase Authentication */
 const gBtn=()=>GOOGLE_LOGIN&&Auth.logInGoogle?'<button type="button" class="sx-gbtn" id="sxG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.7-9.9 6.7-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.300-5.700c-2 1.400-4.600 2.200-8.600 2.200-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>'+t('btn_google')+'</span></button><div class="sx-e" id="sxGE" style="text-align:center"></div><div class="sx-or" style="margin:12px 0">'+t('or')+'</div>':'';
 async function googleGo(box){
  const fe=$('#sxGE',box),b=$('#sxG',box);if(fe)fe.textContent='';b.disabled=true;
@@ -3819,12 +3824,16 @@ R.account=(sub)=>{
  }
 };
 
+/* usernames are never auto-translated */
+{const SEL='.sx-sname,.sx-hnm,.pl-nm b,.sx-prof h1,.sx-bigp h1,.sx-pi a,.og-nm b,.hm-who b,#sxProfileTxt,.nm,.sx-person a,.sx-cn,.sx-cname';
+ const mark=()=>document.querySelectorAll(SEL).forEach(e=>{if(e.getAttribute('translate')!=='no'){e.setAttribute('translate','no');e.classList.add('notranslate')}});
+ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(mark,60)}).observe(document.body,{childList:true,subtree:true});mark()}
 /* ---------- search bar ---------- */
 const sq=$('#sxQ'),sr=$('#sxSR');let sTimer=0,sSeq=0;
 function showSR(html){sr.innerHTML=html;sr.hidden=false}
 function hideSR(){sr.hidden=true}
 function relLabel(r){return r==='friend'?t('f_friends'):r==='sent'?t('f_sent'):r==='incoming'?t('f_incoming'):''}
-const rowH=(p,rank)=>'<a href="#/user/'+encodeURIComponent(p.username)+'" role="option">'+(rank?'<span class="sx-rk">'+rank+'</span>':'')+'<span class="sx-av">'+avH(p)+'</span><span class="sx-sn"><span class="sx-sname">'+esc(p.username)+modH(p.uid)+'</span><small>'+flagH(p.country)+' '+esc(t('rating'))+' '+p.rating+'</small></span><span class="sx-rel">'+esc(me()&&p.uid===me().uid?t('you'):relLabel(relOf(p.uid)))+'</span></a>';
+const rowH=(p,rank)=>'<a href="#/user/'+encodeURIComponent(p.username)+'" role="option">'+(rank?'<span class="sx-rk">'+rank+'</span>':'')+'<span class="sx-av">'+avH(p)+'</span><span class="sx-sn"><span class="sx-sname">'+unm(p.username)+modH(p.uid)+'</span><small>'+flagH(p.country)+' '+esc(t('rating'))+' '+p.rating+'</small></span><span class="sx-rel">'+esc(me()&&p.uid===me().uid?t('you'):relLabel(relOf(p.uid)))+'</span></a>';
 let PL={items:[],cursor:null,done:false,at:0,loading:false};
 function paintPlayers(keep){
  const top=keep?sr.scrollTop:0;
@@ -4121,7 +4130,7 @@ X.R.online=async(sub)=>{
  const box=$('#pg-online');
  box.innerHTML='<div class="og-lobby"><div class="og-main">'+bar('olTop','')+'<div id="olBoard"></div>'+bar('olBot','')+'</div><aside class="og-side oz-card" id="olSide"></aside></div>';
  const bd=Board($('#olBoard'));bd.set({st:Rules.start(),flip:false,last:null,can:null});
- setBar('olTop',{name:t('o_opp'),avh:X.avH(null),sub:''});setBar('olBot',{name:me.username,nameh:esc(me.username)+X.modH(me.uid)+' '+X.flagH(me.country),avh:X.avH(me),sub:t('o_rating')+' '+me.rating});
+ setBar('olTop',{name:t('o_opp'),avh:X.avH(null),sub:''});setBar('olBot',{name:me.username,nameh:unm(me.username)+X.modH(me.uid)+' '+X.flagH(me.country),avh:X.avH(me),sub:t('o_rating')+' '+me.rating});
  $('#olTop .og-clk').textContent=fmt(TCS[lob.tc].b*1000).replace(/^(\d+):/,'$1:');$('#olBot .og-clk').textContent=$('#olTop .og-clk').textContent;
  paintLobby();
  if(auto){history.replaceState(null,'','#/online');startSearch();return}
@@ -4702,7 +4711,7 @@ async function openThread(name){
  if(X.banned())block=t('mg_banned');
  else if(p.msgPriv==='none'&&!X.isMod(m.uid))block=t('mg_cant_none');
  else if(p.msgPriv==='friends'&&!fr&&!X.isMod(m.uid))block=t('mg_cant_friends');
- pane.innerHTML='<div class="mg-h"><a class="mg-back sx-btn g s" href="#/messages">◀ '+esc(t('mg_back'))+'</a><span class="mg-av sx-hav">'+X.avH(p)+'</span><a href="#/user/'+encodeURIComponent(p.username)+'">'+esc(p.username)+'</a>'+X.modH(p.uid)+'<span style="margin-left:auto">'+X.flagH(p.country)+'</span></div><div class="mg-feed" id="mgFeed"></div>'+
+ pane.innerHTML='<div class="mg-h"><a class="mg-back sx-btn g s" href="#/messages">◀ '+esc(t('mg_back'))+'</a><span class="mg-av sx-hav">'+X.avH(p)+'</span><a href="#/user/'+encodeURIComponent(p.username)+'">'+unm(p.username)+'</a>'+X.modH(p.uid)+'<span style="margin-left:auto">'+X.flagH(p.country)+'</span></div><div class="mg-feed" id="mgFeed"></div>'+
   (block?'<div class="mg-note" style="color:#ffb4aa">'+esc(block)+'</div>':'<div class="mg-note">'+esc(t('mg_note'))+'</div><div class="mg-in"><textarea id="mgIn" maxlength="500" rows="1" placeholder="'+esc(t('mg_ph'))+'"></textarea><button class="sx-btn" id="mgSend">'+esc(t('mg_send'))+'</button></div>');
  paintList();
  const f=await fb(),F=f.F;
