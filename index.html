@@ -3992,7 +3992,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 /* ---------- API for other modules (online play) ---------- */
 window.SX={t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth,loadFB:loadFB,me:me,R:R,leave:leave,parse:parse,route:route,updateHeader:updateHeader,
  prefs:()=>prefs,ago:ago,wrap:wrap,errText:errText,errHtml:errHtml,toMs:toMs,pairId:pairId,applyI18n:applyI18n,addNote:addNote,
- friendships:()=>friendships,profFrom:profFrom,avH:avH,DEFAV:DEFAV,flagH:flagH,modH:modH,isAdmin:isAdmin,modMap:modMap,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
+ friendships:()=>friendships,profFrom:profFrom,avH:avH,DEFAV:DEFAV,flagH:flagH,modH:modH,unm:unm,isAdmin:isAdmin,modMap:modMap,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
 
 /* ---------- logo pawn (uses the game's own piece art) ---------- */
 /* mobile: the search box opens as a bar under the button row (Search button); wide screens keep it in the banner */
@@ -4199,7 +4199,7 @@ X.R.online=async(sub)=>{
  const box=$('#pg-online');
  box.innerHTML='<div class="og-lobby"><div class="og-main">'+bar('olTop','')+'<div id="olBoard"></div>'+bar('olBot','')+'</div><aside class="og-side oz-card" id="olSide"></aside></div>';
  const bd=Board($('#olBoard'));bd.set({st:Rules.start(),flip:false,last:null,can:null});
- setBar('olTop',{name:t('o_opp'),avh:X.avH(null),sub:''});setBar('olBot',{name:me.username,nameh:unm(me.username)+X.modH(me.uid)+' '+X.flagH(me.country),avh:X.avH(me),sub:t('o_rating')+' '+me.rating});
+ setBar('olTop',{name:t('o_opp'),avh:X.avH(null),sub:''});setBar('olBot',{name:me.username,nameh:X.unm(me.username)+X.modH(me.uid)+' '+X.flagH(me.country),avh:X.avH(me),sub:t('o_rating')+' '+me.rating});
  $('#olTop .og-clk').textContent=fmt(TCS[lob.tc].b*1000).replace(/^(\d+):/,'$1:');$('#olBot .og-clk').textContent=$('#olTop .og-clk').textContent;
  paintLobby();
  if(auto){history.replaceState(null,'','#/online');startSearch();return}
@@ -4780,7 +4780,7 @@ async function openThread(name){
  if(X.banned())block=t('mg_banned');
  else if(p.msgPriv==='none'&&!X.isMod(m.uid))block=t('mg_cant_none');
  else if(p.msgPriv==='friends'&&!fr&&!X.isMod(m.uid))block=t('mg_cant_friends');
- pane.innerHTML='<div class="mg-h"><a class="mg-back sx-btn g s" href="#/messages">◀ '+esc(t('mg_back'))+'</a><span class="mg-av sx-hav">'+X.avH(p)+'</span><a href="#/user/'+encodeURIComponent(p.username)+'">'+unm(p.username)+'</a>'+X.modH(p.uid)+'<span style="margin-left:auto">'+X.flagH(p.country)+'</span></div><div class="mg-feed" id="mgFeed"></div>'+
+ pane.innerHTML='<div class="mg-h"><a class="mg-back sx-btn g s" href="#/messages">◀ '+esc(t('mg_back'))+'</a><span class="mg-av sx-hav">'+X.avH(p)+'</span><a href="#/user/'+encodeURIComponent(p.username)+'">'+X.unm(p.username)+'</a>'+X.modH(p.uid)+'<span style="margin-left:auto">'+X.flagH(p.country)+'</span></div><div class="mg-feed" id="mgFeed"></div>'+
   (block?'<div class="mg-note" style="color:#ffb4aa">'+esc(block)+'</div>':'<div class="mg-note">'+esc(t('mg_note'))+'</div><div class="mg-in"><textarea id="mgIn" maxlength="500" rows="1" placeholder="'+esc(t('mg_ph'))+'"></textarea><button class="sx-btn" id="mgSend">'+esc(t('mg_send'))+'</button></div>');
  paintList();
  const f=await fb(),F=f.F;
