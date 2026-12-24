@@ -170,6 +170,36 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['matched']);
     }
 
+    // challenges: one open challenge per pair, id = fromUid_toUid
+    match /challenges/{cid} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
+      allow create: if request.auth != null && notBanned()
+                    && request.resource.data.from == request.auth.uid
+                    && request.resource.data.to is string
+                    && request.resource.data.to != request.auth.uid
+                    && cid == request.auth.uid + '_' + request.resource.data.to
+                    && request.resource.data.status == 'offer'
+                    && request.resource.data.keys().hasOnly(['from','to','fromName','fromAvatar','toName','rated','v','b','i','status','at','ts'])
+                    && request.resource.data.v in ['std','960','zh','3c','ga','sh','fog','koth']
+                    && request.resource.data.rated is bool
+                    && request.resource.data.b is int && request.resource.data.b >= 30 && request.resource.data.b <= 10800
+                    && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i <= 180;
+      // the challenged player answers; the sender can cancel
+      allow update: if request.auth != null
+                    && (
+                      (request.auth.uid == resource.data.to
+                        && resource.data.status == 'offer'
+                        && request.resource.data.status in ['accepted', 'declined']
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'game']))
+                      || (request.auth.uid == resource.data.from
+                        && request.resource.data.status == 'cancelled'
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+                    );
+      allow delete: if request.auth != null
+                    && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
+    }
+
     // online games (players only)
     match /games/{gid} {
       // players can always read their game; any signed-in user can read games in progress (live counts)

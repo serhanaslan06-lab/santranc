@@ -3719,6 +3719,7 @@ function userCard(p){
  else if(rel==='incoming')act='<button class="sx-btn" id="sxUA">'+t('f_accept')+'</button><button class="sx-btn g s" id="sxUR">'+t('f_decline')+'</button>';
  else act='<button class="sx-btn" id="sxUAdd">➕ '+t('f_add')+'</button>';
  act+='<button class="sx-btn g s" id="sxShareP">🔗 '+esc(t('pf_share'))+'</button>';
+ if(!isMe&&m)act=act+'<button class="sx-btn" id="sxChal">⚔ Challenge</button>';
  if(!isMe&&m)act+='<button class="sx-btn g s" id="sxRep">⚑ Report</button>';
  if(!isMe&&m)act+='<a class="sx-btn g s" href="#/messages/'+encodeURIComponent(p.username)+'">💬 '+t('message')+'</a>';
  return '<div class="sx-wrap sx-narrow" style="max-width:720px"><div class="sx-card"><div class="sx-bigp"><div class="sx-avatar">'+avH(p)+'</div><div><h1>'+unm(p.username)+modH(p.uid)+'</h1><div class="sx-ctry">'+flagH(p.country)+' '+esc(cname(p.country))+'</div><small style="color:#989795;display:block;margin-top:4px">'+t('member_since',{d:dateStr(p.created)})+'</small>'+
@@ -3734,6 +3735,7 @@ function paintUser(){
  const f=friendshipWith(p.uid),add=$('#sxUAdd'),acc=$('#sxUA'),rem=$('#sxUR');
  if(add)add.onclick=async()=>{add.disabled=true;try{await Auth.sendRequest(p);toast(t('toast_req'))}catch(e){add.disabled=false;$('#sxUE').innerHTML=errHtml(e)}};
  const rp0=$('#sxRep');if(rp0)rp0.onclick=()=>reportDialog(p);
+ const chb=$('#sxChal');if(chb)chb.onclick=()=>{if(window.SX&&window.SX.challenge)window.SX.challenge.open(p);else toast('Challenges are not available right now')};
  const sp=$('#sxShareP');if(sp)sp.onclick=()=>shareProfile(p,me()&&p.uid===me().uid);
  if(acc)acc.onclick=()=>doAccept(f.id);
  if(rem)rem.onclick=()=>doRemove(f.id,true);
@@ -4536,6 +4538,7 @@ X.leave.online=()=>{liveStop();if(sch&&!sch.failed)stopSearch(false);else sch=nu
 
 /* ---------------- GAME ---------------- */
 let G=null;
+X.inGame=()=>!!(G&&G.doc&&G.doc.status==='active'&&G.my);
 X.isPlaying=()=>{try{return !!(G&&G.doc&&G.doc.status==='active'&&!G.over)}catch(e){return false}};
 function resetG(){Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
 X.leave.game=()=>{{const b=document.getElementById('ogRm');if(b)b.remove()}document.body.classList.remove('gcsheet','gcun');resetG();const m=$('#ogModal');if(m)m.remove()};
@@ -6062,6 +6065,159 @@ document.addEventListener('pointerup',()=>{
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));
 setInterval(fit,300);fit();
+})();
+</script>
+
+<script>
+/* ---------- challenges: ask a player to a game with your own variant / time / rated settings ---------- */
+(()=>{'use strict';
+const X=window.SX,Rules=window.SXRules;if(!X||!Rules)return;
+const $=X.$,esc=X.esc,fb=()=>X.loadFB();
+const VARS=['std','960','zh','3c','ga','sh','fog','koth'];
+const TCS=[[60,0,'Bullet'],[120,1,'Bullet'],[180,0,'Blitz'],[180,2,'Blitz'],[300,0,'Blitz'],[600,0,'Rapid'],[900,10,'Rapid'],[1800,0,'Rapid']];
+const tcl=(b,i)=>i?(b/60)+' | '+i:(b/60)+' min';
+const LIFE=60000;
+const snd=n=>{try{window.SXSnd&&window.SXSnd.play(n)}catch(e){}};
+const st=document.createElement('style');
+st.textContent=`
+.ch-card{text-align:left;width:min(100%,400px)}.ch-card h2{font-size:22px!important;margin:0 0 12px!important}
+.ch-card label{display:block;margin:12px 0 6px;font:700 12px/1 sans-serif;color:#989795;text-transform:uppercase;letter-spacing:.04em}
+.ch-card select{width:100%;background:var(--btnc,#3d3a37);color:#fff;border:0;border-radius:8px;padding:11px 10px;font:700 15px sans-serif}
+.ch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ch-grid.two{grid-template-columns:1fr 1fr}
+.ch-grid button{background:var(--btnc,#3d3a37);color:#fff;border:2px solid transparent;border-radius:8px;padding:9px 4px;font:800 14px/1.15 sans-serif;cursor:pointer}
+.ch-grid button small{display:block;font:600 10px sans-serif;color:#bababa;margin-top:2px}
+.ch-grid button.on{border-color:var(--green,#81b64c);background:rgba(var(--accrgb,129,182,76),.2)}
+.ch-grid button:disabled{opacity:.4;cursor:not-allowed}
+.ch-note{font:600 13px/1.35 sans-serif;color:#e6c35c;background:rgba(230,195,92,.1);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.ch-card .sx-btn{width:100%;margin-top:16px}
+#chBan,#chWait{position:fixed;left:50%;top:calc(var(--hh,54px) + 10px);transform:translateX(-50%);z-index:530;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;background:var(--boxc,#262421);color:#fff;border:2px solid var(--green);border-radius:14px;padding:12px 16px;box-shadow:0 10px 36px rgba(0,0,0,.6);width:max-content;max-width:calc(100vw - 20px);font:600 14px/1.3 sans-serif}
+#chBan .ch-t{text-align:center}#chBan .ch-t small,#chWait small{display:block;color:#bababa;font-weight:600;margin-top:2px}
+#chBan .ch-b{display:flex;gap:8px}#chBan .ch-tm{height:3px;background:var(--green);border-radius:2px;width:100%;transform-origin:left;animation:chtm 60s linear forwards}
+@keyframes chtm{to{transform:scaleX(0)}}
+body.gm #chBan,body.gm #chWait{top:8px}`;
+document.head.appendChild(st);
+const label=o=>(o.rated?'Rated':'Casual')+' · '+X.t('v_'+(o.v||'std'))+' · '+tcl(o.b,o.i);
+const me=()=>X.me();
+const tsOf=x=>x.ts&&x.ts.toMillis?x.ts.toMillis():(x.at||0);
+
+async function inMatch(){
+ if(X.inGame&&X.inGame())return true;
+ try{const m=me(),f=await fb(),F=f.F,sn=await F.getDocs(F.query(F.collection(f.db,'games'),F.where('live','array-contains',m.uid)));return sn.docs.some(d=>d.data().status==='active')}catch(e){return false}
+}
+
+/* ---------- sending ---------- */
+let wait=null;
+function clearWait(){if(!wait)return;try{wait.unsub()}catch(e){}clearInterval(wait.tm);wait=null;const w=document.getElementById('chWait');if(w)w.remove()}
+function open(p){
+ const m=me();if(!m){location.hash='#/account/login';return}
+ if(X.banned&&X.banned()){X.toast('You are banned');return}
+ if(wait){X.toast('You already have a challenge pending');return}
+ let pref={};try{pref=JSON.parse(localStorage.getItem('cs_chal')||'{}')}catch(e){}
+ const o={v:VARS.includes(pref.v)?pref.v:'std',t:Math.min(+pref.t||4,TCS.length-1),r:pref.r!==0};
+ const el=document.createElement('div');el.className='og-modal';el.id='chDlg';el.style.zIndex=520;
+ const offline=!(p.lastSeen&&Date.now()-p.lastSeen<150000);
+ const paint=()=>{
+  if(o.v!=='std')o.r=false;
+  el.innerHTML='<div class="og-mc ch-card"><button class="og-x" aria-label="close">✕</button><h2>⚔ Challenge <span translate="no" class="notranslate">'+esc(p.username)+'</span></h2>'+
+   (offline?'<div class="ch-note">'+esc(p.username)+' looks offline. They will only see this if they open the site within a minute.</div>':'')+
+   '<label>Variant</label><select id="chV">'+VARS.map(v=>'<option value="'+v+'"'+(v===o.v?' selected':'')+'>'+esc(X.t('v_'+v))+'</option>').join('')+'</select>'+
+   '<label>Time control</label><div class="ch-grid" id="chT">'+TCS.map((c,k)=>'<button type="button" data-k="'+k+'" class="'+(k===o.t?'on':'')+'">'+esc(tcl(c[0],c[1]))+'<small>'+c[2]+'</small></button>').join('')+'</div>'+
+   '<label>Mode</label><div class="ch-grid two" id="chM"><button type="button" data-r="1" class="'+(o.r?'on':'')+'"'+(o.v!=='std'?' disabled':'')+'>Rated</button><button type="button" data-r="0" class="'+(o.r?'':'on')+'">Casual</button></div>'+
+   (o.v!=='std'?'<div style="font:600 12px sans-serif;color:#989795;margin-top:6px">Variant games are casual.</div>':'')+
+   '<button type="button" class="sx-btn" id="chGo">Send challenge</button></div>';
+  $('.og-x',el).onclick=()=>el.remove();
+  $('#chV',el).onchange=e=>{o.v=e.target.value;paint()};
+  $('#chT',el).onclick=e=>{const b=e.target.closest('button');if(b){o.t=+b.dataset.k;paint()}};
+  $('#chM',el).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){o.r=b.dataset.r==='1';paint()}};
+  $('#chGo',el).onclick=()=>send(p,{v:o.v,b:TCS[o.t][0],i:TCS[o.t][1],rated:!!o.r&&o.v==='std'},el);
+ };
+ el.onclick=e=>{if(e.target===el)el.remove()};
+ paint();document.body.appendChild(el);
+}
+async function send(p,o,dlg){
+ const m=me(),btn=$('#chGo',dlg);btn.disabled=true;btn.textContent='Sending…';
+ try{
+  if(await inMatch())throw{msg:'Finish your current game first'};
+  try{localStorage.setItem('cs_chal',JSON.stringify({v:o.v,t:TCS.findIndex(c=>c[0]===o.b&&c[1]===o.i),r:o.rated?1:0}))}catch(e){}
+  const f=await fb(),F=f.F,ref=F.doc(f.db,'challenges',m.uid+'_'+p.uid);
+  try{await F.deleteDoc(ref)}catch(e){}
+  await F.setDoc(ref,{from:m.uid,to:p.uid,fromName:m.username,fromAvatar:m.avatar||'🙂',toName:p.username,rated:o.rated,v:o.v,b:o.b,i:o.i,status:'offer',at:Date.now(),ts:F.serverTimestamp()});
+  dlg.remove();watch(p,o,ref,F);
+ }catch(e){btn.disabled=false;btn.textContent='Send challenge';X.toast(e&&e.msg?e.msg:'Could not send the challenge')}
+}
+function watch(p,o,ref,F){
+ clearWait();
+ const w=document.createElement('div');w.id='chWait';
+ w.innerHTML='<div><b translate="no" class="notranslate">'+esc(p.username)+'</b> · waiting for an answer…<small>'+esc(label(o))+'</small></div><button class="sx-btn g s" id="chCancel">Cancel</button>';
+ document.body.appendChild(w);
+ const t0=Date.now();wait={ref,F,p};
+ const end=async(status,msg)=>{const r=wait&&wait.ref;clearWait();if(msg)X.toast(msg);if(status&&r){try{await F.updateDoc(r,{status})}catch(e){}}};
+ $('#chCancel',w).onclick=()=>end('cancelled');
+ wait.tm=setInterval(()=>{if(Date.now()-t0>LIFE+2000)end('cancelled',p.username+' did not respond')},1000);
+ wait.unsub=F.onSnapshot(ref,sn=>{
+  if(!wait)return;const d=sn.data();if(!d)return;
+  if(d.status==='accepted'&&d.game){const g=d.game;clearWait();F.deleteDoc(ref).catch(()=>{});snd('notify');location.hash='#/game/'+g}
+  else if(d.status==='declined'){clearWait();F.deleteDoc(ref).catch(()=>{});X.toast(p.username+' declined your challenge')}
+ },()=>{});
+}
+
+/* ---------- receiving ---------- */
+let unsub=null,OFF=[],busy=false,shown=null,tick=0;
+const seen={};
+function hideBan(){const b=document.getElementById('chBan');if(b)b.remove();shown=null}
+async function decline(c){hideBan();OFF=OFF.filter(x=>x.id!==c.id);try{const f=await fb();await f.F.updateDoc(f.F.doc(f.db,'challenges',c.id),{status:'declined'})}catch(e){}refresh()}
+async function accept(c){
+ const m=me();if(!m||X.banned())return;
+ const btn=document.getElementById('chY');if(btn)btn.disabled=true;
+ let gid=null,f;
+ try{
+  if(await inMatch())throw{msg:'Finish your current game first'};
+  f=await fb();const F=f.F,db=f.db,cref=F.doc(db,'challenges',c.id),cs=await F.getDoc(cref);
+  const d=cs.exists()?cs.data():null;if(!d||d.status!=='offer'||Date.now()-tsOf(d)>LIFE+5000)throw{msg:'That challenge has expired'};
+  const[a,b]=await Promise.all([F.getDoc(F.doc(db,'users',m.uid)),F.getDoc(F.doc(db,'users',d.from))]);
+  if(!a.exists()||!b.exists())throw{code:'gen'};
+  const A=a.data(),B=b.data(),meW=Math.random()<.5,wU=meW?m.uid:d.from,bU=meW?d.from:m.uid,WD=meW?A:B,BD=meW?B:A,v=d.v||'std',base=d.b*1000;
+  gid=m.uid.slice(0,6)+d.from.slice(0,6)+Date.now().toString(36);
+  await F.setDoc(F.doc(db,'games',gid),{status:'pending',creator:m.uid,users:[m.uid,d.from],players:{w:wU,b:bU},names:{w:WD.username,b:BD.username},avatars:{w:WD.avatar||'🙂',b:BD.avatar||'🙂'},
+   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rated:!!d.rated&&v==='std',variant:v,start:v==='960'?Rules.gen960():'',base:d.b,inc:d.i,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
+  await F.updateDoc(F.doc(db,'games',gid),{status:'active',live:[m.uid,d.from],ts:F.serverTimestamp()});
+  await F.updateDoc(cref,{status:'accepted',game:gid});
+ }catch(e){
+  if(gid&&f){try{await f.F.deleteDoc(f.F.doc(f.db,'games',gid))}catch(_){}}
+  X.toast(e&&e.msg?e.msg:'Could not start the game');hideBan();OFF=OFF.filter(x=>x.id!==c.id);refresh();return}
+ hideBan();OFF=[];location.hash='#/game/'+gid;
+}
+async function refresh(){
+ if(busy)return;busy=true;
+ try{
+  const now=Date.now();OFF=OFF.filter(c=>now-tsOf(c)<LIFE);
+  const c=OFF[0];
+  if(!c||!me()||X.banned()){hideBan();return}
+  if(await inMatch()){hideBan();return}
+  if(shown===c.id&&document.getElementById('chBan'))return;
+  hideBan();shown=c.id;
+  const b=document.createElement('div');b.id='chBan';
+  b.innerHTML='<div class="ch-t"><b translate="no" class="notranslate">'+esc(c.fromName)+'</b> challenges you<small>'+esc(label(c))+'</small></div><div class="ch-b"><button class="sx-btn s" id="chY">Accept</button><button class="sx-btn g s" id="chN">Decline</button></div><div class="ch-tm"></div>';
+  document.body.appendChild(b);$('#chY',b).onclick=()=>accept(c);$('#chN',b).onclick=()=>decline(c);
+  if(!seen[c.id]){seen[c.id]=1;snd('notify')}
+ }finally{busy=false}
+}
+function start(){
+ const m=me();if(unsub||!m)return;
+ fb().then(f=>{
+  if(unsub||!me())return;const F=f.F;
+  unsub=F.onSnapshot(F.query(F.collection(f.db,'challenges'),F.where('to','==',m.uid),F.where('status','==','offer')),sn=>{
+   OFF=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>tsOf(b)-tsOf(a));refresh()},()=>{});
+  tick=setInterval(()=>{if(OFF.length||document.getElementById('chBan'))refresh()},2000);
+ }).catch(()=>{});
+}
+function stop(){if(unsub){try{unsub()}catch(e){}unsub=null}clearInterval(tick);OFF=[];hideBan();clearWait()}
+const hs=X.hooks.start,hp=X.hooks.stop;
+X.hooks.start=()=>{if(hs)hs();start()};
+X.hooks.stop=()=>{if(hp)hp();stop()};
+if(me())start();
+window.addEventListener('hashchange',()=>{if(OFF.length)setTimeout(refresh,300)});
+X.challenge={open};
 })();
 </script>
 
