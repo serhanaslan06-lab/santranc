@@ -580,6 +580,8 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
 .hm-app[hidden]{display:none}.hm-app img{width:52px;height:52px;border-radius:12px;flex:none}.hm-app .ha-t{flex:1;min-width:180px}.hm-app .ha-t b{display:block;font-size:17px}.hm-app .ha-t small{display:block;color:#b9b8b6;margin-top:2px;font-size:13px;line-height:1.35}
 .hm-app .ha-b{display:flex;gap:8px;margin-left:auto}.hm-app.low{border-color:rgba(255,255,255,.12);box-shadow:none;padding:10px 14px}.hm-app.low img{width:38px;height:38px}.hm-app.low .ha-t b{font-size:15px}.hm-app.low .ha-t small{display:none}
 @media(max-width:600px){.hm-app .ha-b{width:100%}.hm-app .ha-b .sx-btn{flex:1}}
+#ogRm{position:fixed;left:50%;top:calc(var(--hh,54px) + 10px);transform:translateX(-50%);z-index:520;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;background:var(--boxc,#262421);color:#fff;border:2px solid var(--green);border-radius:14px;padding:12px 16px;box-shadow:0 10px 36px rgba(0,0,0,.6);width:max-content;max-width:calc(100vw - 20px)}
+#ogRm .rm-b{display:flex;gap:8px}
 .og-ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.og-ctl .sx-btn span{display:inline}
 /* ===== phones: bot + online game screens fit the screen exactly, no scrolling ===== */
 @media(max-width:900px) and (not ((orientation:landscape) and (max-height:520px))){
@@ -4489,7 +4491,7 @@ X.leave.online=()=>{liveStop();if(sch&&!sch.failed)stopSearch(false);else sch=nu
 let G=null;
 X.isPlaying=()=>{try{return !!(G&&G.doc&&G.doc.status==='active'&&!G.over)}catch(e){return false}};
 function resetG(){Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
-X.leave.game=()=>{document.body.classList.remove('gcsheet','gcun');resetG();const m=$('#ogModal');if(m)m.remove()};
+X.leave.game=()=>{{const b=document.getElementById('ogRm');if(b)b.remove()}document.body.classList.remove('gcsheet','gcun');resetG();const m=$('#ogModal');if(m)m.remove()};
 
 X.R.game=async(id)=>{
  const me=X.me();if(!me)return;
@@ -4600,6 +4602,7 @@ function onDoc(snap){
  if(changed){if(!(G.view>=0&&G.view<G.hist.length-2))G.view=-1;if(sound&&prevN>=0)sndMove(sound[0],sound[1],sound[2])}
  paintAll();
  if(d.status==='done'&&!G.over){G.over=true;onOver()}
+ if(d.status==='done')rmWatch();
 }
 function viewIdx(){return G.view<0?G.hist.length-1:G.view}
 function paintAll(){paintBars();paintBoard();paintMoves();paintCtl();paintMsg()}
@@ -4688,9 +4691,49 @@ function resText(d){
 }
 const OIS=p=>'<svg class="og-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const OI={flag:OIS('<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>'),draw:OIS('<path d="M5 12h14M12 5v14"/><circle cx="12" cy="12" r="9"/>'),x:OIS('<path d="M6 6l12 12M18 6L6 18"/>'),play:OIS('<path d="M7 4l13 8-13 8z"/>')};
+const rmState=d=>{const rm=d&&d.rematch,me=X.me();if(!rm||!me)return'none';if(rm.status==='declined')return'declined';if(rm.status==='accepted')return'accepted';return rm.from===me.uid?'sent':'incoming'};
+const RM_L={none:'Rematch',sent:'Rematch sent\u2026',incoming:'Accept rematch',declined:'Rematch declined',accepted:'Starting\u2026'};
+async function rmOffer(){const d=G&&G.doc;if(!d||d.status!=='done'||d.reason==='aborted'||X.banned())return;const me=X.me();
+ try{const f=await fb();await f.F.updateDoc(f.F.doc(f.db,'games',G.id),{rematch:{from:me.uid,status:'offer',at:Date.now()}})}catch(e){X.toast(X.errText?X.errText(X.wrap(e)):'Could not send the rematch request')}}
+async function rmDecline(){const d=G&&G.doc;if(!d||!d.rematch)return;try{const f=await fb();await f.F.updateDoc(f.F.doc(f.db,'games',G.id),{rematch:{from:d.rematch.from,status:'declined'}})}catch(e){}rmBanner()}
+async function rmAccept(){
+ const d=G&&G.doc,me=X.me();if(!d||!d.rematch||d.rematch.status!=='offer'||X.banned())return;
+ const oldId=G.id,oppU=d.users.find(u=>u!==me.uid);let f,gid;
+ try{
+  f=await fb();const F=f.F,db=f.db;
+  const[a,b]=await Promise.all([F.getDoc(F.doc(db,'users',me.uid)),F.getDoc(F.doc(db,'users',oppU))]);
+  if(!a.exists()||!b.exists())throw{code:'gen'};
+  const U={[me.uid]:a.data(),[oppU]:b.data()},wU=d.players.b,bU=d.players.w,WD=U[wU],BD=U[bU],base=(d.base||0)*1000;
+  gid=me.uid.slice(0,6)+oppU.slice(0,6)+Date.now().toString(36);
+  await F.setDoc(F.doc(db,'games',gid),{status:'pending',creator:me.uid,users:[me.uid,oppU],players:{w:wU,b:bU},names:{w:WD.username,b:BD.username},avatars:{w:WD.avatar||'🙂',b:BD.avatar||'🙂'},
+   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rated:!!d.rated,variant:d.variant||'std',start:d.variant==='960'?Rules.gen960():'',base:d.base,inc:d.inc,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
+  await F.updateDoc(F.doc(db,'games',gid),{status:'active',live:[me.uid,oppU],ts:F.serverTimestamp()});
+  await F.updateDoc(F.doc(db,'games',oldId),{rematch:{from:d.rematch.from,status:'accepted',game:gid}});
+ }catch(e){if(gid&&f){try{await f.F.deleteDoc(f.F.doc(f.db,'games',gid))}catch(_){}}X.toast('Could not start the rematch');return}
+ rmBanner();go('#/game/'+gid);
+}
+function rmBanner(){
+ let b=document.getElementById('ogRm');const d=G&&G.doc,st=rmState(d);
+ if(!G||st!=='incoming'){if(b)b.remove();return}
+ if(b)return;
+ const nm=(d.names&&d.names[G.my==='w'?'b':'w'])||'Your opponent';
+ b=document.createElement('div');b.id='ogRm';
+ b.innerHTML='<div class="rm-t"><b translate="no" class="notranslate">'+esc(nm)+'</b> wants a rematch</div><div class="rm-b"><button class="sx-btn s" id="rmY">Accept</button><button class="sx-btn g s" id="rmN">Decline</button></div>';
+ document.body.appendChild(b);$('#rmY',b).onclick=rmAccept;$('#rmN',b).onclick=rmDecline;
+}
+function rmWatch(){
+ const d=G&&G.doc;if(!d||d.status!=='done')return;const st=rmState(d),me=X.me();
+ if(st==='incoming'&&!G.rmN){G.rmN=true;snd('notify');try{X.toast('Rematch request')}catch(e){}}
+ if(st==='accepted'&&d.rematch.from===me.uid&&d.rematch.game&&!G.rmGo){G.rmGo=true;go('#/game/'+d.rematch.game)}
+ rmBanner();
+ const m=document.getElementById('ogM6');if(m){m.textContent=RM_L[st];m.disabled=st==='sent'||st==='declined'||st==='accepted'}
+ const k=document.getElementById('ogRem');if(k){k.disabled=st==='sent'||st==='declined'||st==='accepted'}
+}
 function paintCtl(){
  const d=G.doc,c=$('#ogCtl');if(!d||!G.my)return;
- if(d.status!=='active'){c.innerHTML='<button class="sx-btn" id="ogNew">'+OI.play+'<span>'+esc(t('o_new'))+'</span></button>';$('#ogNew').onclick=()=>go('#/online');return}
+ if(d.status!=='active'){const st=rmState(d),can=d.reason!=='aborted'&&d.result!=='*';
+  c.innerHTML=(can?'<button class="sx-btn g" id="ogRem"'+(st==='sent'||st==='declined'||st==='accepted'?' disabled':'')+'>'+OI.play+'<span>'+esc(RM_L[st])+'</span></button>':'')+'<button class="sx-btn" id="ogNew">'+OI.play+'<span>'+esc(t('o_new'))+'</span></button>';
+  $('#ogNew').onclick=()=>go('#/online');const rb=$('#ogRem');if(rb)rb.onclick=()=>{if(rmState(G.doc)==='incoming')rmAccept();else rmOffer()};return}
  let h='';
  if(d.drawOffer&&d.drawOffer!==G.my)h+='<div class="og-offer"><span>'+esc(t('o_draw_in'))+'</span><button class="sx-btn s" id="ogAcc">'+esc(t('o_accept'))+'</button><button class="sx-btn g s" id="ogDec">'+esc(t('o_decline'))+'</button></div>';
  const myMoves=G.my==='w'?Math.ceil(d.n/2):Math.floor(d.n/2);
@@ -4814,11 +4857,12 @@ function onOver(){
  if(X.gameChat){X.gameChat.end(G.id)}
  const saved=X.Games?X.Games.addOnline(G):null;
  const dl=d.rated&&d.result!=='*'?d.delta[G.my]:null;
+ setTimeout(rmWatch,0);
  let m=$('#ogModal');if(m)m.remove();
  m=document.createElement('div');m.id='ogModal';m.className='og-modal';
  m.innerHTML='<div class="og-mc"><button class="og-x" aria-label="close">✕</button><h2 class="'+(draw||d.reason==='aborted'?'':won?'w':'l')+'">'+esc(title)+'</h2><p class="og-why">'+esc(resText(d))+'</p>'+
   (dl!==null?'<div class="og-rc"><span>'+esc(t('o_new_rating'))+'</span><b id="ogRC">'+(d.ratings[G.my]+dl)+'</b><em class="'+(dl>=0?'up':'dn')+'">'+(dl>=0?'+':'')+dl+'</em></div>':'')+
-  '<div class="og-srow"><button class="sx-btn" id="ogM1">'+esc(t('o_new'))+'</button><button class="sx-btn g" id="ogM2">'+esc(t('o_close'))+'</button></div>'+(saved?'<div class="og-srow"><button class="sx-btn g s" id="ogM3">🔗 '+esc(t('an_share'))+'</button><a class="sx-btn g s" id="ogM4" href="#/analysis/'+saved.id+'">📊 '+esc(t('an_t'))+'</a></div>':'')+'<div class="og-srow"><button class="sx-btn g s" id="ogM5">⚑ Report opponent</button></div></div>';
+  (d.reason!=='aborted'&&d.result!=='*'?'<div class="og-srow"><button class="sx-btn" id="ogM6">Rematch</button></div>':'')+'<div class="og-srow"><button class="sx-btn g" id="ogM1">'+esc(t('o_new'))+'</button><button class="sx-btn g" id="ogM2">'+esc(t('o_close'))+'</button></div>'+(saved?'<div class="og-srow"><button class="sx-btn g s" id="ogM3">🔗 '+esc(t('an_share'))+'</button><a class="sx-btn g s" id="ogM4" href="#/analysis/'+saved.id+'">📊 '+esc(t('an_t'))+'</a></div>':'')+'<div class="og-srow"><button class="sx-btn g s" id="ogM5">⚑ Report opponent</button></div></div>';
  document.body.appendChild(m);
  {const bh=$('#ogBoard'),old=bh&&bh.querySelector('.og-eye');if(old)old.remove();
   const eye=document.createElement('button');eye.type='button';eye.className='og-eye';eye.setAttribute('aria-label','Hide or show result');
@@ -4837,7 +4881,8 @@ function onOver(){
     if(kd&&K(lc)>=0)L.push({i:K(lc),c:rs==='checkmate'||rs==='threecheck'?'#c23b32':'#7a7876',icon:kd[0],label:kd[1]})}
    if(L.length)setTimeout(()=>{if(G.view<0)G.bd.fx(L)},350)}
   if(won&&typeof window.confetti==='function')setTimeout(()=>{try{window.confetti()}catch(e){}},500)}catch(e){}
- $('#ogM1').onclick=()=>{m.remove();go('#/online')};$('#ogM2').onclick=()=>m.remove();$('#ogM5').onclick=()=>{const o=G.my==='w'?'b':'w',uid=d.players&&d.players[o];if(uid)X.reportDialog({uid:uid,username:d.names[o]},G.id)};if($('#ogM3'))$('#ogM3').onclick=()=>X.Games.share(saved);if($('#ogM4'))$('#ogM4').onclick=()=>m.remove();
+ $('#ogM1').onclick=()=>{m.remove();go('#/online')};$('#ogM2').onclick=()=>m.remove();if($('#ogM6'))$('#ogM6').onclick=()=>{if(rmState(G.doc)==='incoming')rmAccept();else rmOffer()};
+ $('#ogM5').onclick=()=>{const o=G.my==='w'?'b':'w',uid=d.players&&d.players[o];if(uid)X.reportDialog({uid:uid,username:d.names[o]},G.id)};if($('#ogM3'))$('#ogM3').onclick=()=>X.Games.share(saved);if($('#ogM4'))$('#ogM4').onclick=()=>m.remove();
 }
 async function applyRating(d){
  G.applied=true;const me=X.me(),id=G.id;

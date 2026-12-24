@@ -212,6 +212,21 @@ service cloud.firestore {
                         && request.resource.data.diff(resource.data).affectedKeys()
                              .hasOnly(['status','result','reason','live','delta','drawOffer','finishedAt'])
                         && deltaOk())
+                      // rematch: either player offers once the game is over, the other accepts or declines
+                      || (resource.data.status == 'done'
+                        && request.resource.data.status == 'done'
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rematch'])
+                        && request.resource.data.rematch.from in resource.data.users
+                        && request.resource.data.rematch.status in ['offer', 'accepted', 'declined']
+                        && (
+                          (request.resource.data.rematch.status == 'offer'
+                            && request.resource.data.rematch.from == request.auth.uid)
+                          || (resource.data.get('rematch', null) != null
+                            && resource.data.rematch.status == 'offer'
+                            && request.resource.data.rematch.from == resource.data.rematch.from
+                            && request.auth.uid != resource.data.rematch.from
+                            && request.resource.data.rematch.status in ['accepted', 'declined'])
+                        ))
                       // draw offer / decline
                       || (resource.data.status == 'active'
                         && request.resource.data.status == 'active'
