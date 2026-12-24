@@ -139,6 +139,7 @@ input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .btn:hover:not(:disabled){filter:brightness(1.1)}.btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
 .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}.btns .btn{flex:1;white-space:nowrap}
+body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:not(.fs) .btns .btn{min-width:0;padding-left:6px;padding-right:6px;flex:1 1 0}
 .tcg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tcg .btn{padding:9px 4px;font-size:13px;border-bottom-width:3px}.tcg .btn.on{background:var(--green);border-bottom-color:var(--sxg2,#5d8a35);color:#fff}
 .tch{font-size:11px;color:#989795;text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:2px}
