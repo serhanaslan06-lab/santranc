@@ -3837,7 +3837,7 @@ R.players=(sub)=>{
 /* ----- staff page: action log + staff list (moderators and admins only) ----- */
 let STF=null;
 const stfTime=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Stats change',promote:'New rank',demote:'Rank lowered',remove:'Rank removed',report:'Report handled'};
+const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Stats change',promote:'New rank',demote:'Rank lowered',remove:'Rank removed',report:'Report handled',post:'Announcement'};
 const stfRow=x=>'<div class="stf-row t-'+esc(x.type)+'"><span class="stf-ty">'+esc(STF_T[x.type]||x.type)+'</span><div class="stf-tx"><b translate="no">'+esc(x.byName||'?')+'</b> → <b translate="no">'+esc(x.targetName||'?')+'</b>'+(x.detail?' <span class="stf-d">'+esc(x.detail)+'</span>':'')+'</div><time>'+esc(stfTime(x.at))+'</time></div>';
 function stfPaint(){
  if(!STF)return;const l=$('#stfList'),f=$('#stfFoot');if(!l)return;
@@ -3899,11 +3899,12 @@ R.staff=async()=>{
  const staff=[...modMap.entries()].sort((a,b)=>(a[1]==='admin'?0:1)-(b[1]==='admin'?0:1));
  box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>Staff</h1></div>'+
   '<div class="sx-card" style="margin-bottom:14px"><h3>Team</h3><div class="stf-team" id="stfTeam"></div></div>'+
-  '<div class="stf-tabs"><button type="button" data-tb="rep" class="on">Reports<span id="stfRc"></span></button><button type="button" data-tb="log">Logs</button></div>'+
+  '<div class="stf-tabs"><button type="button" data-tb="rep" class="on">Reports<span id="stfRc"></span></button><button type="button" data-tb="post">Announcements</button><button type="button" data-tb="log">Logs</button></div>'+
   '<div class="sx-card" id="stfPRep"><div id="stfRep"></div></div>'+
+  '<div class="sx-card" id="stfPPost" hidden></div>'+
   '<div class="sx-card" id="stfPLog" hidden><div class="pl-head" style="margin-bottom:8px"><h3 style="margin:0">Action log</h3><select class="pl-sort" id="stfF" translate="no"><option value="">All actions</option>'+Object.keys(STF_T).map(k=>'<option value="'+k+'">'+STF_T[k]+'</option>').join('')+'</select></div><p class="an-hint" style="margin-bottom:10px">Every ban, Elo change, rank change and handled report is recorded here and cannot be edited or deleted.</p><div id="stfList"></div><div class="pl-foot" id="stfFoot"></div></div></div>';
  $('#stfF').onchange=e=>{STF.f=e.target.value;stfPaint()};ddEnhance($('#stfF'));
- $$('.stf-tabs button').forEach(b=>b.onclick=()=>{$$('.stf-tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#stfPRep').hidden=b.dataset.tb!=='rep';$('#stfPLog').hidden=b.dataset.tb!=='log'});
+ $$('.stf-tabs button').forEach(b=>b.onclick=()=>{$$('.stf-tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#stfPRep').hidden=b.dataset.tb!=='rep';$('#stfPLog').hidden=b.dataset.tb!=='log';$('#stfPPost').hidden=b.dataset.tb!=='post';if(b.dataset.tb==='post'&&hooks.staffPosts)hooks.staffPosts($('#stfPPost'))});
  stfReports();
  stfLoad();
  try{const pr=await Auth.getProfiles(staff.map(x=>x[0]));if(!$('#stfTeam'))return;$('#stfTeam').innerHTML=staff.map(x=>{const p=pr[x[0]];return'<a class="stf-m" href="#/user/'+encodeURIComponent(p?p.username:'')+'"><span class="sx-av">'+avH(p)+'</span><span translate="no" class="notranslate">'+esc(p?p.username:'?')+'</span>'+modH(x[0])+'</a>'}).join('')}catch(e){}
@@ -6330,7 +6331,7 @@ function markMs(){const d=load();if(!d)return;Object.keys(d.a).forEach(k=>d.r[k]
 /* ---- everything that counts towards the bell ---- */
 const offers=()=>X.challenge&&X.challenge.offers?X.challenge.offers():[];
 const chats=()=>X.hooks.unreadList?X.hooks.unreadList():[];
-X.hooks.extra=()=>offers().length+unreadMs()+chats().length;
+X.hooks.extra=()=>offers().length+unreadMs()+chats().length+annUnread();
 function changed(){
  try{X.updateHeader()}catch(e){}
  if(X.parse().page==='notifications')try{X.R.notifications()}catch(e){}
@@ -6343,6 +6344,7 @@ X.hooks.noteTop=()=>{
  if(perm==='default')h+='<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>🔔 Turn on device notifications</h3><p>Get a notification on this phone or computer for challenges, messages and friend requests while the app or browser is open in the background.</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" id="ntDev">Turn on</button></div></div></div>';
  else if(perm==='denied')h+='<div class="sx-note-item"><div style="flex:1"><h3>🔕 Device notifications are blocked</h3><p>Allow notifications for this site in your browser or phone settings to turn them on.</p></div></div>';
  const of=offers();
+ h+=ANN.map(a=>annCard(a,true)).join('');
  h+=of.map(c=>'<div class="sx-note-item un"><span class="sx-dot"></span><div style="flex:1"><h3>⚔ <span translate="no" class="notranslate u-link" data-u="'+esc(c.fromName)+'">'+esc(c.fromName)+'</span> challenges you</h3><p>'+esc((c.rated?'Rated':'Casual')+' · '+X.t('v_'+(c.v||'std'))+' · '+(c.i?(c.b/60)+' | '+c.i:(c.b/60)+' min'))+'</p><div class="sx-row" style="margin-top:10px"><button class="sx-btn s" data-chy="'+esc(c.id)+'">Accept</button><button class="sx-btn g s" data-chn="'+esc(c.id)+'">Decline</button></div></div></div>').join('');
  h+=chats().map(c=>'<a class="sx-note-item un" href="#/messages/'+encodeURIComponent(c.name)+'" style="text-decoration:none;color:inherit"><span class="sx-dot"></span><div><h3>💬 New message from <span translate="no" class="notranslate">'+esc(c.name)+'</span></h3><p>Tap to read it.</p>'+(c.at?'<time>'+esc(ago(c.at))+'</time>':'')+'</div></a>').join('');
  const d=load();
@@ -6352,10 +6354,59 @@ X.hooks.noteTop=()=>{
 };
 X.hooks.noteBind=()=>{
  const dv=$('#ntDev');if(dv)dv.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}changed()};
+ document.querySelectorAll('#pg-notifications [data-annx]').forEach(b=>b.onclick=()=>{b.disabled=true;delAnn(b.dataset.annx)});
  document.querySelectorAll('#pg-notifications [data-chy]').forEach(b=>b.onclick=()=>{const c=offers().find(x=>x.id===b.dataset.chy);if(c)X.challenge.accept(c)});
  document.querySelectorAll('#pg-notifications [data-chn]').forEach(b=>b.onclick=()=>{const c=offers().find(x=>x.id===b.dataset.chn);if(c)X.challenge.decline(c)});
  // looking at the page marks the milestones as seen
- setTimeout(()=>{if(X.parse().page==='notifications'&&unreadMs()){markMs();try{X.updateHeader()}catch(e){}}},2500);
+ setTimeout(()=>{if(X.parse().page==='notifications'&&(unreadMs()||annUnread())){markMs();markAnn();try{X.updateHeader()}catch(e){}}},2500);
+};
+/* ---- announcements: global posts by staff. They are listed on the Notifications page; posts with "notify" on also raise the badge, a toast and a device notification. ---- */
+let ANN=[],annFirst=true,annUnsub=null;
+const annKey=()=>'cs_ann_'+(me()?me().uid:'x');
+const annSeen=()=>{let v=0;try{v=+localStorage.getItem(annKey())||0}catch(e){}return Math.max(v,Date.now()-7*86400000)};
+const annUnread=()=>ANN.filter(a=>a.notify!==false&&a.at>annSeen()&&a.by!==(me()&&me().uid)).length;
+function markAnn(){const m=Math.max(0,...ANN.map(a=>a.at));try{localStorage.setItem(annKey(),String(m))}catch(e){}}
+const canDel=a=>{const u=me();return !!u&&(X.isAdmin(u.uid)||(X.isMod(u.uid)&&a.by===u.uid))};
+async function delAnn(id){try{const f=await X.loadFB();await f.F.deleteDoc(f.F.doc(f.db,'announcements',id));X.toast('Post deleted')}catch(e){X.toast('Could not delete the post')}}
+async function postAnn(title,body,notifyOn){
+ const u=me(),f=await X.loadFB(),F=f.F;
+ await F.addDoc(F.collection(f.db,'announcements'),{title,body,by:u.uid,byName:u.username,role:X.isAdmin(u.uid)?'admin':'mod',notify:!!notifyOn,at:Date.now()});
+ try{X.Auth.logAct('post',{uid:'',username:''},(notifyOn?'posted: ':'posted silently: ')+title.slice(0,120))}catch(e){}
+}
+function annStart(){
+ if(annUnsub||!me())return;
+ X.loadFB().then(f=>{
+  if(annUnsub||!me())return;const F=f.F;
+  annUnsub=F.onSnapshot(F.query(F.collection(f.db,'announcements'),F.orderBy('at','desc'),F.limit(30)),sn=>{
+   const before=new Set(ANN.map(a=>a.id));
+   ANN=sn.docs.map(d=>Object.assign({id:d.id},d.data()));
+   if(!annFirst)for(const a of ANN)if(!before.has(a.id)&&a.notify!==false&&a.by!==me().uid&&a.at>Date.now()-120000){X.toast('📢 '+a.title);notify('📢 '+a.title,a.body.slice(0,120),'ann-'+a.id,'#/notifications')}
+   annFirst=false;changed();if(X.parse().page==='staff'&&annRender)annRender();
+  },()=>{});
+ }).catch(()=>{});
+}
+const annCard=(a,del)=>'<div class="sx-note-item'+(a.notify!==false&&a.at>annSeen()&&a.by!==(me()&&me().uid)?' un':'')+'"><span class="sx-dot"></span><div style="flex:1"><h3>📢 '+esc(a.title)+'</h3><p style="white-space:pre-wrap">'+esc(a.body)+'</p><time><span translate="no" class="notranslate">'+esc(a.byName||'staff')+'</span> · '+esc(a.role==='admin'?'Admin':'Moderator')+' · '+esc(X.dateStr(a.at))+'</time>'+(del&&canDel(a)?'<div class="sx-row" style="margin-top:8px"><button class="sx-btn g s" data-annx="'+esc(a.id)+'">Delete post</button></div>':'')+'</div></div>';
+let annRender=null;
+X.hooks.staffPosts=box=>{
+ const u=me();if(!u)return;
+ annRender=()=>{
+  if(!document.body.contains(box)){annRender=null;return}
+  const keep=box.querySelector('#anT')?{t:$('#anT').value,b:$('#anB').value,n:$('#anN').checked}:{t:'',b:'',n:true};
+  box.innerHTML='<h3 style="margin:0 0 10px">New announcement</h3><p class="an-hint" style="margin-bottom:10px">Shown to every signed-in player on their Notifications page. Untick the box to post without any notification.</p>'+
+   '<input id="anT" maxlength="80" placeholder="Title" style="width:100%;margin-bottom:8px;background:var(--btnc,#3d3a37);color:#fff;border:0;border-radius:8px;padding:10px;font:700 15px sans-serif;box-sizing:border-box">'+
+   '<textarea id="anB" maxlength="600" rows="4" placeholder="Write the announcement…" style="width:100%;background:var(--btnc,#3d3a37);color:#fff;border:0;border-radius:8px;padding:10px;font:600 14px sans-serif;box-sizing:border-box;resize:vertical"></textarea>'+
+   '<label style="display:flex;gap:8px;align-items:center;margin:10px 0;font:600 14px sans-serif"><input type="checkbox" id="anN"> Send a notification (badge, pop-up and device notification)</label>'+
+   '<div class="sx-row"><button class="sx-btn" id="anGo">Publish</button></div><div class="sx-e" id="anE"></div>'+
+   '<h3 style="margin:18px 0 8px">Published posts</h3><div id="anL">'+(ANN.length?ANN.map(a=>annCard(a,true)).join(''):'<div class="sx-empty">No announcements yet.</div>')+'</div>';
+  $('#anT').value=keep.t;$('#anB').value=keep.b;$('#anN').checked=keep.n;
+  $('#anGo').onclick=async()=>{const t=$('#anT').value.trim(),b=$('#anB').value.trim(),e=$('#anE');e.textContent='';
+   if(!t||!b){e.innerHTML='<span class="bad">Write a title and a message first.</span>';return}
+   const btn=$('#anGo');btn.disabled=true;
+   try{await postAnn(t,b,$('#anN').checked);$('#anT').value='';$('#anB').value='';X.toast('Announcement published')}catch(er){e.innerHTML='<span class="bad">Could not publish. Check that the Firestore rules are published.</span>'}
+   btn.disabled=false};
+  $('#anL').onclick=e=>{const b=e.target.closest('[data-annx]');if(b){b.disabled=true;delAnn(b.dataset.annx)}};
+ };
+ annRender();
 };
 /* ---- watchers: new friend requests, plus a steady check for milestones ---- */
 let reqSeen=null;
@@ -6367,7 +6418,9 @@ function tick(){
   else for(const f of inc)if(!reqSeen.has(f.id)){reqSeen.add(f.id);const o=f.users.find(x=>x!==u.uid),nm=(f.names&&f.names[o])||'Someone';X.toast('👥 Friend request from '+nm);notify('Friend request','From '+nm,'fr-'+f.id,'#/notifications')}}catch(e){}
 }
 setInterval(tick,6000);setTimeout(tick,2500);
-const hs=X.hooks.start;X.hooks.start=()=>{if(hs)hs();reqSeen=null;setTimeout(tick,3000)};
+const hs=X.hooks.start,hp=X.hooks.stop;X.hooks.start=()=>{if(hs)hs();reqSeen=null;annFirst=true;setTimeout(tick,3000);annStart()};
+X.hooks.stop=()=>{if(hp)hp();if(annUnsub){try{annUnsub()}catch(e){}annUnsub=null}ANN=[]};
+if(me())annStart();
 if(X.challenge)X.challenge.onChange=()=>changed();
 })();
 </script>

@@ -296,7 +296,7 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly(['by','byName','type','target','targetName','detail','at'])
                     && request.resource.data.by == request.auth.uid
                     && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
-                    && request.resource.data.type in ['ban','unban','rating','stats','promote','demote','remove','report']
+                    && request.resource.data.type in ['ban','unban','rating','stats','promote','demote','remove','report','post']
                     && request.resource.data.target is string && request.resource.data.target.size() <= 60
                     && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 40
                     && request.resource.data.detail is string && request.resource.data.detail.size() <= 200
@@ -327,6 +327,24 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','handledBy','handledByName','handledAt'])
                     && request.resource.data.status in ['resolved','dismissed'];
       allow delete: if isAdmin();
+    }
+
+    // global announcements from staff: everyone signed in reads, moderators publish, admins delete any (moderators their own)
+    match /announcements/{id} {
+      allow read: if request.auth != null;
+      allow create: if isMod()
+                    && request.resource.data.keys().hasOnly(['title','body','by','byName','role','notify','at'])
+                    && request.resource.data.by == request.auth.uid
+                    && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 80
+                    && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 600
+                    && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
+                    && request.resource.data.role in ['admin','mod']
+                    && request.resource.data.notify is bool
+                    && request.resource.data.at is int
+                    && request.resource.data.at > request.time.toMillis() - 120000
+                    && request.resource.data.at < request.time.toMillis() + 120000;
+      allow update: if false;
+      allow delete: if isAdmin() || (isMod() && resource.data.by == request.auth.uid);
     }
 
     // bans: a moderator writes them, the banned player can read their own
