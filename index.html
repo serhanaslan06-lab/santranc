@@ -588,7 +588,10 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
  body.gm #pg-game .og-main{grid-column:1/-1;grid-row:1;width:var(--obs);margin:0 auto;gap:0}
  body.gm #pg-game .og-bar{width:var(--obs);height:44px}
  body.gm #pg-game .og-side{display:contents}
- body.gm #pg-game .og-hd,body.gm #pg-game #ogChatHost{display:none}
+ body.gm #pg-game .og-hd{display:none}
+ body.gm #pg-game #ogChatHost{display:block;position:fixed;left:0;right:0;bottom:var(--ctlh,90px);z-index:72}
+ body.gm #pg-game .og-chat{margin:0;border-radius:14px 14px 0 0;border:0;box-shadow:0 -6px 20px rgba(0,0,0,.45)}
+ body.gm #pg-game .og-chf{max-height:min(30dvh,220px)}
  body.gm #pg-game .og-moves{grid-column:2;grid-row:2;display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;overflow-y:hidden;min-height:0;max-height:none;height:44px;background:none;padding:0;align-items:center;font-size:18px;scrollbar-width:none}
  body.gm #pg-game .og-moves::-webkit-scrollbar{display:none}
  body.gm #pg-game .og-mr{display:flex;flex:none;align-items:center;background:none!important}
@@ -5003,6 +5006,7 @@ X.gameChat={
   const dis=X.banned();
   host.innerHTML='<div class="og-chat" id="ogChatBox"><div class="og-chh" id="ogChH"><span>💬 '+esc(t('ch_title'))+'</span><span class="dot" hidden></span><i>'+esc(t('ch_empty'))+'</i></div><div class="og-chf"></div><div class="og-chin"><input id="ogChIn" maxlength="200" autocomplete="off" placeholder="'+esc(t('ch_ph'))+'"'+(dis?' disabled':'')+'><button class="sx-btn s" id="ogChGo"'+(dis?' disabled':'')+'>'+esc(t('ch_send'))+'</button></div></div>';
   const box=$('#ogChatBox',host);
+  if(matchMedia('(max-width:900px)').matches){GC.open=false;box.classList.add('closed')}
   $('#ogChH',host).onclick=()=>{GC.open=!GC.open;box.classList.toggle('closed',!GC.open);if(GC.open){GC.unread=false;gcPaint()}};
   const inp=$('#ogChIn',host),go=async()=>{
    const v=inp.value.trim();if(!v||X.banned())return;inp.value='';
@@ -5930,9 +5934,9 @@ function fit(){
   const bs=Math.max(200,Math.min(wmax,vh-hd-rest));
   app.style.setProperty('--bs',bs+'px');app.style.paddingBottom=(foot+6)+'px';
  }else if(pg){
-  const rest=H('#ogTop')+H('#ogBot')+44+22+H('#ogCtl')+10;
+  const ctl=H('#ogCtl'),chh=document.getElementById('ogChatBox')?40:0,rest=H('#ogTop')+H('#ogBot')+44+22+ctl+chh+10;pg.style.setProperty('--ctlh',ctl+'px');
   pg.style.setProperty('--obs',Math.max(200,Math.min(wmax,vh-hd-rest))+'px');
-  const sd=pg.querySelector('.og');if(sd)sd.style.paddingBottom=H('#ogCtl')+'px';
+  const sd=pg.querySelector('.og');if(sd)sd.style.paddingBottom=(ctl+chh)+'px';
  }
 }
 {const ob=document.getElementById('optBack'),ap=document.getElementById('app');if(ob&&ap&&ob.parentElement!==ap)ap.appendChild(ob)}
