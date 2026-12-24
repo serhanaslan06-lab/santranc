@@ -5882,6 +5882,7 @@ function fit(){
   const sd=pg.querySelector('.og');if(sd)sd.style.paddingBottom=H('#ogCtl')+'px';
  }
 }
+{const ob=document.getElementById('optBack'),ap=document.getElementById('app');if(ob&&ap&&ob.parentElement!==ap)ap.appendChild(ob)}
 document.addEventListener('pointerup',()=>{
  if(!mq.matches||!isGame()||asked||document.fullscreenElement||document.body.classList.contains('fs'))return;
  asked=true;const el=document.documentElement;
