@@ -3698,7 +3698,7 @@ function modPanel(p){
  return '<div class="sx-card sx-modp" style="margin-top:14px"><h3>'+(isAdmin(me().uid)?ICO_WR:ICO_SH)+' '+esc(t('mod_tools'))+'</h3>'+(tg?'<div class="sx-modst on">'+(tier==='admin'?ICO_WR+' admin':ICO_SH+' '+esc(t('moderator')))+'</div>':'<div class="sx-modst'+(banActive(p.ban)?' on':'')+'" id="sxModSt">'+esc(banText(banActive(p.ban)?p.ban:null))+'</div>')+
   (tg?'':'<div class="sx-modr"><label for="sxBanD">'+esc(t('mod_banfor'))+'</label><input type="number" id="sxBanD" min="1" max="3650" value="1"><span>'+esc(t('mod_days'))+'</span><button class="sx-btn r s" id="sxBanGo">'+esc(t('mod_ban'))+'</button><button class="sx-btn r s" id="sxBanPerm">'+esc(t('mod_banperm'))+'</button>'+(banActive(p.ban)?'<button class="sx-btn g s" id="sxUnban">'+esc(t('mod_unban'))+'</button>':'')+'</div>')+
   rank+
-  '<div class="sx-modr"><label for="sxElo">Elo</label><input type="number" id="sxElo" min="0" max="4000" value="'+p.rating+'"><button class="sx-btn s" id="sxEloGo">'+esc(t('mod_setelo'))+'</button></div>'+'<div class="sx-e" id="sxModE"></div></div>';
+  '<div class="sx-msg" style="margin-top:12px">'+[['sxElo',t('rating'),p.rating,4000],['sxStG',t('online_games'),p.games,100000],['sxStW',t('st_wins'),p.wins,100000],['sxStL',t('st_losses'),p.losses,100000],['sxStD',t('st_draws'),p.draws,100000]].map(x=>'<label class="sx-ms"><span>'+esc(x[1])+'</span><input type="number" id="'+x[0]+'" min="0" max="'+x[3]+'" value="'+(+x[2]||0)+'"></label>').join('')+'</div><div class="sx-row" style="margin-top:12px"><button class="sx-btn s" id="sxEloGo">Save stats</button></div><div class="sx-e" id="sxModE"></div></div>';
 }
 function userCard(p){
  const m=me(),isMe=m&&p.uid===m.uid,rel=relOf(p.uid);
@@ -3741,7 +3741,7 @@ function paintUser(){
     if(r==='none'){await Auth.demote(p.uid);modMap.delete(p.uid);Auth.logAct('remove',p,'removed '+old+' rank')}
     else{await Auth.setRank(p.uid,r);modMap.set(p.uid,r);Auth.logAct(old?(r==='admin'?'promote':'demote'):'promote',p,old?old+' → '+r:'made '+r)}
     toast(t('mod_done'))})}});
-  const eg=$('#sxEloGo');if(eg)eg.onclick=()=>run(async()=>{const v=Math.round(+$('#sxElo').value);if(!(v>=0&&v<=4000))throw{code:'elo'};const old=p.rating;await Auth.setRating(p.uid,v);p.rating=v;Auth.logAct('rating',p,old+' → '+v);toast(t('mod_done'))});
+  const eg=$('#sxEloGo');if(eg)eg.onclick=()=>run(async()=>{const g=id=>Math.round(+$(id).value),v={rating:g('#sxElo'),games:g('#sxStG'),wins:g('#sxStW'),losses:g('#sxStL'),draws:g('#sxStD')};if(!(v.rating>=0&&v.rating<=4000))throw{code:'elo'};if(![v.games,v.wins,v.losses,v.draws].every(n=>n>=0&&n<=100000))throw{code:'elo'};const old={rating:p.rating,games:p.games,wins:p.wins,losses:p.losses,draws:p.draws};await Auth.setMyStats(p.uid,v);Object.assign(p,v);Auth.logAct(v.rating!==old.rating&&v.games===old.games&&v.wins===old.wins&&v.losses===old.losses&&v.draws===old.draws?'rating':'stats',p,'rating '+old.rating+' → '+v.rating+(v.games!==old.games||v.wins!==old.wins||v.losses!==old.losses||v.draws!==old.draws?', games '+v.games+', W/L/D '+v.wins+'/'+v.losses+'/'+v.draws:''));toast(t('mod_done'))});
  }
 }
 R.user=async(name)=>{
@@ -3815,7 +3815,7 @@ R.players=(sub)=>{
 /* ----- staff page: action log + staff list (moderators and admins only) ----- */
 let STF=null;
 const stfTime=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Own stats',promote:'New rank',demote:'Rank lowered',remove:'Rank removed',report:'Report handled'};
+const STF_T={ban:'Ban',unban:'Unban',rating:'Elo change',stats:'Stats change',promote:'New rank',demote:'Rank lowered',remove:'Rank removed',report:'Report handled'};
 const stfRow=x=>'<div class="stf-row t-'+esc(x.type)+'"><span class="stf-ty">'+esc(STF_T[x.type]||x.type)+'</span><div class="stf-tx"><b translate="no">'+esc(x.byName||'?')+'</b> → <b translate="no">'+esc(x.targetName||'?')+'</b>'+(x.detail?' <span class="stf-d">'+esc(x.detail)+'</span>':'')+'</div><time>'+esc(stfTime(x.at))+'</time></div>';
 function stfPaint(){
  if(!STF)return;const l=$('#stfList'),f=$('#stfFoot');if(!l)return;

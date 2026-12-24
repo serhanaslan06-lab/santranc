@@ -93,10 +93,14 @@ service cloud.firestore {
                       || (request.auth.uid == uid
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws','lastGame'])
                         && ratingUpdateOk(uid))
-                      // staff (moderators and admins) can change any player's rating
+                      // staff (moderators and admins) can change any player's rating and stats
                       || (isMod()
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating'])
-                        && request.resource.data.rating is int && request.resource.data.rating >= 0 && request.resource.data.rating <= 4000)
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws'])
+                        && request.resource.data.rating is int && request.resource.data.rating >= 0 && request.resource.data.rating <= 4000
+                        && request.resource.data.games is int && request.resource.data.games >= 0 && request.resource.data.games <= 100000
+                        && request.resource.data.wins is int && request.resource.data.wins >= 0 && request.resource.data.wins <= 100000
+                        && request.resource.data.losses is int && request.resource.data.losses >= 0 && request.resource.data.losses <= 100000
+                        && request.resource.data.draws is int && request.resource.data.draws >= 0 && request.resource.data.draws <= 100000)
                       // moderators can set their own stats (rating, games, wins, losses, draws)
                       || (isMod()
                         && request.auth.uid == uid
