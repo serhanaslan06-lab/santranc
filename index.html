@@ -520,7 +520,9 @@ details.sx-d .sx-db{padding:0 18px 16px;color:#cfcecd;font-size:15px;line-height
 .ob-rk,.ob-fl{position:absolute;font:700 11px/1 "Segoe UI",sans-serif;z-index:3;pointer-events:none}
 .ob-rk{left:3px;top:3px}.ob-fl{right:3px;bottom:2px}
 .ob-s.l .ob-rk,.ob-s.l .ob-fl{color:var(--dark,#779556)}.ob-s.d .ob-rk,.ob-s.d .ob-fl{color:var(--light,#ebecd0)}
-.ob-s.fg::after{content:'';position:absolute;inset:0;background:rgba(8,10,14,.68);z-index:3;pointer-events:none}
+.ob-fogc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:14;transition:opacity .25s}
+.ob-s.lm::before{animation:fade .25s}.ob.fogon .ob-s.lm::before{display:none}
+.ob-cp{position:absolute;pointer-events:none;z-index:5}
 .og-cap .pk{display:inline-flex;align-items:center;background:rgba(235,236,208,.32);border:0;border-radius:6px;color:#fff;padding:1px 6px 1px 2px;margin-right:4px;font-weight:700;font-size:12px;line-height:1;cursor:default;flex:none}
 .og-cap .pk .ob-p.sm{margin-right:1px;width:22px;height:22px}
 .og-cap .pk.mine{cursor:pointer;background:rgba(235,236,208,.5)}.og-cap .pk.on{background:var(--sxg);}
@@ -4164,19 +4166,46 @@ const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'�
 (()=>{let css='';for(const k in NEOS)css+='.ob-p.'+k+'{background-image:url("'+NEOS[k]+'")}';
  const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)})();
 /* ---------------- board component ---------------- */
+const PERM=(()=>{const p=[...Array(256).keys()];let s=1337;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.concat(p)})();
+const pfade=t=>t*t*t*(t*(t*6-15)+10),plerp=(a,b,t)=>a+t*(b-a);
+const pgrad=(h,x,y)=>{switch(h&3){case 0:return x+y;case 1:return-x+y;case 2:return x-y;default:return-x-y}};
+function perlin(x,y){const fx=Math.floor(x),fy=Math.floor(y),X=fx&255,Y=fy&255;x-=fx;y-=fy;const u=pfade(x),v=pfade(y),A=PERM[X]+Y,B=PERM[X+1]+Y;
+ return plerp(plerp(pgrad(PERM[A],x,y),pgrad(PERM[B],x-1,y),u),plerp(pgrad(PERM[A+1],x,y-1),pgrad(PERM[B+1],x-1,y-1),u),v)}
 function Board(host){
  host.classList.add('ob');host.innerHTML='';
  const cells=[];
  for(let k=0;k<64;k++){const d=document.createElement('div');d.className='ob-s';host.appendChild(d);cells.push(d)}
  let noAnim=false,st=null,flip=false,last=null,can=null,sel=-1,legals=[],onMove=null,drag=null,fog=null,dropSel=null;
+ /* fog of war: the same drifting Perlin-noise fog the bot board uses, eased in and out per square */
+ const FS=160,FA=new Float32Array(64),FT=new Float32Array(64);let fcv=null,fraf=0,fframe=0,fimg=null,fwas=false;
+ function fogTick(t){fraf=0;if(!fcv)return;
+  for(let k=0;k<64;k++){const d=FT[k]-FA[k];FA[k]=Math.abs(d)>.004?FA[k]+d*.16:FT[k]}
+  let any=false;for(let k=0;k<64;k++)if(FA[k]>.004){any=true;break}
+  if(!any&&!fog){fcv.style.display='none';return}
+  fcv.style.display='';fraf=requestAnimationFrame(fogTick);if((fframe++)&1)return;
+  const g=fcv.getContext('2d');if(!fimg)fimg=g.createImageData(FS,FS);const px=fimg.data,tx=t*.00014,ty=t*.00009;let o=0;
+  for(let y=0;y<FS;y++){const y0=Math.floor(y/FS*8);
+   for(let x=0;x<FS;x++,o+=4){const a=FA[y0*8+Math.floor(x/FS*8)];
+    if(a<.003){px[o+3]=0;continue}
+    const nx=x/FS*4,ny=y/FS*4;
+    let n=perlin(nx+tx,ny+ty)*.6+perlin(nx*2.1-tx*1.7+9.3,ny*2.1+ty*1.3+4.1)*.3+perlin(nx*4.3+tx*2.2+1.7,ny*4.3-ty*2+7.7)*.15;
+    n=Math.max(0,Math.min(1,.5+n*.9));
+    px[o]=96+n*140;px[o+1]=112+n*128;px[o+2]=130+n*115;px[o+3]=a*(228+n*27)}}
+  g.putImageData(fimg,0,0)}
+ function fogSync(vis){
+  if(!fcv){fcv=document.createElement('canvas');fcv.className='ob-fogc';fcv.width=fcv.height=FS;fcv.style.display='none';host.appendChild(fcv)}
+  for(let k=0;k<64;k++)FT[k]=vis&&!vis[idxAt(k)]?1:0;
+  if(vis&&!fwas)for(let k=0;k<64;k++)FA[k]=FT[k];fwas=!!vis;
+  host.classList.toggle('fogon',!!vis);
+  if(!fraf)fraf=requestAnimationFrame(fogTick)}
  const idxAt=k=>flip?63-k:k;
  function draw(){
   const chk=st&&Rules.inCheck(st,st.turn)?st.b.indexOf(st.turn+'K'):-1;
   const vis=fog&&st?Rules.visible(st,fog):null;
+  fogSync(vis);
   for(let k=0;k<64;k++){
    const i=idxAt(k),c=cells[k],r=i>>3,f=i&7,hid=!!(vis&&!vis[i]),p=st?st.b[i]:null;
    let cls='ob-s '+(((r+f)&1)?'d':'l');
-   if(hid)cls+=' fg';
    if(last&&!hid&&(i===last.f||i===last.t))cls+=' lm';
    if(i===sel)cls+=' sl';
    if(i===chk)cls+=' ck';
@@ -4241,14 +4270,28 @@ function Board(host){
   else{if(d.was){sel=-1;legals=[]}draw()}
  };
  host.addEventListener('pointerup',end);host.addEventListener('pointercancel',e=>{if(drag){drag.g.remove();drag=null;draw()}});
+ /* slide + landing bounce + capture fade + castling rook, like the bot board */
+ function animate(pst,last){
+  const w=host.clientWidth/8,DUR=240,E='cubic-bezier(.33,.9,.35,1)',el=i=>{const k=cells.findIndex(c=>+c.dataset.i===i);return k<0?null:{k,c:cells[k],p:cells[k].querySelector('.ob-p')}};
+  const off=(a,b)=>[((a.k&7)-(b.k&7))*w,((a.k>>3)-(b.k>>3))*w];
+  const slide=(f,t)=>{const A=el(f),B=el(t);if(!A||!B||!B.p)return;const[dx,dy]=off(A,B);B.p.style.zIndex=6;
+   B.p.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:DUR,easing:E});
+   setTimeout(()=>{if(B.p.isConnected)B.p.animate([{transform:'scale(.9)'},{transform:'scale(1.1)',offset:.55},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.3,1.6,.5,1)'})},DUR)};
+  const mv=pst.b[last.f],B=el(last.t);
+  if(B&&B.p){
+   const cap=pst.b[last.t]&&pst.b[last.t][0]!==mv[0]?pst.b[last.t]:(mv[1]==='P'&&!pst.b[last.t]&&(last.f&7)!==(last.t&7)?(mv[0]==='w'?'b':'w')+'P':null);
+   if(cap){const cs=mv[1]==='P'&&!pst.b[last.t]?(last.f>>3)*8+(last.t&7):last.t,C=el(cs);
+    if(C){const g=document.createElement('i');g.className='ob-p ob-cp '+cap;if(!NEOS[cap])g.textContent=GLY[cap];g.style.cssText='left:0;top:0;width:100%;height:100%;z-index:5';C.c.appendChild(g);
+     g.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.6},{opacity:0,transform:'scale(.5)'}],{duration:DUR*1.5,easing:'ease-in',fill:'forwards'});setTimeout(()=>g.remove(),DUR*1.6)}}
+   slide(last.f,last.t);
+   if(mv[1]==='K'){const R=mv[0]+'R';let src=-1,dst=-1;for(let i=0;i<64;i++){if(pst.b[i]===R&&st.b[i]!==R)src=i;if(st.b[i]===R&&pst.b[i]!==R)dst=i}
+    if(src>=0&&dst>=0&&Math.abs((last.t&7)-(last.f&7))>=2||(src>=0&&dst>=0&&pst.b[last.t]===R))slide(src,dst)}}
+ }
  return{
   set(o){const pst=st;if('st'in o)st=o.st;if('flip'in o)flip=o.flip;if('last'in o)last=o.last;if('can'in o)can=o.can;if('fog'in o)fog=o.fog;if(o.reset&&!(drag&&st===pst)){sel=-1;legals=[];dropSel=null}
    if(sel>=0&&(!st||!can||st.b[sel]==null||st.b[sel][0]!==st.turn)){sel=-1;legals=[]}
    if(dropSel!==null&&(!st||!can||can!==st.turn)){dropSel=null;legals=[]}draw();
-   if(o.anim&&last&&pst&&st!==pst&&!noAnim&&pst.b[last.f]&&!(drag&&drag.moved)){
-    const k0=cells.findIndex(c=>+c.dataset.i===last.f),k1=cells.findIndex(c=>+c.dataset.i===last.t),pe=k1>=0&&cells[k1].querySelector('.ob-p');
-    if(pe&&k0>=0){const w=host.clientWidth/8,dx=((k0&7)-(k1&7))*w,dy=((k0>>3)-(k1>>3))*w;pe.style.zIndex=6;pe.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:200,easing:'cubic-bezier(.3,.7,.3,1)'})}
-   }
+   if(o.anim&&last&&pst&&st!==pst&&!noAnim&&pst.b[last.f]&&!(drag&&drag.moved))animate(pst,last);
    noAnim=false},
   fx(list){let b=host.querySelector('.ob-fx');if(b)b.remove();if(!list||!list.length)return;
    b=document.createElement('div');b.className='ob-fx';b.style.setProperty('--bs',host.clientWidth+'px');
@@ -4647,8 +4690,8 @@ function paintBoard(){
  const i=viewIdx(),st=G.hist[i],d=G.doc;
  const live=i===G.hist.length-1&&d&&d.status==='active'&&G.my&&turnOf(d)===G.my&&!G.busy;
  G.live=!!live;
- const fog=Rules.getVariant()==='fog'&&d&&d.status==='active'&&G.my?G.my:null;
- const fwd=G.pi!=null&&i===G.pi+1&&Rules.getVariant()!=='sh'&&!fog;G.pi=i;
+ const fog=d&&d.variant==='fog'&&d.status==='active'&&G.my?G.my:null;
+ const fwd=G.pi!=null&&i===G.pi+1&&Rules.getVariant()!=='sh';G.pi=i;
  G.bd.set({st,flip:G.flip,last:i>0&&Rules.getVariant()!=='sh'?G.lasts[i-1]:null,can:live?G.my:null,fog,reset:true,anim:fwd});
  if(!(d&&d.status==='done'&&i===G.hist.length-1)&&G.bd.fx)G.bd.fx(null);
 }
