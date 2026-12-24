@@ -4139,6 +4139,12 @@ window.SX={reportDialog:reportDialog,t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth
  prefs:()=>prefs,ago:ago,wrap:wrap,errText:errText,errHtml:errHtml,toMs:toMs,pairId:pairId,applyI18n:applyI18n,addNote:addNote,
  friendships:()=>friendships,profFrom:profFrom,avH:avH,DEFAV:DEFAV,flagH:flagH,modH:modH,unm:unm,isAdmin:isAdmin,modMap:modMap,cname:cname,isMod:isMod,banned:banned,banActive:banActive,hooks:hooks,dateStr:dateStr,CC:CC,compressImage:compressImage,cropPicture:cropPicture,okPhoto:okPhoto,profCache:()=>profCache};
 
+/* any element with data-u="<username>" opens that player's profile (in a new tab while you are in a live game) */
+{const st=document.createElement('style');st.textContent='.u-link{cursor:pointer}.u-link:hover{text-decoration:underline}';document.head.appendChild(st);
+ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-u]');if(!el)return;const n=el.getAttribute('data-u');if(!n||n==='…'||n==='?')return;
+  e.preventDefault();e.stopPropagation();const url=location.href.split('#')[0]+'#/user/'+encodeURIComponent(n);
+  if(window.SX.inGame&&window.SX.inGame()){const w=window.open(url,'_blank');if(w)return}
+  location.hash='#/user/'+encodeURIComponent(n)});}
 /* ---------- logo pawn (uses the game's own piece art) ---------- */
 /* mobile: the search box opens as a bar under the button row (Search button); wide screens keep it in the banner */
 (function(){const s=$('#sxSearch'),h=$('#sxh'),pn=$('#sxpanel');if(!s||!h||!pn||!window.matchMedia)return;const mq=matchMedia('(max-width:980px)'),ls=matchMedia('(orientation:landscape) and (max-height:520px)');
@@ -4662,7 +4668,7 @@ function paintBars(){
  const a=$('#ogTop'),b=$('#ogBot');
  // when flipped manually, swap sides
  const top=G.flip?'w':'b',bot=G.flip?'b':'w';
- const pv=c=>{const uid=d.players[c],pr=G.profs&&G.profs[uid];return{name:nm(c),nameh:esc(nm(c))+X.modH(uid)+(pr?' '+X.flagH(pr.country):''),av:d.avatars[c],avh:X.avH(pr),sub:rt(c)}};
+ const pv=c=>{const uid=d.players[c],pr=G.profs&&G.profs[uid];return{name:nm(c),nameh:'<span class="u-link" data-u="'+esc(nm(c))+'">'+esc(nm(c))+'</span>'+X.modH(uid)+(pr?' '+X.flagH(pr.country):''),av:d.avatars[c],avh:X.avH(pr),sub:rt(c)}};
  setBar('ogTop',pv(top));
  setBar('ogBot',pv(bot));
  a.dataset.c=top;b.dataset.c=bot;
@@ -4769,7 +4775,7 @@ function rmBanner(){
  if(b)return;
  const nm=(d.names&&d.names[G.my==='w'?'b':'w'])||'Your opponent';
  b=document.createElement('div');b.id='ogRm';
- b.innerHTML='<div class="rm-t"><b translate="no" class="notranslate">'+esc(nm)+'</b> wants a rematch</div><div class="rm-b"><button class="sx-btn s" id="rmY">Accept</button><button class="sx-btn g s" id="rmN">Decline</button></div>';
+ b.innerHTML='<div class="rm-t"><b translate="no" class="notranslate u-link" data-u="'+esc(nm)+'">'+esc(nm)+'</b> wants a rematch</div><div class="rm-b"><button class="sx-btn s" id="rmY">Accept</button><button class="sx-btn g s" id="rmN">Decline</button></div>';
  document.body.appendChild(b);$('#rmY',b).onclick=rmAccept;$('#rmN',b).onclick=rmDecline;
 }
 function rmWatch(){
@@ -5104,7 +5110,7 @@ function gcPaint(){
  const h=GC.host;if(!h)return;
  const m=X.me();
  const feed=$('.og-chf',h);if(!feed)return;
- feed.innerHTML=GC.msgs.length?GC.msgs.map(x=>'<p class="'+(x.from===m.uid?'me':'')+'"><b>'+esc(x.from===m.uid?t('you'):GC.opp)+'</b>'+esc(x.text)+'</p>').join(''):'<p style="color:#989795">'+esc(t('ch_empty'))+'</p>';
+ feed.innerHTML=GC.msgs.length?GC.msgs.map(x=>'<p class="'+(x.from===m.uid?'me':'')+'">'+(x.from===m.uid?'<b>':'<b class="u-link" data-u="'+esc(GC.opp)+'">')+esc(x.from===m.uid?t('you'):GC.opp)+'</b>'+esc(x.text)+'</p>').join(''):'<p style="color:#989795">'+esc(t('ch_empty'))+'</p>';
  feed.scrollTop=feed.scrollHeight;
  const d=$('.og-chh .dot',h);if(d)d.hidden=!GC.unread;
  document.body.classList.toggle('gcun',!!GC.unread&&!document.body.classList.contains('gcsheet'));
@@ -6148,7 +6154,7 @@ async function send(p,o,dlg){
 function watch(p,o,ref,F){
  clearWait();
  const w=document.createElement('div');w.id='chWait';
- w.innerHTML='<div><b translate="no" class="notranslate">'+esc(p.username)+'</b> · waiting for an answer…<small>'+esc(label(o))+'</small></div><button class="sx-btn g s" id="chCancel">Cancel</button>';
+ w.innerHTML='<div><b translate="no" class="notranslate u-link" data-u="'+esc(p.username)+'">'+esc(p.username)+'</b> · waiting for an answer…<small>'+esc(label(o))+'</small></div><button class="sx-btn g s" id="chCancel">Cancel</button>';
  document.body.appendChild(w);
  const t0=Date.now();wait={ref,F,p};
  const end=async(status,msg)=>{const r=wait&&wait.ref;clearWait();if(msg)X.toast(msg);if(status&&r){try{await F.updateDoc(r,{status})}catch(e){}}};
@@ -6197,7 +6203,7 @@ async function refresh(){
   if(shown===c.id&&document.getElementById('chBan'))return;
   hideBan();shown=c.id;
   const b=document.createElement('div');b.id='chBan';
-  b.innerHTML='<div class="ch-t"><b translate="no" class="notranslate">'+esc(c.fromName)+'</b> challenges you<small>'+esc(label(c))+'</small></div><div class="ch-b"><button class="sx-btn s" id="chY">Accept</button><button class="sx-btn g s" id="chN">Decline</button></div><div class="ch-tm"></div>';
+  b.innerHTML='<div class="ch-t"><b translate="no" class="notranslate u-link" data-u="'+esc(c.fromName)+'">'+esc(c.fromName)+'</b> challenges you<small>'+esc(label(c))+'</small></div><div class="ch-b"><button class="sx-btn s" id="chY">Accept</button><button class="sx-btn g s" id="chN">Decline</button></div><div class="ch-tm"></div>';
   document.body.appendChild(b);$('#chY',b).onclick=()=>accept(c);$('#chN',b).onclick=()=>decline(c);
   if(!seen[c.id]){seen[c.id]=1;snd('notify')}
  }finally{busy=false}
