@@ -2953,7 +2953,7 @@ function fromFen(f){
  for(const ch of pp){if(ch==='/')continue;if(/\d/.test(ch)){for(let i=0;i<+ch;i++)b.push(null)}else b.push((ch===ch.toUpperCase()?'w':'b')+ch.toUpperCase())}
  return{b,turn:tn,cr:{wK:cs.includes('K')?1:0,wQ:cs.includes('Q')?1:0,bK:cs.includes('k')?1:0,bQ:cs.includes('q')?1:0},ep:ep==='-'?-1:idx(ep),hm:+hm||0,fm:+fm||1,ck:{w:0,b:0}};
 }
-return{setVariant,getVariant,start,legal,make,inCheck,uci,fromUci,san,key,status,sqn,idx,perft,fromFen,opp,gen960,visible,castleRook};
+return{setVariant,getVariant,start,legal,make,step:mk,inCheck,uci,fromUci,san,key,status,sqn,idx,perft,fromFen,opp,gen960,visible,castleRook};
 })();
 
 </script>
@@ -4282,6 +4282,29 @@ function Board(host){
   else{if(d.was){sel=-1;legals=[]}draw()}
  };
  host.addEventListener('pointerup',end);host.addEventListener('pointercancel',e=>{if(drag){drag.g.remove();drag=null;draw()}});
+ /* Shuffle Chess effect (same as the bot board): pieces and tiles squeeze, glide to their new squares and settle */
+ function shuffleFx(mb){
+  const nb=st.b,w=host.clientWidth/8,E='cubic-bezier(.65,0,.35,1)',SC=.86,MS=1300;
+  const ks=[];for(let i=0;i<64;i++)ks[i]=cells.findIndex(c=>+c.dataset.i===i);
+  const by={};for(let i=0;i<64;i++)if(mb[i])(by[mb[i]]=by[mb[i]]||[]).push(i);
+  const full=Array(64).fill(-1),used=new Set();
+  for(let j=0;j<64;j++){const p=nb[j];if(!p)continue;const L=by[p];if(L&&L.length){full[L.shift()]=j;used.add(j)}}
+  const fd=[];for(let j=0;j<64;j++)if(!used.has(j))fd.push(j);
+  for(let i=fd.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[fd[i],fd[j]]=[fd[j],fd[i]]}
+  let q=0;for(let i=0;i<64;i++)if(full[i]<0)full[i]=fd[q++];
+  for(let s=0;s<64;s++){if(!mb[s])continue;const d=full[s],c=cells[ks[d]],e=c&&c.querySelector('.ob-p');if(!e||ks[s]<0)continue;
+   const dx=((ks[s]&7)-(ks[d]&7))*w,dy=((ks[s]>>3)-(ks[d]>>3))*w;e.style.zIndex=6;
+   e.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(1)',offset:0,easing:'ease-out'},{transform:'translate('+dx+'px,'+dy+'px) scale('+SC+')',offset:.13,easing:E},{transform:'scale('+SC+')',offset:.84,easing:'cubic-bezier(.3,1.5,.5,1)'},{transform:'none',offset:1}],{duration:MS})}
+  const lc=cells.find(c=>c.classList.contains('l')),dc=cells.find(c=>c.classList.contains('d'));
+  const C=[lc?getComputedStyle(lc).backgroundColor:'',dc?getComputedStyle(dc).backgroundColor:''];
+  if(!C[0]||!C[1]||/rgba\(0, 0, 0, 0\)|transparent/.test(C[0]+C[1]))return;
+  const old=host.querySelector('.ob-tl');if(old)old.remove();
+  const L=document.createElement('div');L.className='ob-tl';L.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:none';
+  for(let s=0;s<64;s++){const d=full[s],t=document.createElement('div'),x0=ks[s]&7,y0=ks[s]>>3,x1=ks[d]&7,y1=ks[d]>>3,c0=C[((s>>3)+(s&7))&1],c1=C[((d>>3)+(d&7))&1];
+   t.style.cssText='position:absolute;width:12.5%;height:12.5%;left:'+x0*12.5+'%;top:'+y0*12.5+'%;background:'+c0;L.appendChild(t);
+   const dx=(x1-x0)*100+'%',dy=(y1-y0)*100+'%';
+   t.animate([{transform:'translate(0,0) scale(1)',backgroundColor:c0,offset:0,easing:'ease-out'},{transform:'translate(0,0) scale('+SC+')',backgroundColor:c0,offset:.13,easing:E},{transform:'translate('+dx+','+dy+') scale('+SC+')',backgroundColor:c1,offset:.84,easing:'cubic-bezier(.3,1.5,.5,1)'},{transform:'translate('+dx+','+dy+') scale(1)',backgroundColor:c1,offset:1}],{duration:MS})}
+  host.appendChild(L);setTimeout(()=>L.remove(),MS+40)}
  /* slide + landing bounce + capture fade + castling rook, like the bot board */
  function animate(pst,last){
   const w=host.clientWidth/8,DUR=240,E='cubic-bezier(.33,.9,.35,1)',el=i=>{const k=cells.findIndex(c=>+c.dataset.i===i);return k<0?null:{k,c:cells[k],p:cells[k].querySelector('.ob-p')}};
@@ -4304,6 +4327,7 @@ function Board(host){
    if(sel>=0&&(!st||!can||st.b[sel]==null||st.b[sel][0]!==st.turn)){sel=-1;legals=[]}
    if(dropSel!==null&&(!st||!can||can!==st.turn)){dropSel=null;legals=[]}draw();
    if(o.anim&&last&&pst&&st!==pst&&!noAnim&&pst.b[last.f]&&!(drag&&drag.moved))animate(pst,last);
+   if(o.shuffle&&pst)shuffleFx(o.shuffle);
    noAnim=false},
   fx(list){let b=host.querySelector('.ob-fx');if(b)b.remove();if(!list||!list.length)return;
    b=document.createElement('div');b.className='ob-fx';b.style.setProperty('--bs',host.clientWidth+'px');
@@ -4546,7 +4570,7 @@ X.leave.online=()=>{liveStop();if(sch&&!sch.failed)stopSearch(false);else sch=nu
 let G=null;
 X.inGame=()=>!!(G&&G.doc&&G.doc.status==='active'&&G.my);
 X.isPlaying=()=>{try{return !!(G&&G.doc&&G.doc.status==='active'&&!G.over)}catch(e){return false}};
-function resetG(){Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
+function resetG(){if(G){G.shPend=null}Rules.setVariant('std');if(X.gameChat)X.gameChat.stop();if(G){try{G.unsub&&G.unsub()}catch(e){}clearInterval(G.tick);clearInterval(G.wd);if(G.ghost)G.ghost.remove()}G=null}
 X.leave.game=()=>{{const b=document.getElementById('ogRm');if(b)b.remove()}document.body.classList.remove('gcsheet','gcun');resetG();const m=$('#ogModal');if(m)m.remove()};
 
 X.R.game=async(id)=>{
@@ -4701,12 +4725,22 @@ function paintCaps(){
 }
 function paintBoard(){
  const i=viewIdx(),st=G.hist[i],d=G.doc;
+ if(G.shPend&&G.shPend.i===i)return; // the move + shuffle animation is playing
+ const shMid=G.shMid&&G.shMid.i===i?G.shMid.b:null;G.shMid=null;
  const live=i===G.hist.length-1&&d&&d.status==='active'&&G.my&&turnOf(d)===G.my&&!G.busy;
  G.live=!!live;
  const fog=d&&d.variant==='fog'&&d.status==='active'&&G.my?G.my:null;
  const shuf=Rules.getVariant()==='sh'&&i>0&&st.sn===0;
- const fwd=G.pi!=null&&i===G.pi+1&&!shuf;G.pi=i;
- G.bd.set({st,flip:G.flip,last:i>0&&!shuf?G.lasts[i-1]:null,can:live?G.my:null,fog,reset:true,anim:fwd});
+ const fwd=G.pi!=null&&i===G.pi+1&&!shuf;
+ /* Shuffle Chess: show the move first, then the shuffle effect */
+ if(shuf&&!shMid&&G.pi!=null&&i===G.pi+1&&G.ucis&&G.ucis[i-1]){
+  try{const prev=G.hist[i-1],m=Rules.fromUci(prev,G.ucis[i-1]);
+   if(m){const mid=Rules.step(prev,m);G.pi=i;G.shPend={i};
+    G.bd.set({st:mid,flip:G.flip,last:G.lasts[i-1],can:null,fog:null,reset:true,anim:true});
+    const g=G;setTimeout(()=>{if(G!==g||!g.shPend||g.shPend.i!==i)return;g.shPend=null;g.shMid={i,b:mid.b};paintBoard()},760);return}}catch(e){G.shPend=null}
+ }
+ G.pi=i;
+ G.bd.set({st,flip:G.flip,last:i>0&&!shuf?G.lasts[i-1]:null,can:live?G.my:null,fog,reset:true,anim:fwd,shuffle:shMid});
  if(!(d&&d.status==='done'&&i===G.hist.length-1)&&G.bd.fx)G.bd.fx(null);
 }
 function paintMoves(){
