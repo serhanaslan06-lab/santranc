@@ -1108,7 +1108,7 @@ body.fs #evv{display:none!important}
   <div class="body" id="t-play">
    <button class="btn" id="newg" style="display:block;width:100%;margin-bottom:10px">Play</button>
    <div hidden><select id="who"><option value="w">Human (White) vs Bot</option><option value="b">Human (Black) vs Bot</option><option value="both">Human vs Human</option><option value="bots">Bot vs Bot</option></select><input type="range" id="elo" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN" min="100" max="3200" value="1200"><input type="range" id="elo2" min="100" max="3200" step="50" value="1200"><input type="number" id="eloN2" min="100" max="3200" value="1200"></div>
-   <div class="row" id="rowOpp"><span id="oppTxt"></span><a class="btn g s" href="#/bots">Change bot</a></div>
+   <div class="row" id="rowOpp"><span id="oppTxt"></span><a class="btn g s" href="#/bots">Change strength</a></div>
    <div class="tch">Time control</div>
    <div class="tcg" id="tcg"></div>
    <div class="row" id="rowCust" hidden><span>Custom</span><span><input type="number" id="tcm" min="0.1" step="0.5" value="7"> min + <input type="number" id="tci" min="0" value="2"> sec</span></div>
@@ -5124,7 +5124,7 @@ X.playBot=elo=>{
 };
 
 const TCQ=[[4,'5 min','Blitz'],[5,'10 min','Rapid'],[0,'1 min','Bullet'],[3,'3 | 2','Blitz'],[6,'15 | 10','Rapid'],[7,'30 min','Rapid']];
-const HMALL=[['online','Play online','Rated and casual games, all variants'],['bots','Play bots','40 characters plus an Elo engine'],['versus','Versus','Bot vs bot or two players on one board'],['puzzles','Puzzles','Daily and endless tactics'],['analysis','Analysis','Review any game with the engine'],['friends','Friends','Chat and challenge your friends'],['settings','Customize','Pieces, board, background, colours'],['info','Info','Rules, variants and help']];
+const HMALL=[['online','Play online','Rated and casual games, all variants'],['bots','Play bots','Play the engine at any Elo'],['versus','Versus','Bot vs bot or two players on one board'],['puzzles','Puzzles','Daily and endless tactics'],['analysis','Analysis','Review any game with the engine'],['friends','Friends','Chat and challenge your friends'],['settings','Customize','Pieces, board, background, colours'],['info','Info','Rules, variants and help']];
 X.R.home=(sub)=>{
  if(sub==='puzzles'){location.replace('#/puzzles');return}
  const u=X.me(),box=$('#pg-home');
