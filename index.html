@@ -5974,7 +5974,7 @@ setInterval(fit,300);fit();
 <script>
 /* install as an app: "Download" card on the home page (dismissing moves it lower) + service worker */
 (()=>{'use strict';
-let DEF=null,auto=false;
+let DEF=null;
 const KEY='cs_app_dismiss';
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -5999,13 +5999,6 @@ async function install(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ha]');if(!b)return;
  if(b.dataset.ha==='x'){setDismissed();const t=document.getElementById('hmAppTop'),l=document.getElementById('hmAppLow');if(t)t.innerHTML='';if(l)l.innerHTML='';upd()}
  else install()});
-/* not dismissed: the first tap on the home page opens the install dialog (browsers only allow this after a tap) */
-document.addEventListener('pointerup',e=>{
- if(auto||!DEF||dismissed()||standalone()||!/^#\/(home)?$/.test(location.hash||'#/'))return;
- if(e.target.closest('[data-ha]'))return;
- if(!matchMedia('(pointer:coarse)').matches)return;
- auto=true;install();
-},true);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;upd()});
 window.addEventListener('appinstalled',()=>{DEF=null;upd()});
 window.__pwaUpd=upd;
