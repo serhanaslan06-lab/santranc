@@ -2464,7 +2464,7 @@ en:{
  // account
  acc_signup:'Create account',acc_login:'Log in',
  demo_note:'Demo mode: accounts are saved only in this browser on this device, so you can not log in from another device yet.',
- username:'Username',email:'Email',password:'Password',password2:'Repeat password',id_label:'Username or email',
+ username:'Username',email:'Email',password:'Password',password2:'Repeat password',id_label:'Email',
  user_h:'3–16 letters, numbers or underscore.',pw_h:'At least 8 characters. Mix letters, numbers and symbols for a stronger password.',
  str_1:'Weak',str_2:'Fair',str_3:'Good',str_4:'Strong',
  agree:'I am at least 13 years old and agree to the <a href="#/info/priv">terms and privacy notice</a>.',
@@ -2543,7 +2543,7 @@ tr:{
  soon:'Yakında',
  acc_signup:'Hesap oluştur',acc_login:'Giriş yap',
  demo_note:'Demo modu: hesaplar yalnızca bu cihazdaki bu tarayıcıda saklanır, bu yüzden henüz başka bir cihazdan giriş yapamazsın.',
- username:'Kullanıcı adı',email:'E-posta',password:'Şifre',password2:'Şifre tekrar',id_label:'Kullanıcı adı veya e-posta',
+ username:'Kullanıcı adı',email:'E-posta',password:'Şifre',password2:'Şifre tekrar',id_label:'E-posta',
  user_h:'3–16 harf, rakam veya alt çizgi.',pw_h:'En az 8 karakter. Daha güçlü şifre için harf, rakam ve simge karıştır.',
  str_1:'Zayıf',str_2:'Orta',str_3:'İyi',str_4:'Güçlü',
  agree:'En az 13 yaşındayım ve <a href="#/info/priv">kullanım koşullarını ve gizlilik bildirimini</a> kabul ediyorum.',
@@ -3793,7 +3793,7 @@ R.account=(sub)=>{
   };
  }else{
   box.innerHTML='<div class="sx-wrap sx-narrow">'+demo+fl+fe0+tabs+'<form class="sx-form" id="sxF" novalidate>'+gBtn()+
-   '<div class="sx-f" data-f="id"><label for="sxI">'+t('id_label')+'</label><input id="sxI" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="sx-e"></div></div>'+
+   '<div class="sx-f" data-f="id"><label for="sxI">'+t('id_label')+'</label><input id="sxI" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"><div class="sx-e"></div></div>'+
    '<div class="sx-f" data-f="pw"><label for="sxP">'+t('password')+'</label><div class="sx-pw"><input id="sxP" type="password" autocomplete="current-password"><button type="button" class="sx-eye" aria-label="show">👁</button></div><div class="sx-e"></div></div>'+
    '<button class="sx-btn" id="sxGo" type="submit">'+t('btn_login')+'</button><div class="sx-e" id="sxFE" style="text-align:center"></div>'+
    (Auth.resetPassword?'<div class="sx-or"><button type="button" class="sx-link" id="sxForgot">'+t('forgot')+'</button></div>':'')+
@@ -3805,7 +3805,7 @@ R.account=(sub)=>{
    ev.preventDefault();const id=$('#sxI').value.trim(),pw=$('#sxP').value,fe=$('#sxFE');
    $$('.sx-f',box).forEach(f=>{f.classList.remove('bad');$('.sx-e',f).textContent=''});fe.textContent='';
    if(Date.now()<lock){fe.textContent=t('e_locked',{s:Math.ceil((lock-Date.now())/1000)});return}
-   let bad=false;if(!id){$('[data-f="id"]',box).classList.add('bad');$('[data-f="id"] .sx-e',box).textContent=t('e_required');bad=true}
+   let bad=false;if(!id){$('[data-f="id"]',box).classList.add('bad');$('[data-f="id"] .sx-e',box).textContent=t('e_required');bad=true}else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id)){$('[data-f="id"]',box).classList.add('bad');$('[data-f="id"] .sx-e',box).textContent=t('e_email');bad=true}
    if(!pw){$('[data-f="pw"]',box).classList.add('bad');$('[data-f="pw"] .sx-e',box).textContent=t('e_required');bad=true}
    if(bad)return;
    const btn=$('#sxGo');btn.disabled=true;
