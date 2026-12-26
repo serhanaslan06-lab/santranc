@@ -289,7 +289,7 @@ service cloud.firestore {
                         && request.resource.data.n <= 600
                         && request.auth.uid == (resource.data.n % 2 == 0 ? resource.data.players.w : resource.data.players.b)
                         && request.resource.data.diff(resource.data).affectedKeys()
-                             .hasOnly(['moves','n','clocks','ts','drawOffer','status','result','reason','live','delta','rdn','finishedAt'])
+                             .hasOnly(['moves','n','clocks','ts','drawOffer','takeback','status','result','reason','live','delta','rdn','finishedAt'])
                         && clocksOk()
                         && (request.resource.data.status != 'done'
                             || (scoreOk() && !(request.resource.data.reason in ['resign', 'timeout', 'abandoned', 'agreement', 'aborted']))))
@@ -316,6 +316,26 @@ service cloud.firestore {
                             && request.auth.uid != resource.data.rematch.from
                             && request.resource.data.rematch.status in ['accepted', 'declined'])
                         ))
+                      // takeback: the player who just moved asks (or cancels); the opponent accepts (the last move is removed) or declines
+                      || (resource.data.status == 'active'
+                        && request.resource.data.status == 'active'
+                        && request.resource.data.n == resource.data.n
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['takeback'])
+                        && (request.resource.data.takeback == null
+                            || (request.resource.data.takeback == request.auth.uid
+                                && resource.data.n >= 1
+                                && request.auth.uid == (resource.data.n % 2 == 1 ? resource.data.players.w : resource.data.players.b))))
+                      || (resource.data.status == 'active'
+                        && request.resource.data.status == 'active'
+                        && resource.data.n >= 1
+                        && resource.data.get('takeback', null) == (resource.data.n % 2 == 1 ? resource.data.players.w : resource.data.players.b)
+                        && request.auth.uid != resource.data.takeback
+                        && request.resource.data.n == resource.data.n - 1
+                        && request.resource.data.moves.size() == request.resource.data.n
+                        && request.resource.data.moves == resource.data.moves[0:resource.data.n - 1]
+                        && request.resource.data.takeback == null
+                        && request.resource.data.get('tbn', 0) == resource.data.get('tbn', 0) + 1
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['moves','n','takeback','tbn']))
                       // draw offer / decline
                       || (resource.data.status == 'active'
                         && request.resource.data.status == 'active'
