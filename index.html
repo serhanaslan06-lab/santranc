@@ -1320,6 +1320,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
     <div class="acc" id="rtRow" style="margin-top:6px"><div><span>Game rating</span><b id="rtW">–</b></div><div><span>Game rating</span><b id="rtB">–</b></div></div>
     <div class="cls" id="clsT"></div>
     <div class="row an-nav" style="justify-content:center"><button class="btn g s" id="aFirst">⏮</button><button class="btn g s" id="aPrev">◀</button><button class="btn g s" id="aNext">▶</button><button class="btn g s" id="aLast">⏭</button></div>
+    <div class="btns"><button class="btn g" id="anQuiz">Review my mistakes</button></div>
     <div class="small" id="anNote" style="text-align:center"></div>
    </div>
    <div class="small" id="anHint">Play a game (or a few moves), then analyze it. Moves are rated by Stockfish.</div>
@@ -1332,13 +1333,16 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="btns"><button class="btn g" id="rnd">🎲 Random legal position</button></div>
    <div class="btns"><button class="btn g" id="swap">⇄ Swap white &amp; black</button><button class="btn g" id="sflip">Flip board</button></div>
    <div id="err" hidden></div>
+   <div class="row"><span>Endgame practice</span><select id="egSel"><option value="">Choose…</option><option value="8/8/8/4k3/8/8/3Q4/4K3">King + Queen vs King</option><option value="8/8/8/4k3/8/8/3R4/4K3">King + Rook vs King</option><option value="8/8/8/4k3/8/8/3BB3/4K3">Two Bishops vs King</option><option value="8/8/8/4k3/8/8/3BN3/4K3">Bishop + Knight vs King</option><option value="8/8/8/4k3/8/4K3/4P3/8">King + Pawn vs King</option><option value="1K1k4/1P6/8/8/8/8/r7/2R5">Lucena position</option><option value="8/8/8/8/8/5k2/6p1/5K2">Defend: K vs K + pawn (as White)</option></select></div>
    <button class="btn" id="start">Start game from this position</button>
    <div class="small">Each side needs exactly one king. Castling works when a king and rook are on their original squares. Custom pieces switch the bot to the built-in engine (Stockfish only knows standard chess).</div>
   </div>
   <div class="body" id="t-puzzle" hidden>
    <div class="row"><span>Puzzle</span><select id="pzN"><option value="1">Mate in 1</option><option value="2">Mate in 2</option><option value="3">Mate in 3</option></select></div>
    <div class="small">White to move. Checkmate Black within the number of moves. Any move is allowed and Black always defends with its best move. If it escapes you can take your move back or retry.</div>
+   <div class="row"><span>Theme</span><select id="pzTh"><option value="">Any</option><option value="Queen mate">Queen mate</option><option value="Rook mate">Rook mate</option><option value="Knight mate">Knight mate</option><option value="Bishop mate">Bishop mate</option><option value="Pawn mate">Pawn mate</option><option value="Back-rank mate">Back-rank mate</option><option value="Smothered mate">Smothered mate</option><option value="Sacrifice">Sacrifice (mate in 2-3)</option><option value="Quiet move">Quiet move (mate in 2-3)</option></select></div>
    <div id="pzMsg" class="pzm">White to move</div>
+   <div id="pzRate" class="small" style="margin:4px 0 8px"></div>
    <button class="btn" id="pzNew" style="display:block;width:100%">New puzzle</button>
    <button class="btn g" id="pzUndo" style="display:block;width:100%">Undo</button>
    <button class="btn g" id="pzRetry" style="display:block;width:100%">Retry</button>
@@ -1894,8 +1898,8 @@ function checkFx(ns,delay){if(FOG||!inCheck(ns,ns.turn))return;const k=ns.b.inde
   if(e){e.classList.add('wob');setTimeout(()=>e.classList.remove('wob'),900)}sfx&&0},delay)}
 function doMove(m,instant,ms){const s=game.s,mover=s.turn;
  if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;if(!P.failed)P.left--;
-  if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved';try{if(window.SX&&SX.puzzleSolved)SX.puzzleSolved(P)}catch(x){}}
-  else if(P.failed||P.left<=0){P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
+  if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved';if(!P.failed&&!P.shown)pzRate(true);else if(!P.rated)P.rated=true;try{if(window.SX&&SX.puzzleSolved)SX.puzzleSolved(P)}catch(x){}}
+  else if(P.failed||P.left<=0){if(!P.failed)pzRate(false);P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
    setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
  let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
@@ -2409,6 +2413,27 @@ function sanMove(s,tok){tok=tok.replace(/[+#x!?]/g,'');const ms=legal(s);
  return ms.find(m=>{if(m.cs)return false;const p=s.b[m.f],L=p[1]=='P'?'':p[1],d=sqn(m.t),pr=m.pr?'='+m.pr:'',f=FILES[m.f&7],r=String(8-(m.f>>3));
   const cap=s.b[m.t]||m.ep,base=p[1]=='P'?(cap?[f+d]:[d]):[L+d,L+f+d,L+r+d,L+f+r+d];return base.some(x=>x+pr==tok||(!pr&&x==tok))})||null}
 let BOOK=null;
+
+/* ---------- review my mistakes: find the better move ---------- */
+function quizMistakes(){if(!an||!game)return;const side=(game.human=='w'||game.human=='b')?game.human:null,items=[];
+ for(let i=1;i<=game.hist.length;i++){const c=an.cls[i-1],h=game.hist[i-1];if(['mistake','blunder','miss'].includes(c)&&(!side||h.col==side)){const bs=an.pos[i-1]&&an.pos[i-1].best;if(bs)items.push({s:posAt(i-1),col:h.col,best:bs,san:h.san,cls:c,n:Math.ceil(i/2)})}}
+ if(!items.length){try{SX.toast('No mistakes to review. Nice game!')}catch(e){}return}
+ let k=0,ok=0,from=null,tries=0;const o=document.createElement('div');o.id='qzOv';o.style.cssText='position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:12px';document.body.appendChild(o);
+ const W='min(86vw,60vh,440px)';
+ const draw=()=>{const it=items[k];if(!it){o.innerHTML='<div class="qzc"><h3 style="margin:0 0 8px">Done!</h3><p>You found '+ok+' of '+items.length+' better moves.</p><button class="sx-btn s" id="qzX" type="button">Close</button></div>';st();$('qzX').onclick=()=>o.remove();return}
+  const fl=it.col=='b';let h='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const rr=fl?7-r:r,cc=fl?7-c:c,i=rr*8+cc,p=it.s.b[i],dark=(rr+cc)%2==1,isF=from===i;
+   h+='<div data-i="'+i+'" style="background:'+(isF?'#e8c33a':dark?'var(--dark,#779556)':'var(--light,#ebecd0)')+';position:relative">'+(p?'<div class="qzp">'+ph(p)+'</div>':'')+'</div>'}
+  o.innerHTML='<div class="qzc"><h3 style="margin:0 0 4px">Find a better move ('+(k+1)+'/'+items.length+')</h3><div style="opacity:.8;margin-bottom:8px">Move '+it.n+': you played '+esc(it.san)+' ('+it.cls+'). '+(it.col=='w'?'White':'Black')+' to move.</div><div id="qzB" style="display:grid;grid-template-columns:repeat(8,1fr);width:'+W+';height:'+W+';border-radius:8px;overflow:hidden">'+h+'</div><div id="qzM" style="min-height:24px;margin:8px 0;font-weight:700"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="sx-btn g s" id="qzSk" type="button">Show / skip</button><button class="sx-btn g s" id="qzX" type="button">Close</button></div></div>';st();
+  $('qzX').onclick=()=>o.remove();$('qzSk').onclick=()=>{show(it);setTimeout(()=>{k++;from=null;tries=0;draw()},1600)};
+  $('qzB').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.dataset.i,p=it.s.b[i];
+   if(from==null){if(p&&p[0]==it.col){from=i;draw()}return}
+   if(i===from){from=null;draw();return}if(p&&p[0]==it.col){from=i;draw();return}
+   const b=it.best;if(from==b.f&&i==b.t){ok+=tries==0?1:0;$('qzM').textContent='Correct!';$('qzM').style.color='var(--green,#81b64c)';setTimeout(()=>{k++;from=null;tries=0;draw()},900)}
+   else{tries++;from=null;if(tries>=2){show(it);setTimeout(()=>{k++;tries=0;draw()},1600)}else{draw();$('qzM').textContent='Not quite, try once more.';$('qzM').style.color='#e05a4f'}}}};
+ const show=it=>{const b=it.best,m=$('qzM');if(m){m.textContent='Better was '+['a','b','c','d','e','f','g','h'][b.f&7]+(8-(b.f>>3))+' to '+['a','b','c','d','e','f','g','h'][b.t&7]+(8-(b.t>>3));m.style.color=''}};
+ const st=()=>{if(document.getElementById('qzCss'))return;const c=document.createElement('style');c.id='qzCss';c.textContent='#qzOv .qzc{background:var(--boxc,#262421);color:inherit;border:1px solid rgba(var(--accrgb,128,128,128),.5);border-radius:16px;padding:16px;max-width:96vw}#qzOv .qzp{position:absolute;inset:0}#qzOv .qzp .pp{display:block;width:100%;height:100%}#qzB>div{cursor:pointer}';document.head.appendChild(c)};
+ draw()}
+$('anQuiz').onclick=quizMistakes;
 function bookSet(){if(BOOK)return BOOK;BOOK=new Set();
  for(const line of BOOK_LINES){let st=newState(std(),'w');const seq=[];for(const tok of line.split(' ')){const m=sanMove(st,tok);if(!m)break;seq.push(uci(m));BOOK.add(seq.join(' '));st=apply(st,m)}}return BOOK}
 async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v=='960'))return;
@@ -2539,6 +2564,8 @@ $('swap').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++){const 
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
+$('egSel').onchange=()=>{const f=$('egSel').value;if(!f)return;const b=[];for(const row of f.split('/'))for(const ch of row){if(/\d/.test(ch))for(let k=0;k<+ch;k++)b.push(null);else b.push((ch===ch.toUpperCase()?'w':'b')+ch.toUpperCase())}
+ if(b.length!=64)return;const defend=/Defend/.test($('egSel').selectedOptions[0].textContent);setup=b;setupTurn='w';$('stm').value='w';syncPieces(setup);updSetup();if(!$('start').disabled)$('start').click();$('egSel').value=''};
 $('start').onclick=()=>{if(setupErr()){updSetup();return}showTab('play');playNow()};
 function playNow(){rollSide();newGame();game.started=true;game.idle=false;render();maybeBot();armIdle()}
 $('newg').onclick=playNow;
@@ -2851,6 +2878,15 @@ function retroStep(s,mover){const opp=mover=='w'?'b':'w',c=[];
    const b=s.b.slice();b[f]=pc;b[t]=null;const ps=newState(b,mover);if(inCheck(ps,opp))continue;
    if(legal(ps).some(m=>m.f==f&&m.t==t&&!m.pr&&!m.cs&&!m.ep))c.push(ps)}}
  return c.length?c[Math.random()*c.length|0]:null}
+const PR={get:()=>{try{return +localStorage.getItem('cp_prat')||800}catch(e){return 800}},set:v=>{try{localStorage.setItem('cp_prat',String(Math.round(v)))}catch(e){}}};
+function pzShowRate(d){const e=$('pzRate');if(!e)return;const P=game&&game.puzzle;e.textContent='Puzzle rating '+PR.get()+(d?' ('+(d>0?'+':'')+d+')':'')+(P&&P.theme?' · Theme: '+P.theme:'')}
+function pzRate(solved){const P=game&&game.puzzle;if(!P||P.rated||P.loading)return;P.rated=true;const r=PR.get(),dif=600+P.n*300,E=1/(1+Math.pow(10,(dif-r)/400)),d=solved?Math.round(32*(1-E)):-Math.round(32*E);PR.set(Math.max(100,r+d));pzShowRate(d)}
+function pzTheme(b,sols,N){try{const q=newState(b,'w'),m=sols[0];if(N==1){const pc=q.b[m.f][1],s2=apply(q,m),bk=s2.b.indexOf('bK'),kr=bk>>3,kc=bk&7;
+   let around=0,free=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=kr+dr,cc=kc+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const x=s2.b[rr*8+cc];if(x&&x[0]=='b')around++;else free++}
+   if(pc=='N'&&free==0&&around>=3)return'Smothered mate';if(kr==0&&(pc=='R'||pc=='Q')&&(m.t>>3)==0)return'Back-rank mate';
+   return({Q:'Queen mate',R:'Rook mate',N:'Knight mate',B:'Bishop mate',P:'Pawn mate'})[pc]||''}
+  const s2=apply(q,m),chk=inCheck(s2,'b'),cap=!!q.b[m.t];if(!chk&&!cap)return'Quiet move';
+  const atk=legal(s2).some(x=>x.t==m.t);if(atk&&!cap)return'Sacrifice';return chk?'Checks first':''}catch(e){return''}}
 function* puzzleGen(N){const sv=[VAR,FOG,CF];VAR='std';FOG=false;CF={kf:4,qr:0,kr:7};const t0=Date.now(),lim=N==1?7000:9000;let out=null,fb=null;
  try{for(let it=0;it<20000&&!out&&Date.now()-t0<lim;it++){let s=newState(std(),'w');
   for(let p=0;p<64&&!out;p++){const lm=legal(s);if(!lm.length)break;const caps=lm.filter(x=>s.b[x.t]);const m=(caps.length&&Math.random()<.3)?caps[Math.random()*caps.length|0]:lm[Math.random()*lm.length|0];s=apply(s,m);yield s.b;
@@ -2873,7 +2909,7 @@ function pzNewGame(b){const sv=[$('who').value,$('variant').value,$('illegal').c
 function pzBusy(on){pzLoad=on;for(const id of['pzNew','pzRetry','pzUndo','pzSol','pzN'])$(id).disabled=on;const o=$('idleov');o.classList.toggle('ld',on);
  if(on)o.innerHTML='<div class="ldt">Loading<span>.</span><span>.</span><span>.</span></div>';else o.innerHTML='';render()}
 function cancelPz(){if(pzGen){try{pzGen.return()}catch(x){}pzGen=null}if(pzLoad)pzBusy(false)}
-function startPuzzle(){cancelPz();const N=+$('pzN').value||1,e=$('pzMsg');e.className='pzm';e.textContent='Loading puzzle...';
+function startPuzzle(tryN){tryN=typeof tryN=='number'?tryN:0;cancelPz();const N=+$('pzN').value||1,e=$('pzMsg');e.className='pzm';e.textContent=tryN?'Looking for a '+$('pzTh').value+' puzzle…':'Loading puzzle...';
  pzNewGame(std());game.puzzle={loading:1,sols:[],left:N,n:N,tries:0};game.idle=false;game.started=true;setFlip(false);clearTimeout(idleT);pzBusy(true);
  const g=game,gen=puzzleGen(N);pzGen=gen;let last=0,shown=null;
  (function step(){if(pzGen!==gen||g!==game)return;const t=performance.now();let r;
@@ -2881,9 +2917,10 @@ function startPuzzle(){cancelPz();const N=+$('pzN').value||1,e=$('pzMsg');e.clas
   if(!r.done){const now=performance.now();if(r.value&&now-last>110){last=now;try{syncPieces(r.value);$('pcs').querySelectorAll('.pe').forEach(el=>{el.style.animation='none'})}catch(x){}}setTimeout(step,0);return}
   pzGen=null;const P=r.value;
   if(!P){pzBusy(false);pzNewGame(std());game.idle=true;game.started=false;game.puzzle=null;render();e.className='pzm bad';e.textContent='Could not find a mate in '+N+' - press New puzzle';return}
+  const th=pzTheme(P.b,P.sols,N),want=$('pzTh').value;if(want&&th!==want&&tryN<5&&((N==1)==/mate$/.test(want))){setTimeout(()=>startPuzzle(tryN+1),0);return}
   pzBusy(false);pzNewGame(P.b);
-  game.puzzle={sols:P.sols,sols0:P.sols,b:P.b.slice(),left:N,n:N,tries:0,rev:false};game.idle=false;game.started=true;setFlip(false);clearTimeout(idleT);
-  e.className='pzm';e.textContent='White to move: mate in '+N;render()})()}
+  game.puzzle={sols:P.sols,sols0:P.sols,b:P.b.slice(),left:N,n:N,tries:0,rev:false,theme:th};game.idle=false;game.started=true;setFlip(false);clearTimeout(idleT);
+  e.className='pzm';e.textContent='White to move: mate in '+N;pzShowRate(0);render()})()}
 function pzRetry(){const P=game.puzzle;if(!P||pzLoad||!P.b)return;const b=P.b,s0=P.sols0,N=P.n;pzNewGame(b);
  game.puzzle={sols:s0.slice(),sols0:s0,b,left:N,n:N,tries:0,rev:false};game.idle=false;game.started=true;setFlip(false);clearTimeout(idleT);
  $('pzMsg').className='pzm';$('pzMsg').textContent='White to move: mate in '+N;render()}
@@ -2914,8 +2951,8 @@ function pzReply(){const g=game,P=g&&g.puzzle;if(!P||g.over||g.s.turn!='b')retur
  const r=pool[Math.random()*pool.length|0],sn=san(s,r),was=P.rev;P.rev=true;doMove(r);P.rev=was;P.sols=pzSols(g.s,P.left);
  if(!P.auto){$('pzMsg').className='pzm';$('pzMsg').textContent='White to move: '+P.left+' move'+(P.left>1?'s':'')+' left to mate'}return sn}
 $('pzShare').onclick=()=>{const c=window.pzCode();if(c&&window.SX&&SX.sharePuzzle)SX.sharePuzzle(c)};
-$('pzNew').onclick=startPuzzle;$('pzN').onchange=startPuzzle;
-$('pzSol').onclick=()=>{const g=game,P=g.puzzle;if(!P||g.over||P.auto)return;P.auto=true;P.rev=true;let line='',n=0;
+$('pzNew').onclick=()=>startPuzzle();$('pzN').onchange=()=>startPuzzle();$('pzTh').onchange=()=>startPuzzle();pzShowRate=pzShowRate;
+$('pzSol').onclick=()=>{const g=game,P=g.puzzle;if(!P||g.over||P.auto)return;pzRate(false);P.shown=true;P.auto=true;P.rev=true;let line='',n=0;
  (function step(){if(g!==game||g.over){if(g===game&&P)P.auto=false;return}
   if(g.s.turn=='w'){const m=P.sols[0];if(!m){P.auto=false;$('pzMsg').className='pzm';$('pzMsg').textContent='No forced mate left from here';return}n++;line+=(line?' ':'')+n+'. '+san(g.s,m);doMove(m);P.left--}
   else{const sn=pzReply();if(sn)line+=' '+sn}
@@ -4004,7 +4041,8 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
-const CHANGELOG=[["Dec 27, 2026", ["Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
+const CHANGELOG=[["Dec 27, 2026", ["Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
+"Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
 function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
 /* what's new: shown once when a newer changelog entry appears (never on a first visit) */
 setTimeout(()=>{try{const k=CHANGELOG[0][0]+'#'+CHANGELOG[0][1].length,old=localStorage.getItem('cp_seen');localStorage.setItem('cp_seen',k);if(!old||old===k||document.getElementById('wnOv'))return;
