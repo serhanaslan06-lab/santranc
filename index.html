@@ -7285,10 +7285,16 @@ X.inviteAfterLogin=()=>{let n='';try{n=sessionStorage.getItem(INV_KEY)||'';sessi
 #msdDock,#msdSheet,#msdBack{display:none}
 @media(max-width:980px){
  body.has-msd #msdDock{display:flex}
- #msdDock{position:fixed;left:0;right:0;bottom:0;z-index:900;gap:8px;overflow-x:auto;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--box2c,#262421);border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -6px 18px rgba(0,0,0,.35);scrollbar-width:none;-webkit-overflow-scrolling:touch}
- #msdDock::-webkit-scrollbar{display:none}
- #msdDock button{flex:none;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;font-size:14px;background:var(--btn2c,var(--box3c,#33312d));color:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
- #msdDock button:active{background:rgba(var(--accrgb,129,182,76),.4)}
+ #msdDock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:900}
+ #msdDock button{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 22px;font:inherit;font-weight:800;font-size:15px;background:var(--btnc,rgb(var(--accrgb,129,182,76)));color:var(--btntx,#fff);cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.28),0 8px 22px rgba(0,0,0,.45)}
+ #msdDock button:active{transform:translateY(2px)}
+ #msdDock .mi{font-size:19px;line-height:1}
+ .msd-list{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
+ .msd-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:15px 16px;font:inherit;font-weight:800;font-size:16px;background:var(--btn2c,var(--box3c,#33312d));color:inherit;cursor:pointer}
+ .msd-list button:active{background:rgba(var(--accrgb,129,182,76),.35)}
+ .msd-list button span{opacity:.6;font-weight:700}
+ #msdSheet .msd-bk{display:none}
+ #msdSheet.sub .msd-bk{display:block}
  .msd-sp{height:84px}
  #msdBack{display:block;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
  #msdSheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:1001;max-height:86vh;max-height:86dvh;background:var(--boxc,#262421);color:inherit;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);padding-bottom:env(safe-area-inset-bottom)}
@@ -7296,7 +7302,7 @@ X.inviteAfterLogin=()=>{let n='';try{n=sessionStorage.getItem(INV_KEY)||'';sessi
  body.msd-open #msdSheet{transform:none}
  #msdSheet .msd-top{display:flex;align-items:center;gap:10px;padding:14px 14px 8px 18px;flex:none}
  #msdSheet .msd-top b{flex:1;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #msdSheet .msd-x{border:0;border-radius:10px;width:38px;height:38px;font-size:18px;font-weight:800;background:var(--btn2c,var(--box3c,#33312d));color:inherit;cursor:pointer}
+ #msdSheet .msd-x,#msdSheet .msd-bk{border:0;border-radius:10px;width:38px;height:38px;flex:none;font-size:18px;font-weight:800;background:var(--btn2c,var(--box3c,#33312d));color:inherit;cursor:pointer}
  #msdSheet .msd-grip{position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:3px;background:rgba(var(--accrgb,129,182,76),.55)}
  #msdBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;flex:1}
  #msdBody>*{margin-left:0!important;margin-right:0!important;max-width:100%}
@@ -7306,33 +7312,36 @@ X.inviteAfterLogin=()=>{let n='';try{n=sessionStorage.getItem(INV_KEY)||'';sessi
 /* Mobile: on long pages only the first block stays on the page; the others become buttons in a bottom bar that open as pop-up sheets */
 (function(){
 const MQ=matchMedia('(max-width:980px)'),EX=new Set(['pg-game','pg-bots','pg-messages','pg-invite']);
-let dock,back,sheet,body,cur=null,timer=0;
+let dock,back,sheet,body,cur=null,timer=0,shown=false,items=[];
 function ui(){if(dock)return;
  dock=document.createElement('div');dock.id='msdDock';back=document.createElement('div');back.id='msdBack';
- sheet=document.createElement('div');sheet.id='msdSheet';sheet.innerHTML='<i class="msd-grip"></i><div class="msd-top"><b></b><button type="button" class="msd-x" aria-label="Close">✕</button></div><div id="msdBody"></div>';
+ sheet=document.createElement('div');sheet.id='msdSheet';sheet.innerHTML='<i class="msd-grip"></i><div class="msd-top"><button type="button" class="msd-bk" aria-label="Back">←</button><b></b><button type="button" class="msd-x" aria-label="Close">✕</button></div><div id="msdBody"></div>';
  document.body.append(dock,back,sheet);body=sheet.querySelector('#msdBody');
- back.onclick=close;sheet.querySelector('.msd-x').onclick=close;
+ back.onclick=close;sheet.querySelector('.msd-x').onclick=close;sheet.querySelector('.msd-bk').onclick=showMenu;
  document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
  addEventListener('hashchange',()=>{close();sched()})}
-function close(){if(!cur)return;const{n,ph}=cur;cur=null;document.body.classList.remove('msd-open');
- setTimeout(()=>{if(ph.parentNode){ph.parentNode.insertBefore(n,ph);n.classList.add('msd-h')}ph.remove()},300)}
-function open(n,title){if(cur)return;ui();const ph=document.createComment('msd');n.parentNode.insertBefore(ph,n);
- cur={n,ph};sheet.querySelector('b').textContent=title;body.innerHTML='';body.appendChild(n);n.classList.remove('msd-h');body.scrollTop=0;
- requestAnimationFrame(()=>document.body.classList.add('msd-open'))}
+function restore(){if(!cur)return;const{n,ph}=cur;cur=null;if(ph.parentNode){ph.parentNode.insertBefore(n,ph);n.classList.add('msd-h')}ph.remove()}
+function close(){if(!shown)return;shown=false;document.body.classList.remove('msd-open');setTimeout(()=>{if(!shown){restore();sheet.classList.remove('sub')}},300)}
+function showMenu(){restore();ui();sheet.classList.remove('sub');sheet.querySelector('b').textContent='Menu';body.innerHTML='';
+ const l=document.createElement('div');l.className='msd-list';
+ items.forEach(it=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b style="flex:1;font-size:inherit">'+it.t.replace(/[<>&]/g,'')+'</b><span>›</span>';b.onclick=()=>openSec(it.n,it.t);l.appendChild(b)});
+ body.appendChild(l);body.scrollTop=0;shown=true;requestAnimationFrame(()=>document.body.classList.add('msd-open'))}
+function openSec(n,title){restore();ui();const ph=document.createComment('msd');n.parentNode.insertBefore(ph,n);
+ cur={n,ph};sheet.classList.add('sub');sheet.querySelector('b').textContent=title;body.innerHTML='';body.appendChild(n);n.classList.remove('msd-h');body.scrollTop=0}
 function titleOf(n,i){const h=n.querySelector('h1,h2,h3,h4,.hm-h,.sx-h,.sx-title,legend,summary,strong');let t=((h&&h.textContent)||n.dataset.title||'').replace(/\s+/g,' ').trim();
  if(!t)t='Section '+(i+1);return t.length>24?t.slice(0,23)+'…':t}
 function clear(page){if(!dock)return;dock.innerHTML='';dock.dataset.page='';document.body.classList.remove('has-msd');document.querySelectorAll('.msd-sp').forEach(e=>e.remove())}
-function scan(){timer=0;if(!MQ.matches||cur){if(!MQ.matches)clear();return}
+function scan(){timer=0;if(!MQ.matches||shown){if(!MQ.matches)clear();return}
  const page=[...document.querySelectorAll('[id^=pg-]')].find(e=>e.offsetParent!==null&&!EX.has(e.id));
  if(!page){clear();return}
  const root=page.querySelector('.hm')||page.querySelector('.sx-wrap')||page;
  const kids=[...root.children].filter(n=>!/^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName)&&(n.dataset.msd||n.getBoundingClientRect().height>=60));
  const marked=kids.some(n=>n.dataset.msd),fresh=kids.some((n,i)=>i>0&&!n.dataset.msd);
- if(kids.length<3||(!marked&&page.scrollHeight<innerHeight*1.35)){if(dock&&dock.dataset.page==page.id&&!marked)clear();else if(!marked)clear();return}
+ if(kids.length<2||(!marked&&page.scrollHeight<innerHeight*1.1)){if(!marked)clear();return}
  if(!fresh&&dock&&dock.dataset.page==page.id)return;
- ui();dock.innerHTML='';
- kids.forEach((n,i)=>{if(i==0)return;n.dataset.msd='1';n.classList.add('msd-h');
-  const b=document.createElement('button');b.type='button';b.textContent=titleOf(n,i);b.onclick=()=>open(n,b.textContent);dock.appendChild(b)});
+ ui();dock.innerHTML='';items=[];
+ kids.forEach((n,i)=>{if(i==0)return;n.dataset.msd='1';n.classList.add('msd-h');items.push({n,t:titleOf(n,i)})});
+ {const b=document.createElement('button');b.type='button';b.innerHTML='<span class="mi">☰</span><span>Menu</span>';b.onclick=showMenu;dock.appendChild(b)}
  dock.dataset.page=page.id;document.body.classList.add('has-msd');
  if(!page.querySelector(':scope>.msd-sp')){const sp=document.createElement('div');sp.className='msd-sp';page.appendChild(sp)}}
 function sched(){if(timer)return;timer=setTimeout(scan,320)}
