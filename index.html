@@ -87,8 +87,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .pp.cimg.inv img,.pe .pp.cimg.inv img,.gh .pp.cimg.inv img{filter:invert(1) drop-shadow(0 1px 0 rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .pp.cimg.dk img,.pe .pp.cimg.dk img,.gh .pp.cimg.dk img{filter:brightness(.5) saturate(.9) drop-shadow(0 1px 0 rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .pd-dr{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--box3c,#2b2926);border:1px solid rgba(255,255,255,.08)}
-#pdCv{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto;image-rendering:pixelated;border-radius:10px;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#6b6b6b 0 25%,#5a5a5a 0 50%) 0 0/24px 24px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
-.pd-tools{display:flex;gap:6px;flex-wrap:wrap}.pd-br{display:inline-flex;gap:2px;padding:2px;border-radius:12px;background:rgba(255,255,255,.06)}.pd-br .btn{padding:6px 9px!important}.pd-tools .btn{background:var(--btnc,#3d3a37);color:#e6e6e6;border:0;border-radius:10px;box-shadow:none;filter:none!important;padding:8px 11px}.pd-tools .btn.on{background:var(--green,#81b64c);color:#fff}
+#pdCv{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto;border-radius:10px;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#6b6b6b 0 25%,#5a5a5a 0 50%) 0 0/24px 24px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.pd-tools{display:flex;gap:6px;flex-wrap:wrap}.pd-sl{display:flex;align-items:center;gap:10px;font:700 12px sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#c3c2c1}.pd-sl input{flex:1;accent-color:var(--green,#81b64c)}.pd-sl b{min-width:26px;text-align:right;color:#fff}.pd-brx{display:inline-flex;gap:2px;padding:2px;border-radius:12px;background:rgba(255,255,255,.06)}.pd-br .btn{padding:6px 9px!important}.pd-tools .btn{background:var(--btnc,#3d3a37);color:#e6e6e6;border:0;border-radius:10px;box-shadow:none;filter:none!important;padding:8px 11px}.pd-tools .btn.on{background:var(--green,#81b64c);color:#fff}
 .pd-sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pd-sw .lk-sw{width:26px;height:26px;border-radius:50%;box-shadow:none}
 .pd-c{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}.pd-c.on{border-color:#fff;box-shadow:0 0 0 2px var(--green,#81b64c)}
 .pp.cimg img{object-fit:contain}
@@ -1295,11 +1295,12 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
       </div></div>
      <div class="pd-img"><button type="button" class="btn g s" id="pdImgW">🖼 Image for White</button><button type="button" class="btn g s" id="pdImgB">🖼 Image for Black</button><button type="button" class="btn g s" id="pdDrawB">🎨 Draw one</button><button type="button" class="btn g s" id="pdImgX" hidden>✕ Remove images</button></div>
      <div class="pd-dr" id="pdDraw" hidden>
-      <canvas id="pdCv" width="128" height="128"></canvas>
-      <div class="pd-tools"><button type="button" class="btn s on" data-dt="pen">✏️ Pen</button><button type="button" class="btn s" data-dt="eraser">🧽 Eraser</button><button type="button" class="btn s" data-dt="fill">🪣 Fill</button><button type="button" class="btn s" data-dt="pick">💧 Pick</button><span class="pd-br"><button type="button" class="btn s" data-br="1">1px</button><button type="button" class="btn s on" data-br="2">2px</button><button type="button" class="btn s" data-br="4">4px</button><button type="button" class="btn s" data-br="8">8px</button></span><button type="button" class="btn s" id="pdUndo">↶ Undo</button><button type="button" class="btn s" id="pdClr">Clear</button></div>
+      <canvas id="pdCv" width="256" height="256"></canvas>
+      <div class="pd-tools"><button type="button" class="btn s on" data-dt="pen">✏️ Pen</button><button type="button" class="btn s" data-dt="eraser">🧽 Eraser</button><button type="button" class="btn s" data-dt="pick">💧 Pick</button><button type="button" class="btn s" id="pdUndo">↶ Undo</button><button type="button" class="btn s" id="pdClr">Clear</button></div>
+      <label class="pd-sl"><span>Thickness</span><input type="range" id="pdBr" min="1" max="40" value="6"><b id="pdBrV">6</b></label>
       <div class="pd-sw" id="pdSw"></div>
-      <label class="pd-tg"><input type="checkbox" id="pdMir"><span>Mirror left and right while drawing (off by default)</span></label>
-      <div class="small">128 × 128 pixels (hard edges). Draw in white: the Black piece is the same drawing with its colours inverted.</div>
+      <label class="pd-tg"><input type="checkbox" id="pdMir"><span>Mirror left and right while drawing</span></label>
+      <div class="small">Smooth vector lines. Draw in white: the Black piece is the same drawing with its colours inverted.</div>
      </div>
      <div class="small">With no image the symbol is drawn in a circle. One image works for both sides (Black gets a darker copy); add a second one if you want a different Black piece.</div>
     </div>
@@ -2449,7 +2450,7 @@ function pdPreset(t){PD.blk.clear();PD.src=null;if(t=='U'){PD.links.clear();pdRe
  const orth=[[1,0],[-1,0],[0,1],[0,-1]],dg=[[1,1],[1,-1],[-1,1],[-1,-1]];
  if(t=='R')ray(orth);if(t=='B')ray(dg);if(t=='Q')ray(orth.concat(dg));
  if(t=='N')KN.forEach(([a,b])=>PD.dots.set(pdK(a,b),1));if(t=='K')orth.concat(dg).forEach(([a,b])=>PD.dots.set(pdK(a,b),1));pdRender()}
-function pdEnter(){if(PD.active)return;if(flip)setFlip(false);PD.active=true;PD.ac=3;PD.ar=4;pdImgs.w=pdImgs.b='';pdImgs.inv=pdImgs.px=false;DR.hist=[];DR.on=false;$('pdDraw').hidden=true;$('pdDrawB').classList.remove('on');DEFS.Y0={n:'preview',v:0,g:$('pg').value||'H'};PD.vEdited=false;PD.dots.clear();PD.links.clear();PD.blk.clear();
+function pdEnter(){if(PD.active)return;if(flip)setFlip(false);PD.active=true;PD.ac=3;PD.ar=4;pdImgs.w=pdImgs.b='';pdImgs.inv=pdImgs.px=false;DR.st=[];DR.on=false;$('pdDraw').hidden=true;$('pdDrawB').classList.remove('on');DEFS.Y0={n:'preview',v:0,g:$('pg').value||'H'};PD.vEdited=false;PD.dots.clear();PD.links.clear();PD.blk.clear();
  pdBuild();$('board').classList.add('pdon');$('pdo').hidden=false;$('pdp').hidden=false;$('pdOpen').hidden=true;$('pdIntro').hidden=true;pdSet('dots')}
 function pdExit(){PD.active=false;$('board').classList.remove('pdon');$('pdo').hidden=true;$('pdp').hidden=true;$('pdOpen').hidden=false;$('pdIntro').hidden=false}
 $('pdOpen').onclick=pdEnter;$('pdCancel').onclick=pdExit;
@@ -2463,39 +2464,35 @@ document.querySelectorAll('#pdp [data-m]').forEach(b=>b.onclick=()=>{if(b.datase
 document.querySelectorAll('#pdp [data-p]').forEach(b=>b.onclick=()=>pdPreset(b.dataset.p));
 function pdShrink(file,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,192/Math.max(im.width,im.height,1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/png'))};im.onerror=()=>{URL.revokeObjectURL(u);$('pdHint').textContent='That file could not be read as an image.'};im.src=u}
 function pdPick(side){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);f.onchange=()=>{const file=f.files&&f.files[0];f.remove();if(file)pdShrink(file,d=>{if(pdImgs.inv){pdImgs.w=pdImgs.b='';pdImgs.inv=pdImgs.px=false}pdImgs[side]=d;pdRender()})};f.click()}
-/* pixel drawing (128x128, hard pixels) */
-const N=128;let BR=2;const DR={t:'pen',c:'#ffffff',hist:[],down:false,last:null,on:false};
+/* vector drawing: strokes are kept as smooth paths and drawn at 256x256 */
+const SZ=256,DR={t:'pen',c:'#ffffff',w:6,st:[],cur:null,on:false};
 const DR_COL=['#ffffff','#d9d9d9','#9a9a9a','#555555','#111111','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#8d6e63'];
-function drCtx(){const c=$('pdCv'),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;return x}
-function drSave(){DR.hist.push(drCtx().getImageData(0,0,N,N));if(DR.hist.length>40)DR.hist.shift()}
-function drSync(){const cv=$('pdCv'),x=drCtx(),d=x.getImageData(0,0,N,N).data;let any=false;for(let i=3;i<d.length;i+=4)if(d[i]){any=true;break}
- pdImgs.w=any?cv.toDataURL('image/png'):'';pdImgs.b='';pdImgs.inv=any;pdImgs.px=any;pdRender()}
-function drRect(x,y,erase){const c=drCtx();if(erase)c.clearRect(x,y,BR,BR);else{c.fillStyle=DR.c;c.fillRect(x,y,BR,BR)}}
-function drPaint(x,y){const er=DR.t=='eraser',o=(BR-1)>>1,x0=x-o,y0=y-o;drRect(x0,y0,er);if($('pdMir').checked)drRect(N-BR-x0,y0,er)}
-function drLine(a,b){let[x0,y0]=a;const[x1,y1]=b,dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){drPaint(x0,y0);if(x0==x1&&y0==y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
-function drXY(e){const r=$('pdCv').getBoundingClientRect();return[Math.max(0,Math.min(N-1,Math.floor((e.clientX-r.left)/r.width*N))),Math.max(0,Math.min(N-1,Math.floor((e.clientY-r.top)/r.height*N)))]}
-function drFill(x,y){const c=drCtx(),im=c.getImageData(0,0,N,N),d=im.data,i0=(y*N+x)*4,t=[d[i0],d[i0+1],d[i0+2],d[i0+3]];
- const h=DR.c.replace('#',''),n=[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),255];if(t.every((v,i)=>v==n[i]))return;
- const same=i=>d[i]==t[0]&&d[i+1]==t[1]&&d[i+2]==t[2]&&d[i+3]==t[3],st=[[x,y]];
- while(st.length){const[px,py]=st.pop();if(px<0||py<0||px>N-1||py>N-1)continue;const i=(py*N+px)*4;if(!same(i))continue;d[i]=n[0];d[i+1]=n[1];d[i+2]=n[2];d[i+3]=255;st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1])}
- c.putImageData(im,0,0)}
-function drPick(x,y){const d=drCtx().getImageData(x,y,1,1).data;if(!d[3])return;DR.c='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');DR.t='pen';drUI()}
+function drCtx(){return $('pdCv').getContext('2d',{willReadFrequently:true})}
+function drStroke(c,k,full){const p=k.p;c.save();c.globalCompositeOperation=k.e?'destination-out':'source-over';c.strokeStyle=c.fillStyle=k.c;c.lineWidth=k.w;c.lineCap=c.lineJoin='round';
+ if(p.length==1){c.beginPath();c.arc(p[0][0],p[0][1],k.w/2,0,7);c.fill()}
+ else{c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const m=[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2];c.quadraticCurveTo(p[i][0],p[i][1],m[0],m[1])}const l=p[p.length-1];c.lineTo(l[0],l[1]);c.stroke()}c.restore()}
+function drRedraw(){const c=drCtx();c.clearRect(0,0,SZ,SZ);for(const k of DR.st)drStroke(c,k);if(DR.cur)drStroke(c,DR.cur)}
+function drSync(){const d=drCtx().getImageData(0,0,SZ,SZ).data;let any=false;for(let i=3;i<d.length;i+=16)if(d[i]>8){any=true;break}
+ pdImgs.w=any?$('pdCv').toDataURL('image/png'):'';pdImgs.b='';pdImgs.inv=any;pdImgs.px=false;pdRender()}
+function drPt(e){const r=$('pdCv').getBoundingClientRect();return[Math.max(0,Math.min(SZ,(e.clientX-r.left)/r.width*SZ)),Math.max(0,Math.min(SZ,(e.clientY-r.top)/r.height*SZ))]}
+function drMk(p){const m=$('pdMir').checked;return[{c:DR.c,w:DR.w,e:DR.t=='eraser',p:[p]}].concat(m?[{c:DR.c,w:DR.w,e:DR.t=='eraser',p:[[SZ-p[0],p[1]]]}]:[])}
+function drPick(p){const d=drCtx().getImageData(Math.round(p[0]),Math.round(p[1]),1,1).data;if(!d[3])return;DR.c='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');DR.t='pen';drUI()}
 function drUI(){document.querySelectorAll('#pdDraw [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt==DR.t));
  $('pdSw').innerHTML=DR_COL.map(c=>`<button type="button" class="pd-c${c==DR.c?' on':''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')+`<input type="color" id="pdCc" value="${DR.c}" data-noalpha="1" aria-label="Custom colour">`;
  $('pdCc').oninput=$('pdCc').onchange=e=>{DR.c=e.target.value;if(DR.t=='eraser'||DR.t=='pick')DR.t='pen';document.querySelectorAll('#pdSw .pd-c').forEach(b=>b.classList.remove('on'));document.querySelectorAll('#pdDraw [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt==DR.t))}}
-function drOpen(){DR.on=true;$('pdDraw').hidden=false;$('pdDrawB').classList.add('on');if(!DR.hist.length){drCtx().clearRect(0,0,N,N);drSave()}drUI()}
+function drOpen(){DR.on=true;$('pdDraw').hidden=false;$('pdDrawB').classList.add('on');drRedraw();drUI()}
 $('pdDrawB').onclick=()=>{if(DR.on&&!$('pdDraw').hidden){$('pdDraw').hidden=true;$('pdDrawB').classList.remove('on');DR.on=false}else drOpen()};
 $('pdSw').onclick=e=>{const b=e.target.closest('.pd-c');if(!b)return;DR.c=b.dataset.c;if(DR.t=='eraser'||DR.t=='pick')DR.t='pen';drUI()};
 document.querySelectorAll('#pdDraw [data-dt]').forEach(b=>b.onclick=()=>{DR.t=b.dataset.dt;drUI()});
-document.querySelectorAll('#pdDraw [data-br]').forEach(b=>b.onclick=()=>{BR=+b.dataset.br;document.querySelectorAll('#pdDraw [data-br]').forEach(x=>x.classList.toggle('on',x==b))});
-$('pdUndo').onclick=()=>{if(DR.hist.length>1){DR.hist.pop();drCtx().putImageData(DR.hist[DR.hist.length-1],0,0);drSync()}};
-$('pdClr').onclick=()=>{drCtx().clearRect(0,0,N,N);drSave();drSync()};
-{const cv=$('pdCv');cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const p=drXY(e);
-  if(DR.t=='fill'){drSave();drFill(p[0],p[1]);drSync();return}if(DR.t=='pick'){drPick(p[0],p[1]);return}
-  cv.setPointerCapture(e.pointerId);DR.down=true;DR.last=p;drPaint(p[0],p[1]);drSync()});
- cv.addEventListener('pointermove',e=>{if(!DR.down)return;const p=drXY(e);if(p[0]==DR.last[0]&&p[1]==DR.last[1])return;drLine(DR.last,p);DR.last=p;drSync()});
- const up=()=>{if(!DR.down)return;DR.down=false;drSave()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
-$('pdImgW').onclick=()=>pdPick('w');$('pdImgB').onclick=()=>pdPick('b');$('pdImgX').onclick=()=>{pdImgs.w=pdImgs.b='';pdImgs.inv=pdImgs.px=false;DR.hist=[];drCtx().clearRect(0,0,128,128);drSave();pdRender()};
+$('pdBr').oninput=()=>{DR.w=+$('pdBr').value;$('pdBrV').textContent=DR.w};
+$('pdUndo').onclick=()=>{if(DR.st.length){const g=DR.st[DR.st.length-1].g;DR.st=DR.st.filter(k=>k.g!==g);drRedraw();drSync()}};
+$('pdClr').onclick=()=>{DR.st=[];drRedraw();drSync()};
+{const cv=$('pdCv');let act=null;
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const p=drPt(e);if(DR.t=='pick'){drPick(p);return}
+  cv.setPointerCapture(e.pointerId);act=drMk(p);DR.cur=null;act.forEach(k=>{k.g=act[0];DR.st.push(k)});drRedraw();drSync()});
+ cv.addEventListener('pointermove',e=>{if(!act)return;const p=drPt(e),l=act[0].p[act[0].p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.2)return;act[0].p.push(p);if(act[1])act[1].p.push([SZ-p[0],p[1]]);drRedraw();drSync()});
+ const up=()=>{act=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+$('pdImgW').onclick=()=>pdPick('w');$('pdImgB').onclick=()=>pdPick('b');$('pdImgX').onclick=()=>{pdImgs.w=pdImgs.b='';pdImgs.inv=pdImgs.px=false;DR.st=[];drRedraw();pdRender()};
 $('pdSave').onclick=()=>{if(!PD.dots.size){$('pdHint').textContent='Mark at least one square the piece can move to first.';return}
  const dots=new Map(PD.dots),links=new Map(PD.links);
  if($('pdExt').checked)for(const k of[...dots.keys()]){const[x,y]=pdXY(k),q=links.get(k);if(q==null||!pdVis(x,y))continue;const[qx,qy]=pdXY(q),sx=x-qx,sy=y-qy;
