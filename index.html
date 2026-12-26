@@ -4670,7 +4670,12 @@ const snd=(n,d)=>{try{window.SXSnd&&window.SXSnd.play(n,d)}catch(e){}};
 const sndMove=(st,m,ns)=>{try{const l=window.SXSnd.forMove(st,m,ns,Rules);l.forEach((n,i)=>snd(n,i*.1))}catch(e){}};
 const banBox=id=>{$('#'+id).innerHTML='<div class="sx-wrap sx-narrow"><div class="sx-err-box">⛔ '+esc(X.me().ban.until===0?t('ban_perm_you'):t('ban_until_you',{d:new Date(X.me().ban.until).toLocaleString()}))+'</div></div>'};
 const fmt=ms=>{ms=Math.max(0,ms);if(ms<10000)return(ms/1000).toFixed(1);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
-const elo=(ra,rb,score)=>{const e=1/(1+Math.pow(10,(rb-ra)/400));return Math.round(32*(score-e))};
+/* Glicko rating (what chess.com uses): new players have a high rating deviation (RD) so their rating moves fast, and it settles as they play.
+   The same formula and constants are checked by firestore.rules, so a changed browser cannot award itself points. */
+const GQ=0.00575646,GQ2=0.000033137,GK=0.00001007266,RDMIN=60;
+const rdOf=u=>u&&u.rd!=null?u.rd:((u&&u.games)||0)<10?250:((u&&u.games)||0)<30?120:70;
+function glicko(r,rd,ro,rdo,s){const g=1/Math.sqrt(1+GK*rdo*rdo),e=1/(1+Math.pow(10,-g*(r-ro)/400)),v=1/(1/(rd*rd)+GQ2*g*g*e*(1-e));
+ return{dr:Math.round(GQ*v*g*(s-e)),rd:Math.max(RDMIN,Math.round(Math.sqrt(v)))}}
 const ck=()=>'cs_curgame_'+(X.me()?X.me().uid:'x');
 const fb=async()=>X.loadFB();
 const go=h=>{if(location.hash===h)X.route();else location.hash=h};
@@ -4793,7 +4798,7 @@ async function create(mine,o){
   gid=me.uid.slice(0,6)+o.uid.slice(0,6)+Date.now().toString(36);
   const base=mine.b*1000;
   await F.setDoc(F.doc(db,'games',gid),{status:'pending',creator:me.uid,users:[me.uid,o.uid],players:{w:wU,b:bU},names:{w:WD.username,b:BD.username},avatars:{w:WD.avatar||'🙂',b:BD.avatar||'🙂'},
-   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rated:mine.rated,variant:mine.v||'std',start:mine.v==='960'?Rules.gen960():'',base:mine.b,inc:mine.i,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
+   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rds:{w:rdOf(WD),b:rdOf(BD)},rated:mine.rated,variant:mine.v||'std',start:mine.v==='960'?Rules.gen960():'',base:mine.b,inc:mine.i,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
   await F.updateDoc(F.doc(db,'seeks',o.uid),{matched:gid});
   await F.updateDoc(F.doc(db,'games',gid),{status:'active',live:[me.uid,o.uid],ts:F.serverTimestamp()});
  }catch(e){
@@ -5066,7 +5071,7 @@ async function rmAccept(){
   const U={[me.uid]:a.data(),[oppU]:b.data()},wU=d.players.b,bU=d.players.w,WD=U[wU],BD=U[bU],base=(d.base||0)*1000;
   gid=me.uid.slice(0,6)+oppU.slice(0,6)+Date.now().toString(36);
   await F.setDoc(F.doc(db,'games',gid),{status:'pending',creator:me.uid,users:[me.uid,oppU],players:{w:wU,b:bU},names:{w:WD.username,b:BD.username},avatars:{w:WD.avatar||'🙂',b:BD.avatar||'🙂'},
-   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rated:!!d.rated,variant:d.variant||'std',start:d.variant==='960'?Rules.gen960():'',base:d.base,inc:d.inc,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
+   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rds:{w:rdOf(WD),b:rdOf(BD)},rated:!!d.rated,variant:d.variant||'std',start:d.variant==='960'?Rules.gen960():'',base:d.base,inc:d.inc,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
   await F.updateDoc(F.doc(db,'games',gid),{status:'active',live:[me.uid,oppU],ts:F.serverTimestamp()});
   await F.updateDoc(F.doc(db,'games',oldId),{rematch:{from:d.rematch.from,status:'accepted',game:gid}});
  }catch(e){if(gid&&f){try{await f.F.deleteDoc(f.F.doc(f.db,'games',gid))}catch(_){}}X.toast('Could not start the rematch');return}
@@ -5113,7 +5118,7 @@ function paintCtl(){
  on('ogDraw',()=>patch({drawOffer:G.my}));
  on('ogRes',()=>{G.confirmResign=true;paintCtl()});
  on('ogRN',()=>{G.confirmResign=false;paintCtl()});
- on('ogRY',async()=>{G.confirmResign=false;const res=G.my==='w'?'0-1':'1-0',d0=G.doc;await finish(res,'resign');if(d0&&d0.rated&&!G.applied)applyRating(Object.assign({},d0,{result:res,reason:'resign',status:'done',delta:deltaFor(d0,res)}))});
+ on('ogRY',async()=>{G.confirmResign=false;const res=G.my==='w'?'0-1':'1-0',d0=G.doc;await finish(res,'resign');if(d0&&d0.rated&&!G.applied)applyRating(Object.assign({},d0,{result:res,reason:'resign',status:'done',...deltaFor(d0,res)}))});
  on('ogAcc',()=>finish('1/2-1/2','agreement'));
  on('ogDec',()=>patch({drawOffer:null}));
 }
@@ -5123,15 +5128,16 @@ async function patch(p){
  try{const f=await fb();await f.F.updateDoc(f.F.doc(f.db,'games',G.id),p)}catch(e){toast(X.errText(X.wrap(e)))}
 }
 function deltaFor(d,result){
- if(!d.rated||result==='*')return{w:0,b:0};
- const sw=result==='1-0'?1:result==='0-1'?0:.5,dw=elo(d.ratings.w,d.ratings.b,sw);
- return{w:dw,b:-dw};
+ const rd=d.rds||{w:120,b:120};
+ if(!d.rated||result==='*')return{delta:{w:0,b:0},rdn:rd};
+ const sw=result==='1-0'?1:result==='0-1'?0:.5,a=glicko(d.ratings.w,rd.w,d.ratings.b,rd.b,sw),b=glicko(d.ratings.b,rd.b,d.ratings.w,rd.w,1-sw);
+ return{delta:{w:a.dr,b:b.dr},rdn:{w:a.rd,b:b.rd}};
 }
 async function finish(result,reason){
  const d=G.doc;if(!d||d.status!=='active'||G.busy)return;
  G.busy=true;
  try{const f=await fb();
-  await f.F.updateDoc(f.F.doc(f.db,'games',G.id),{status:'done',result,reason,live:[],delta:deltaFor(d,result),drawOffer:null,finishedAt:f.F.serverTimestamp()});
+  await f.F.updateDoc(f.F.doc(f.db,'games',G.id),{status:'done',result,reason,live:[],...deltaFor(d,result),drawOffer:null,finishedAt:f.F.serverTimestamp()});
  }catch(e){toast(X.errText(X.wrap(e)))}
  G.busy=false;
 }
@@ -5153,7 +5159,7 @@ async function onUserMove(m){
  setHist(h);G.doc=Object.assign({},d,payload);G.recvAt=now;G.view=-1;
  sndMove(st,m,ns);
  const full=Object.assign({},payload);
- if(stat.over){full.status='done';full.result=stat.result;full.reason=stat.reason;full.live=[];full.delta=deltaFor(d,stat.result)}
+ if(stat.over){full.status='done';full.result=stat.result;full.reason=stat.reason;full.live=[];Object.assign(full,deltaFor(d,stat.result))}
  paintAll();
  let failed=null;
  try{
@@ -5248,14 +5254,20 @@ function onOver(){
 }
 async function applyRating(d){
  G.applied=true;const me=X.me(),id=G.id;
- try{
-  const f=await fb(),F=f.F,ref=F.doc(f.db,'users',me.uid),snap=await F.getDoc(ref);if(!snap.exists())return;
+ let f;try{f=await fb()}catch(e){return}
+ const F=f.F;
+ /* record the result for one player; the opponent also records it for them, so a loss cannot be skipped by a modified browser */
+ const one=async(uid,side,self)=>{
+  const ref=F.doc(f.db,'users',uid),snap=await F.getDoc(ref);if(!snap.exists())return;
   const u=snap.data();if(u.lastGame===id)return;
-  const dl=d.rated&&d.delta?d.delta[G.my]:0,res=d.result,win=(res==='1-0'&&G.my==='w')||(res==='0-1'&&G.my==='b'),draw=res==='1/2-1/2';
-  const nu={rating:Math.max(0,(u.rating==null?100:u.rating)+dl),games:(u.games||0)+1,wins:(u.wins||0)+(win?1:0),losses:(u.losses||0)+(!win&&!draw?1:0),draws:(u.draws||0)+(draw?1:0),lastGame:id};
-  if(d.rated)await F.updateDoc(ref,nu);else{delete nu.rating;await F.updateDoc(ref,nu)}
-  Object.assign(me,{rating:nu.rating,games:nu.games,wins:nu.wins,losses:nu.losses,draws:nu.draws});
- }catch(e){console.error('stats update failed',e);try{X.toast('Could not save this game to your stats')}catch(_){}}
+  const res=d.result,win=(res==='1-0'&&side==='w')||(res==='0-1'&&side==='b'),draw=res==='1/2-1/2';
+  const nu={games:(u.games||0)+1,wins:(u.wins||0)+(win?1:0),losses:(u.losses||0)+(!win&&!draw?1:0),draws:(u.draws||0)+(draw?1:0),lastGame:id};
+  if(d.rated){nu.rating=Math.max(0,(u.rating==null?100:u.rating)+(d.delta?d.delta[side]:0));nu.rd=d.rdn?d.rdn[side]:rdOf(u)}
+  await F.updateDoc(ref,nu);
+  if(self)Object.assign(me,{rating:nu.rating==null?me.rating:nu.rating,games:nu.games,wins:nu.wins,losses:nu.losses,draws:nu.draws});
+ };
+ try{await one(me.uid,G.my,true)}catch(e){console.error('stats update failed',e);try{X.toast('Could not save this game to your stats')}catch(_){}}
+ if(d.rated&&d.result!=='*'&&d.players){const oc=G.my==='w'?'b':'w';try{await one(d.players[oc],oc,false)}catch(e){}}
 }
 X.onlineReady=true;
 X.applyI18n();
@@ -6501,7 +6513,7 @@ async function accept(c){
   const A=a.data(),B=b.data(),meW=Math.random()<.5,wU=meW?m.uid:d.from,bU=meW?d.from:m.uid,WD=meW?A:B,BD=meW?B:A,v=d.v||'std',base=d.b*1000;
   gid=m.uid.slice(0,6)+d.from.slice(0,6)+Date.now().toString(36);
   await F.setDoc(F.doc(db,'games',gid),{status:'pending',creator:m.uid,users:[m.uid,d.from],players:{w:wU,b:bU},names:{w:WD.username,b:BD.username},avatars:{w:WD.avatar||'🙂',b:BD.avatar||'🙂'},
-   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rated:!!d.rated&&v==='std',variant:v,start:v==='960'?Rules.gen960():'',base:d.b,inc:d.i,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
+   ratings:{w:WD.rating==null?100:WD.rating,b:BD.rating==null?100:BD.rating},rds:{w:rdOf(WD),b:rdOf(BD)},rated:!!d.rated&&v==='std',variant:v,start:v==='960'?Rules.gen960():'',base:d.b,inc:d.i,moves:[],n:0,clocks:{w:base,b:base},drawOffer:null,live:[],delta:{w:0,b:0},created:F.serverTimestamp()});
   await F.updateDoc(F.doc(db,'games',gid),{status:'active',live:[m.uid,d.from],ts:F.serverTimestamp()});
   await F.updateDoc(cref,{status:'accepted',game:gid});
  }catch(e){

@@ -6,13 +6,49 @@ service cloud.firestore {
     function ratingUpdateOk(uid) {
       let gid = request.resource.data.lastGame;
       let g = get(/databases/$(database)/documents/games/$(gid)).data;
-      let mine = uid == g.players.w ? g.delta.w : g.delta.b;
+      let side = uid == g.players.w ? 'w' : 'b';
+      let res = g.result;
+      let won = (side == 'w' && res == '1-0') || (side == 'b' && res == '0-1');
+      let drew = res == '1/2-1/2';
+      let nu = request.resource.data;
+      let old = resource.data;
+      let nr = old.get('rating', 100) + g.delta[side];
+      // the player themselves, or their opponent in that game, may record the result (so nobody can dodge a loss by not saving it)
       return g.status == 'done'
           && g.rated == true
+          && res != '*'
           && (uid == g.players.w || uid == g.players.b)
-          && resource.data.get('lastGame', '') != gid
-          && request.resource.data.rating == (resource.data.rating + mine < 0 ? 0 : resource.data.rating + mine)
-          && request.resource.data.games == resource.data.games + 1;
+          && (request.auth.uid == uid || request.auth.uid in g.users)
+          && old.get('lastGame', '') != gid
+          && nu.rating == (nr < 0 ? 0 : nr)
+          && nu.rd == g.rdn[side]
+          && nu.games == old.games + 1
+          && nu.wins == old.wins + (won ? 1 : 0)
+          && nu.draws == old.draws + (drew ? 1 : 0)
+          && nu.losses == old.losses + ((!won && !drew) ? 1 : 0);
+    }
+
+    // ---- Glicko rating maths (same formula and constants as the website) ----
+    function gq(rd) { return 1 / math.sqrt(1 + 0.00001007266 * rd * rd); }
+    // [rating change, new deviation] for a player (r, rd) against (ro, rdo) with score s
+    function gl(r, rd, ro, rdo, s) {
+      let g = gq(rdo);
+      let e = 1 / (1 + math.pow(10, -g * (r - ro) / 400.0));
+      let v = 1 / (1 / (rd * rd) + 0.000033137 * g * g * e * (1 - e));
+      let nv = math.round(math.sqrt(v));
+      return [math.round(0.00575646 * v * g * (s - e)), nv < 60 ? 60 : nv];
+    }
+    function sOf(res) { return res == '1-0' ? 1.0 : (res == '0-1' ? 0.0 : 0.5); }
+    // the rating deviation a profile has (players who never played start unsure, veterans settle down)
+    function rdOf(u) { return u.get('rd', u.get('games', 0) < 10 ? 250 : (u.get('games', 0) < 30 ? 120 : 70)); }
+    // a rated game may only start with the players' real ratings and deviations
+    function ratingsMatch() {
+      let w = get(/databases/$(database)/documents/users/$(request.resource.data.players.w)).data;
+      let b = get(/databases/$(database)/documents/users/$(request.resource.data.players.b)).data;
+      return request.resource.data.ratings.w == w.get('rating', 100)
+          && request.resource.data.ratings.b == b.get('rating', 100)
+          && request.resource.data.rds.w == rdOf(w)
+          && request.resource.data.rds.b == rdOf(b);
     }
 
     // casual (unrated) games still count towards games / wins / losses / draws, but never change the rating
@@ -98,6 +134,8 @@ service cloud.firestore {
                     && request.resource.data.username.lower() == request.resource.data.usernameLower
                     && get(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower)).data.uid == uid
                     && request.resource.data.rating == 100
+                    && !('rd' in request.resource.data)
+                    && !('lastGame' in request.resource.data)
                     && request.resource.data.games == 0
                     && request.resource.data.wins == 0
                     && request.resource.data.losses == 0
@@ -111,8 +149,7 @@ service cloud.firestore {
                         && (request.resource.data.get('photo', '') == '' || request.resource.data.photo.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
                         && request.resource.data.get('country', 'xx').matches('^[a-z]{2}$')
                         && request.resource.data.get('msgPriv', 'all') in ['all', 'friends', 'none'])
-                      || (request.auth.uid == uid
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','games','wins','losses','draws','lastGame'])
+                      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','rd','games','wins','losses','draws','lastGame'])
                         && ratingUpdateOk(uid))
                       || (request.auth.uid == uid
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['games','wins','losses','draws','lastGame'])
@@ -224,7 +261,9 @@ service cloud.firestore {
                     && request.resource.data.n == 0
                     && request.resource.data.moves.size() == 0
                     && request.resource.data.players.w in request.resource.data.users
-                    && request.resource.data.players.b in request.resource.data.users;
+                    && request.resource.data.players.b in request.resource.data.users
+                    && request.resource.data.players.w != request.resource.data.players.b
+                    && (request.resource.data.rated != true || ratingsMatch());
       allow delete: if request.auth != null
                     && request.auth.uid == resource.data.creator
                     && resource.data.status == 'pending';
@@ -243,15 +282,18 @@ service cloud.firestore {
                         && request.resource.data.n <= 600
                         && request.auth.uid == (resource.data.n % 2 == 0 ? resource.data.players.w : resource.data.players.b)
                         && request.resource.data.diff(resource.data).affectedKeys()
-                             .hasOnly(['moves','n','clocks','ts','drawOffer','status','result','reason','live','delta','finishedAt'])
-                        && deltaOk())
+                             .hasOnly(['moves','n','clocks','ts','drawOffer','status','result','reason','live','delta','rdn','finishedAt'])
+                        && clocksOk()
+                        && (request.resource.data.status != 'done'
+                            || (scoreOk() && !(request.resource.data.reason in ['resign', 'timeout', 'abandoned', 'agreement', 'aborted']))))
                       // resign, draw agreement, timeout, abort (no move)
                       || (resource.data.status == 'active'
                         && request.resource.data.n == resource.data.n
                         && request.resource.data.status == 'done'
                         && request.resource.data.diff(resource.data).affectedKeys()
-                             .hasOnly(['status','result','reason','live','delta','drawOffer','finishedAt'])
-                        && deltaOk())
+                             .hasOnly(['status','result','reason','live','delta','rdn','drawOffer','finishedAt'])
+                        && closeOk()
+                        && scoreOk())
                       // rematch: either player offers once the game is over, the other accepts or declines
                       || (resource.data.status == 'done'
                         && request.resource.data.status == 'done'
@@ -275,10 +317,51 @@ service cloud.firestore {
                     );
     }
 
-    function deltaOk() {
-      return request.resource.data.status != 'done'
-          || (request.resource.data.delta.w + request.resource.data.delta.b == 0
-              && request.resource.data.delta.w >= -40 && request.resource.data.delta.w <= 40);
+    // only the mover's clock may change on a move, and it can only grow by the increment
+    function clocksOk() {
+      let o = resource.data;
+      let mover = o.n % 2 == 0 ? 'w' : 'b';
+      let other = mover == 'w' ? 'b' : 'w';
+      return request.resource.data.clocks[other] == o.clocks[other]
+          && request.resource.data.clocks[mover] <= o.clocks[mover] + o.inc * 1000;
+    }
+    // is this a believable way for a game to end without a move?
+    function closeOk() {
+      let n = request.resource.data;
+      let o = resource.data;
+      let me = request.auth.uid == o.players.w ? 'w' : 'b';
+      let opp = me == 'w' ? 'b' : 'w';
+      let turn = o.n % 2 == 0 ? 'w' : 'b';
+      let loss = me == 'w' ? '0-1' : '1-0';
+      let win = me == 'w' ? '1-0' : '0-1';
+      return (n.reason == 'resign' && n.result == loss)
+          || (n.reason == 'agreement' && n.result == '1/2-1/2' && o.drawOffer != null && o.drawOffer == opp)
+          || (n.reason == 'aborted' && n.result == '*' && o.n < 2)
+          || (n.reason == 'timeout' && o.n >= 2
+              && request.time.toMillis() - o.ts.toMillis() >= o.clocks[turn] - 1500
+              && (turn == me ? n.result == loss : (n.result == win || n.result == '1/2-1/2')))
+          || (n.reason == 'abandoned' && o.n >= 2 && n.result == win && oppGone(o.players[opp]));
+    }
+    // the opponent has not been seen for a while
+    function oppGone(uid) {
+      let ls = get(/databases/$(database)/documents/users/$(uid)).data.get('lastSeen', null);
+      return ls == null || request.time.toMillis() - ls.toMillis() > 90000;
+    }
+    // the rating change written into a finished game must be exactly what the formula gives
+    function scoreOk() {
+      let n = request.resource.data;
+      let o = resource.data;
+      let rds = o.get('rds', {'w': 120, 'b': 120});
+      let s = sOf(n.result);
+      let a = gl(o.ratings.w, rds.w, o.ratings.b, rds.b, s);
+      let b = gl(o.ratings.b, rds.b, o.ratings.w, rds.w, 1.0 - s);
+      return n.result in ['1-0', '0-1', '1/2-1/2', '*']
+          && (n.result == '*'
+              ? (o.n < 2 && n.delta.w == 0 && n.delta.b == 0)
+              : (o.rated != true
+                  ? (n.delta.w == 0 && n.delta.b == 0)
+                  : (math.abs(n.delta.w - a[0]) <= 1 && math.abs(n.delta.b - b[0]) <= 1
+                      && math.abs(n.rdn.w - a[1]) <= 1 && math.abs(n.rdn.b - b[1]) <= 1)));
     }
 
     // staff list (read by signed-in users so badges can be shown).
