@@ -169,7 +169,7 @@ select:hover,input:hover{background-color:#45433f}select:focus,input:focus{borde
 input[type=number]{min-width:70px;width:70px}input[type=text]{min-width:110px;width:150px}
 input[type=range]{flex:1;accent-color:var(--green);min-width:0}
 .btn{background:var(--green);color:#fff;border:0;border-bottom:4px solid var(--sxg2,#5d8a35);font-weight:800;padding:11px 14px;border-radius:8px;cursor:pointer;font-size:15px;transition:transform .08s,filter .15s,opacity .15s}
-.btn.g{background:var(--btnc,#3c3a37);border-bottom-color:#2b2a27;color:#ddd}.btn.s{padding:8px 10px;font-size:13px}
+.btn.g{background:var(--btnc,#3c3a37);border-bottom-color:#2b2a27;color:#ddd}.btn.r{background:#c0392b;border-bottom-color:#8e2a20;color:#fff}.btn.r:hover{background:#d4463a}.btn.r:disabled{opacity:.45}.btn.s{padding:8px 10px;font-size:13px}
 .btn:hover:not(:disabled){filter:brightness(1.1)}.btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
 .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}.btns .btn{flex:1;white-space:nowrap}
@@ -243,6 +243,7 @@ body[data-gt=play]:not(.fs) #mvSlot .moves .cur{background:none;box-shadow:inset
 body[data-gt=play]:not(.fs) #playfoot{background:var(--boxs,#262421);border-top:0;box-shadow:0 -8px 24px rgba(0,0,0,.4);flex-wrap:wrap;padding:4px 4px calc(8px + env(safe-area-inset-bottom));gap:0}
 body[data-gt=play]:not(.fs) #playfoot .btns{display:flex;width:100%;gap:0}
 body[data-gt=play]:not(.fs) #playfoot .btn.pf{background:none!important;border:0!important;box-shadow:none!important;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#cfcdca;font-size:15px;font-weight:800;padding:8px 2px;min-height:68px;border-radius:10px;text-shadow:none}
+body[data-gt=play]:not(.fs) #playfoot #resign.pf{color:#ff6b61!important}
 body[data-gt=play]:not(.fs) #playfoot .btn.pf:active{background:rgba(255,255,255,.08)!important}
 body[data-gt=play]:not(.fs) #playfoot .btn.pf:disabled{opacity:.35}
 body[data-gt=play]:not(.fs) #playfoot .pf-ic{display:block;width:32px;height:32px}
@@ -1243,7 +1244,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="small" id="pmnote">Premoves: while the bot is thinking, click or drag a piece to a square (queue as many as you like). Right-click or Esc clears them. Right-drag on the board draws arrows (Shift = red, Ctrl = green, Alt = blue); left-click clears them.</div>
   </div>
   <div id="playfoot">
-   <div class="btns"><button class="btn g" id="pause" hidden>Pause</button><button class="btn g" id="resign">Resign</button><button class="btn g" id="drawb">Draw</button><button class="btn g" id="undo">Undo</button><button class="btn g" id="flipb">Flip</button><button class="btn g" id="fsBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
+   <div class="btns"><button class="btn g" id="pause" hidden>Pause</button><button class="btn r" id="resign">Resign</button><button class="btn g" id="drawb">Draw</button><button class="btn g" id="undo">Undo</button><button class="btn g" id="flipb">Flip</button><button class="btn g" id="fsBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
   </div>
   <div class="body" id="t-analysis" hidden>
    <div class="row"><span>Quality</span><select id="anQ"><option value="auto" selected>Auto (recommended)</option><option value="fast">Fast</option><option value="std">Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option></select></div>
@@ -2526,7 +2527,7 @@ function endFx(rp){const o=game&&game.over;if(!o||o.x||(view!=null&&!rp))return;
   if(wi>=0)L.push({i:wi,c:'#e6a817',icon:'♛',label:'Win'});if(li>=0)L.push({i:li,c:'#7a7876',icon:'✗',label:'Lose'})}
  else if(!win){for(const c of['w','b'])if(K(c)>=0)L.push({i:K(c),c:'#8b8987',icon:'½',label:/stalemate/.test(o.s)?'Stalemate':/repetition/.test(o.s)?'Repetition':/50/.test(o.s)?'50-move rule':/insufficient/.test(o.s)?'Insufficient material':/time/.test(o.s)?'Timeout vs insufficient':'Draw'})}
  else{if(K(win)>=0)L.push({i:K(win),c:'#e6a817',icon:'♛',label:/capturing/.test(o.s)?'King captured':''});
-  const kind=/three checks/.test(o.s)?['3','#c23b32','Three checks']:/checkmate/.test(o.s)?['#','#c23b32','Checkmate']:/resign/.test(o.s)?['⚑','#7a7876','Resigned']:/time/.test(o.s)?['⏱','#7a7876','Time']:null;
+  const kind=/three checks/.test(o.s)?['3','#c23b32','Three checks']:/checkmate/.test(o.s)?['#','#c23b32','Checkmate']:/resign/.test(o.s)?['⚑','#c23b32','Resigned']:/time/.test(o.s)?['⏱','#7a7876','Time']:null;
   if(kind&&K(lose)>=0)L.push({i:K(lose),c:kind[1],icon:kind[0],label:kind[2]})}
  if(!L.length&&game.last)L.push({i:game.last[1],c:'#e6a817',icon:'♛',label:o.s.replace(/^by /,'')});
  if(L.length)playFx(L)}
@@ -5100,7 +5101,7 @@ function paintCtl(){
  else{
   if(G.confirmResign)h+='<div class="og-offer"><span>'+esc(t('o_resign_q'))+'</span><button class="sx-btn r s" id="ogRY">'+esc(t('o_yes'))+'</button><button class="sx-btn g s" id="ogRN">'+esc(t('o_no'))+'</button></div>';
   else{
-   h+='<button class="sx-btn g" id="ogDraw"'+(d.drawOffer===G.my?' disabled':'')+'>'+OI.draw+'<span>'+esc(d.drawOffer===G.my?t('o_draw_sent'):t('o_draw'))+'</span></button><button class="sx-btn g" id="ogRes">'+OI.flag+'<span>'+esc(t('o_resign'))+'</span></button>';
+   h+='<button class="sx-btn g" id="ogDraw"'+(d.drawOffer===G.my?' disabled':'')+'>'+OI.draw+'<span>'+esc(d.drawOffer===G.my?t('o_draw_sent'):t('o_draw'))+'</span></button><button class="sx-btn r" id="ogRes">'+OI.flag+'<span>'+esc(t('o_resign'))+'</span></button>';
   }
  }
  h+='<button class="sx-btn g" id="ogChatBtn">'+OIS('<path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1.100-4.600A8 8 0 1 1 21 12z"/>')+'<span>Chat</span><i class="og-bdg" hidden></i></button>';
@@ -5112,7 +5113,7 @@ function paintCtl(){
  on('ogDraw',()=>patch({drawOffer:G.my}));
  on('ogRes',()=>{G.confirmResign=true;paintCtl()});
  on('ogRN',()=>{G.confirmResign=false;paintCtl()});
- on('ogRY',()=>{G.confirmResign=false;finish(G.my==='w'?'0-1':'1-0','resign')});
+ on('ogRY',async()=>{G.confirmResign=false;const res=G.my==='w'?'0-1':'1-0',d0=G.doc;await finish(res,'resign');if(d0&&d0.rated&&!G.applied)applyRating(Object.assign({},d0,{result:res,reason:'resign',status:'done',delta:deltaFor(d0,res)}))});
  on('ogAcc',()=>finish('1/2-1/2','agreement'));
  on('ogDec',()=>patch({drawOffer:null}));
 }
