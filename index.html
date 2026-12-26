@@ -5773,6 +5773,12 @@ function anDraw(){
 }
 async function anRun(){
  const btn=$('#anRun'),prog=$('#anProg');
+ {const dv=($('#anDepth')||{}).value||'';/* send the game to a website that analyses on its own servers: the PGN is copied, then you paste it there */
+  if(dv.startsWith('x:')){if(!V||!V.rec||!V.rec.san||!V.rec.san.length){prog.textContent=t('an_nomoves');return}
+   const lc=dv=='x:lichess',w=window.open(lc?'https://lichess.org/paste':'https://www.chess.com/analysis?tab=analysis','_blank','noopener');
+   const ok=await copyText(toPGN(V.rec));
+   prog.textContent=ok?(lc?'PGN copied. On Lichess paste it, tick "Request computer analysis" and press Import game.':'PGN copied. On chess.com open the PGN tab, paste it and press Add, then run Game Review.'):'Could not copy the PGN. Use the ⬇ PGN button and import the file there.';
+   if(!w)prog.textContent+=' (Your browser blocked the new tab. Allow pop-ups for this site and try again.)';return}}
  if(V&&V.rec&&V.rec.san&&V.rec.san.length&&typeof window.loadAnalysis==='function'){if(!window.loadAnalysis(V.rec,($('#anDepth')||{}).value))prog.textContent=t('an_nomoves');return}
  if(!V||!V.rec||!V.rp.moves.length){prog.textContent=t('an_nomoves');return}
  if(Rules.getVariant&&Rules.getVariant()!=='std'||typeof window.evalPos!=='function'){prog.textContent=t('an_std_only');return}
@@ -5850,7 +5856,7 @@ X.R.analysis=function(sub){
   '<div class="an-grid"><section class="an-main"><div class="an-title" id="anTitle"></div><div class="an-bar" id="anTop"></div><div class="an-board" id="anBoard"></div><div class="an-bar" id="anBot"></div>'+
   '<div class="an-ctl"><button class="sx-btn g s" id="anFirst" aria-label="First">⏮</button><button class="sx-btn g s" id="anPrev" aria-label="Previous">◀</button><button class="sx-btn g s" id="anNext" aria-label="Next">▶</button><button class="sx-btn g s" id="anLast" aria-label="Last">⏭</button>'+
   '<button class="sx-btn g s" id="anFlip" title="'+esc(t('an_flip'))+'">⇅</button><button class="sx-btn g s" id="anPgn">⬇ '+esc(t('an_exp'))+'</button><button class="sx-btn g s" id="anShare">🔗 '+esc(t('an_share'))+'</button><button class="sx-btn s" id="anSave" hidden>'+esc(t('an_save'))+'</button></div>'+
-  '<div class="an-run"><div class="an-q">How deep should the analysis be?</div><label class="an-dl">Depth <select id="anDepth"><option value="fast">Fast</option><option value="std" selected>Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option></select></label><button class="sx-btn" id="anRun">🔍 Start analysis</button><span class="an-prog" id="anProg"></span></div>'+
+  '<div class="an-run"><div class="an-q">How deep should the analysis be?</div><label class="an-dl">Depth <select id="anDepth"><option value="fast">Fast</option><option value="std" selected>Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option><optgroup label="On another website (free, runs on their servers)"><option value="x:lichess">Lichess</option><option value="x:chesscom">chess.com</option></optgroup></select></label><button class="sx-btn" id="anRun">🔍 Start analysis</button><span class="an-prog" id="anProg"></span></div>'+
   '<div class="an-moves" id="anMoves"></div><div class="an-note" id="anNote"></div><div class="an-res" id="anRes" hidden></div></section>'+
   '<aside class="an-side"><div class="sx-card"><h3>'+esc(t('an_imp'))+'</h3><p class="an-hint">'+esc(t('an_imp_hint'))+'</p><div class="sx-row"><button class="sx-btn g s" id="anFileB">'+esc(t('an_file'))+'</button><input type="file" id="anFile" accept=".pgn,.txt,text/plain" hidden></div>'+
   '<textarea id="anPaste" class="an-paste" rows="4" spellcheck="false" placeholder="'+esc(t('an_paste'))+'"></textarea><div class="sx-row" style="margin-top:8px"><button class="sx-btn s" id="anLoad">'+esc(t('an_load'))+'</button></div><div class="sx-e an-msg" id="anMsg" aria-live="polite"></div></div>'+
