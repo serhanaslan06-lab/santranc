@@ -91,7 +91,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .pe.enter .pp{animation:enterp .6s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--ed,0ms)}
 @keyframes enterp{0%{transform:translateY(-70%) scale(.5);opacity:0}100%{transform:none;opacity:1}}
 .pe.enter{animation:none}
-.body>*{animation:slidein .35s cubic-bezier(.2,.8,.3,1) both}.body>*:nth-child(2){animation-delay:.04s}.body>*:nth-child(3){animation-delay:.08s}.body>*:nth-child(4){animation-delay:.12s}.body>*:nth-child(5){animation-delay:.16s}.body>*:nth-child(n+6){animation-delay:.2s}
+.body>*{animation:slidein .35s cubic-bezier(.2,.8,.3,1) backwards}.body>*:nth-child(2){animation-delay:.04s}.body>*:nth-child(3){animation-delay:.08s}.body>*:nth-child(4){animation-delay:.12s}.body>*:nth-child(5){animation-delay:.16s}.body>*:nth-child(n+6){animation-delay:.2s}
 @keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .sq.flash{}
 #confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300}
@@ -717,7 +717,7 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
 .sx-gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:999px;padding:13px 20px;margin:0;flex:none;font:600 16px/1.2 Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .15s,transform .1s,box-shadow .15s}.sx-gbtn:active{transform:scale(.98)}.sx-gbtn svg{width:22px;height:22px}
 .sx-gbtn:hover{background:#f6f8fb}.sx-gbtn:disabled{opacity:.6;cursor:default}
 body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-ZVi9od-aZ2wEe-OiiCO,.VIpgJd-yAWNEb-L7lbkb,.VIpgJd-ZVi9od-l4eHX-hSRGPd,body>.skiptranslate,.goog-te-banner-frame,iframe.goog-te-banner-frame,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
-#sxBgV{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;background:#000;filter:saturate(1.001);opacity:.999;will-change:filter;transform:translateZ(0)}
+#sxBgV{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;background:#000}
 #sxBgL{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat}
 .lk-card{padding:18px 20px}.lk-h{margin:0 0 14px;font-size:17px;color:#fff;letter-spacing:.2px;display:flex;align-items:center;gap:9px;line-height:1.2}.lk-h .ic-w svg path[d^="M10 10.5h4"]{transform-origin:12px 12px}.lk-h .ic-w{flex:none;display:grid;place-items:center;width:24px;height:24px;margin:0}.lk-h svg,.lk-h img{flex:none;width:24px;height:24px;display:block;margin:0;vertical-align:middle}
 .lk-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,400px);aspect-ratio:1;margin:0 auto;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #1d1c1a,0 10px 28px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none}
@@ -771,7 +771,7 @@ html.bgimg #playfoot,html.bgimg #sxSide,html.bgimg .sx-dm,html.bgimg .sx-sr,html
 @media(max-width:980px){#sxh .sx-right .sx-nl[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}}
 /* ---- polish: motion, focus, scrollbars, touch ---- */
 @keyframes sxIn{from{opacity:0}to{opacity:1}}
-.sx-page:not([hidden]){animation:sxIn .22s ease-out both}
+.sx-page:not([hidden]){animation:sxIn .22s ease-out}
 a,button,select,input,textarea,summary{-webkit-tap-highlight-color:transparent}
 button,.sx-btn,.btn,.hm-big,.hm-bot,.sx-nl,.tab,.lk-btn,summary{touch-action:manipulation}
 .sx-btn,.btn,.hm-big,.hm-bot,.lk-btn,.sx-nl{transition:background .15s,transform .1s,box-shadow .15s,filter .15s}
