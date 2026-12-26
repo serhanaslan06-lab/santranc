@@ -1160,6 +1160,7 @@ body.fs #evv{display:none!important}
    <div id="anOut" hidden>
     <canvas id="graph" width="720" height="220"></canvas>
     <div class="acc"><div><span id="accWn">White</span><b id="accW">–</b></div><div><span id="accBn">Black</span><b id="accB">–</b></div></div>
+    <div class="acc" id="rtRow" style="margin-top:6px"><div><span>Game rating</span><b id="rtW">–</b></div><div><span>Game rating</span><b id="rtB">–</b></div></div>
     <div class="cls" id="clsT"></div>
     <div class="row an-nav" style="justify-content:center"><button class="btn g s" id="aFirst">⏮</button><button class="btn g s" id="aPrev">◀</button><button class="btn g s" id="aNext">▶</button><button class="btn g s" id="aLast">⏭</button></div>
     <div class="small" id="anNote" style="text-align:center"></div>
@@ -2117,6 +2118,11 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
  an={pos:out,cls,cnt,acc:{w:avg(accs.w),b:avg(accs.b)},sfN:out.filter(o=>o.sf).length};{let e=document.getElementById('anEng');if(!e){e=document.createElement('div');e.id='anEng';e.className='small';e.style.margin='6px 0';$('anOut').insertBefore(e,$('anOut').firstChild)}e.textContent=an.sfN?'Analysed with Stockfish 16.1 · '+an.sfN+' of '+out.length+' positions · depth '+(AN_D[$('anQ').value]||13)+'+':'Analysed with the built-in engine (Stockfish was not available)'}anBusy=false;$('anProg').hidden=true;$('anOut').hidden=false;
  $('accW').textContent=an.acc.w==null?'–':an.acc.w;$('accB').textContent=an.acc.b==null?'–':an.acc.b;
  $('accWn').textContent=nm('w');$('accBn').textContent=nm('b');
+ {/* game rating: performance estimate from average centipawn loss (book and forced moves left out), shown to the nearest 50 like chess.com */
+  const cl=x=>Math.max(-1000,Math.min(1000,x)),L={w:[],b:[]};
+  for(let i=1;i<=n;i++){if(cls[i-1]=='book'||cls[i-1]=='forced')continue;const col=game.hist[i-1].col,sg=col=='w'?1:-1,l=Math.max(0,cl(sg*out[i-1].cp)-cl(sg*out[i].cp));L[col].push(cls[i-1]=='best'?0:l)}
+  const rt=a=>{if(a.length<3)return'–';const acpl=a.reduce((x,y)=>x+y,0)/a.length;return String(Math.max(100,Math.min(3200,Math.round(3100*Math.exp(-0.01*acpl)/50)*50)))};
+  $('rtW').textContent=an.rt=rt(L.w);an.rtB=rt(L.b);$('rtB').textContent=an.rtB;an.rtW=an.rt}
  const mine=c=>game.human=='both'?'':(isBot(c)?' bot':' me');
  $('clsT').innerHTML=`<div class="ch"></div><div class="ch${mine('w')}">${esc(nm('w'))}</div><div class="ch${mine('b')}">${esc(nm('b'))}</div>`+Object.keys(CLS).map(k=>`<div class="cl">${ico(k,30)}<span>${CLS[k][2]}</span></div><div class="cn${mine('w')}${cnt[k].w?'':' z'}">${cnt[k].w}</div><div class="cn${mine('b')}${cnt[k].b?'':' z'}">${cnt[k].b}</div>`).join('');
  render();goView(0);drawGraph()}
