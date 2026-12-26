@@ -742,6 +742,28 @@ body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VI
 .bgx-pill{min-width:56px;text-align:center;padding:3px 10px;border-radius:999px;background:var(--btnc,#3d3a37);font:700 13px inherit;font-family:inherit}
 .bgx-blur input[type=range]{width:100%;margin:0;accent-color:var(--green,#81b64c)}.bgx-blur small{color:#989795}
 @media(max-width:420px){.bgx-t{min-height:72px;font-size:12px}}
+.th-stage{position:relative;border-radius:16px;padding:30px 14px 14px;margin:0 0 14px;border:1px solid rgba(255,255,255,.1);background:repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,rgba(255,255,255,.02) 0 50%) 0 0/18px 18px,var(--box2c,#21201d);overflow:hidden}
+.th-cap{position:absolute;left:14px;top:9px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#c3c2c1}
+.th-box,.th-b{position:relative;cursor:pointer;transition:transform .1s,box-shadow .15s,outline-color .15s;outline:2px solid transparent;outline-offset:2px}
+.th-box{display:flex;flex-direction:column;gap:6px;padding:20px 16px 16px;border-radius:14px;background:var(--boxc,#262421);border:1px solid rgba(255,255,255,.1);color:#fff}
+.th-t{font-size:18px}.th-s{color:#c3c2c1;font-size:13px;margin-bottom:6px}
+.th-bs{display:flex;gap:10px;flex-wrap:wrap}
+.th-b{flex:1 1 110px;text-align:center;padding:12px 14px;border-radius:11px;font-weight:800;color:#fff;user-select:none}
+.th-b1{background:var(--sxg,#81b64c);border-bottom:4px solid var(--sxg2,#45753c)}
+.th-b2{background:var(--btnc,#3d3a37);border-bottom:4px solid rgba(255,255,255,.16)}
+.th-b:hover,.th-b:focus-visible{transform:translateY(-2px);outline-color:var(--green,#81b64c)}
+.th-box:hover,.th-box:focus-visible{outline-color:var(--green,#81b64c)}
+.th-b:active{transform:translateY(1px)}
+.th-tag{position:absolute;left:50%;top:-11px;transform:translate(-50%,4px);opacity:0;pointer-events:none;white-space:nowrap;padding:3px 9px;border-radius:999px;font:700 11px/1.2 inherit;font-family:inherit;background:var(--green,#81b64c);color:#fff;transition:opacity .12s,transform .12s;z-index:2}
+.th-box>.th-tag{left:14px;top:-10px;transform:translate(0,4px)}
+.th-b:hover>.th-tag,.th-b:focus-visible>.th-tag{opacity:1;transform:translate(-50%,0)}
+.th-box:hover>.th-tag,.th-box:focus-visible>.th-tag{opacity:1;transform:translate(0,0)}
+.th-box:has(.th-b:hover)>.th-tag{opacity:0}.th-box:has(.th-b:hover),.th-box:has(.th-b:focus-visible){outline-color:transparent}
+.th-rows{display:flex;flex-direction:column;gap:8px}
+.th-row{flex-wrap:nowrap;padding:8px 12px;border-radius:12px;background:var(--box2c,#21201d);border:1px solid rgba(255,255,255,.07)}
+.th-row>b{flex:1;min-width:0}.th-hex{font:600 12px ui-monospace,Consolas,monospace;color:#c3c2c1;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06)}
+.th-row .lk-sw{width:40px;height:32px}
+@media(max-width:520px){.th-row>b{flex-basis:auto}}
 .lk-thumb{width:36px;height:36px;border-radius:9px;background:var(--btnc,#3d3a37) center/cover;border:1px solid rgba(255,255,255,.15)}
 @media(max-width:520px){.lk-row>b{flex-basis:100%}.lk-card{padding:16px 14px}}
 /* ---- readable text on any background, translucent boxes over a picture ---- */
@@ -3769,7 +3791,9 @@ R.settings=()=>{
   '<div class="sx-set-row" style="padding:0;border:0"><select id="sxGT" class="sx-sel" style="width:100%" translate="no"><option value="">English</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
   '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">♟ '+t('lk_title')+'</h3><div class="lk-board" id="lkBoard" translate="no">'+cells+'</div><p class="lk-hint">'+t('lk_hint')+'</p><div id="lkPanel" class="lk-panel"></div><div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="lkRP">'+t('lk_reset_pieces')+'</button></div>'+
   '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h"><span class="ic-w"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-1 1.600-2.100-.4-1.100.2-2.400 1.600-2.400H17a4 4 0 0 0 4-4c0-5-4-9.500-9-9.500z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10" cy="7" r="1.200"/><circle cx="15" cy="7" r="1.200"/></svg></span> '+t('lk_theme')+'</h3>'+
-   [['acc',t('lk_acc'),'#81b64c'],['btn',t('lk_btn'),'#3d3a37'],['box',t('lk_box'),'#262421']].map(x=>'<div class="lk-row"><b>'+x[1]+'</b><input type="color" data-th="'+x[0]+'" value="'+lkHex(LOOK[x[0]]||x[2])+'"'+(x[0]==='acc'?' data-noalpha="1"':' data-alpha="'+(LOOK[x[0]+'A']==null?1:LOOK[x[0]+'A'])+'"')+'></div>').join('')+
+   '<div class="th-stage" aria-label="Preview"><span class="th-cap">Preview · tap a part to change its colour</span><div class="th-box" data-for="box" tabindex="0" role="button" aria-label="'+t('lk_box')+'"><span class="th-tag">'+t('lk_box')+'</span><b class="th-t">ChessPuzzles</b><small class="th-s">Boxes and panels look like this</small><div class="th-bs"><div class="th-b th-b1" data-for="acc" tabindex="0" role="button" aria-label="'+t('lk_acc')+'"><span class="th-tag">'+t('lk_acc')+'</span>Play</div><div class="th-b th-b2" data-for="btn" tabindex="0" role="button" aria-label="'+t('lk_btn')+'"><span class="th-tag">'+t('lk_btn')+'</span>Analysis</div><div class="th-b th-b2" data-for="btn" tabindex="0" role="button" aria-label="'+t('lk_btn')+'"><span class="th-tag">'+t('lk_btn')+'</span>Friends</div></div></div></div>'+
+   '<div class="th-rows">'+[['acc',t('lk_acc'),'#81b64c'],['btn',t('lk_btn'),'#3d3a37'],['box',t('lk_box'),'#262421']].map(x=>'<div class="lk-row th-row" data-k="'+x[0]+'"><b>'+x[1]+'</b><code class="th-hex" data-k="'+x[0]+'">'+lkHex(LOOK[x[0]]||x[2]).toUpperCase()+'</code><input type="color" data-th="'+x[0]+'" value="'+lkHex(LOOK[x[0]]||x[2])+'"'+(x[0]==='acc'?' data-noalpha="1"':' data-alpha="'+(LOOK[x[0]+'A']==null?1:LOOK[x[0]+'A'])+'"')+'></div>').join('')+'</div>'+
+
    '<div class="lk-hint" style="text-align:left;margin:6px 0 10px">'+t('lk_theme_h')+'</div><button type="button" class="lk-btn r" id="lkThR">'+t('lk_reset_theme')+'</button></div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🖼 '+t('lk_site_bg')+'</h3>'+bgrow+'</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">🔊 '+t('lk_sound_h')+'</h3>'+
   '<div class="sx-set-row"><span>'+t('sound')+'</span><input type="checkbox" class="sx-tog" id="sxSnd" '+(prefs.sound?'checked':'')+'></div>'+
   '</div>'+(Auth.social&&me()?'<div class="sx-card" style="margin-top:14px"><h3>🔒 '+t('privacy')+'</h3><div class="sx-set-row"><span>'+t('who_msg')+'</span><div class="sx-seg" id="sxPriv">'+[['all','priv_all'],['friends','priv_friends'],['none','priv_none']].map(x=>'<button data-v="'+x[0]+'" class="'+((me().msgPriv||'all')===x[0]?'on':'')+'">'+t(x[1])+'</button>').join('')+'</div></div><p class="sx-note" style="margin:8px 0 0">'+t('priv_note')+'</p></div>':'')+'<div class="sx-card" style="margin-top:14px"><h3>'+t('reset_t')+'</h3><p style="margin:6px 0 12px">'+t('reset_b')+'</p><div id="sxResetBox"><button class="sx-btn r s" id="sxReset">'+t('reset_t')+'</button></div></div><p class="sx-note" style="margin-top:12px">'+t('set_note')+'</p></div>';
@@ -3792,7 +3816,8 @@ R.settings=()=>{
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
   $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
    if(p){lkPanel(p,'piece');lkPick(d=>{LOOK.p[p]=d;lkCommit();lkPanel(p,'piece')},256,'image/png')}else lkPanel(null,'board')};
-  $$('#pg-settings [data-th]').forEach(i=>{const sv=()=>{LOOK[i.dataset.th]=i.value;if(i.dataset.th!=='acc')LOOK[i.dataset.th+'A']=i.dataset.alpha===undefined?1:+i.dataset.alpha};i.oninput=()=>{sv();applyColours()};i.onchange=()=>{sv();lkCommit('colours')}});
+  $$('#pg-settings [data-th]').forEach(i=>{const hx=()=>{const e=document.querySelector('.th-hex[data-k="'+i.dataset.th+'"]');if(e)e.textContent=i.value.toUpperCase()+(i.dataset.th!=='acc'&&i.dataset.alpha!==undefined&&+i.dataset.alpha<1?' · '+Math.round(+i.dataset.alpha*100)+'%':'')};const sv=()=>{LOOK[i.dataset.th]=i.value;if(i.dataset.th!=='acc')LOOK[i.dataset.th+'A']=i.dataset.alpha===undefined?1:+i.dataset.alpha;hx()};i.oninput=()=>{sv();applyColours()};i.onchange=()=>{sv();lkCommit('colours')};hx();new MutationObserver(hx).observe(i,{attributes:true,attributeFilter:['data-alpha','value']})});
+  $$('#pg-settings .th-stage [data-for]').forEach(el=>{const go=e=>{e.stopPropagation();const sw=document.querySelector('#pg-settings .th-row[data-k="'+el.dataset.for+'"] .lk-sw');if(sw)sw.click()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}}});
   $('#lkThR').onclick=()=>{LOOK.acc=LOOK.box=LOOK.btn='';LOOK.boxA=LOOK.btnA=1;lkCommit();R.settings()};
   $('#lkRP').onclick=()=>{LOOK.p={};lkCommit();lkPanel(null,'')};
   {const ct=$('.bgx-c');if(ct)ct.onclick=e=>{const b=ct.querySelector('.lk-sw');if(b&&!e.target.closest('.lk-sw'))b.click()}}
