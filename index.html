@@ -73,6 +73,14 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .pd-img{display:flex;gap:6px;flex-wrap:wrap}.pd-img .btn.on{border-color:var(--green,#81b64c);box-shadow:inset 0 0 0 2px var(--green,#81b64c)}
 .pd-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}.pd-seg .btn{margin:0;white-space:nowrap}.pd-seg .btn:not(.on){background:var(--btnc,#3d3a37);color:#e6e6e6}.pd-seg .btn.on{background:var(--green,#81b64c);color:#fff}
 .pd-tg{display:flex;gap:10px;align-items:center;font:600 13px sans-serif;color:#e6e6e6;cursor:pointer;padding:9px 11px;border-radius:10px;background:var(--btnc,#3d3a37)}.pd-tg input{accent-color:var(--green,#81b64c);width:16px;height:16px;margin:0}
+.pd-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:14px;background:var(--box2c,#21201d);border:1px solid rgba(255,255,255,.08)}
+.pd-hi{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:14px;font-size:32px;background:rgba(var(--accrgb,129,182,76),.22);color:var(--green,#81b64c)}
+.pd-ht{display:flex;flex-direction:column;gap:3px;min-width:0}.pd-ht b{font:800 16px sans-serif;color:#fff}.pd-ht span{font:500 13px/1.4 sans-serif;color:#c3c2c1}
+.pd-foot{text-align:center}
+.pd-seg .btn,.pdm .btn.s,.pd-img .btn{filter:none!important;border:0;border-radius:10px;box-shadow:none;padding:10px 8px;font-weight:700;transition:background .12s,transform .08s}.pd-seg .btn:active,.pdm .btn.s:active{transform:scale(.97)}
+.pdm .btn.s{padding:8px 12px;background:var(--btnc,#3d3a37);color:#e6e6e6}.pdm .btn.s:hover,.pd-seg .btn:not(.on):hover{background:var(--btn2c,#4b4946)}
+.pd-act{position:sticky;bottom:-1px;margin:0 -4px;padding:10px 4px 4px;background:var(--boxs,#262421);border-top:1px solid rgba(255,255,255,.08);z-index:3}
+.pd-act .btn{flex:1;margin:0}
 #pdo.place>div:hover{background:rgba(var(--accrgb,129,182,76),.4)}
 .pp.cimg.dk img{filter:brightness(.5) saturate(.9)}.pp.cimg img{object-fit:contain}
 #pdo{position:absolute;inset:0;z-index:70;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);background:rgba(20,19,18,.12)}
@@ -1266,8 +1274,8 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
   </div>
   <div class="body" id="t-pieces" hidden>
    <h4>Create a custom piece</h4>
+   <div class="pd-hero" id="pdIntro"><div class="pd-hi">♞</div><div class="pd-ht"><b>Design your own piece</b><span>Mark where it can move, pick a symbol or your own image, then add it to the game.</span></div></div>
    <button class="btn" id="pdOpen">✏️ Design a piece on the board</button>
-   <div class="small" id="pdIntro">Mark where it can move, choose a symbol or your own image, then add it to the game.</div>
    <div id="pdp" hidden>
     <div class="pd-card">
      <div class="pd-h"><span class="pd-n">1</span>Look</div>
@@ -1288,10 +1296,9 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
      <div class="pdm"><button type="button" class="btn g s" data-p="R">Rook</button><button type="button" class="btn g s" data-p="B">Bishop</button><button type="button" class="btn g s" data-p="Q">Queen</button><button type="button" class="btn g s" data-p="N">Knight</button><button type="button" class="btn g s" data-p="K">King</button><button type="button" class="btn g s" data-p="U">Unlink all</button><button type="button" class="btn g s" data-p="C">Clear</button></div>
      <label class="pd-tg"><input type="checkbox" id="pdExt" checked><span>Extend straight lines that reach the board edge</span></label>
     </div>
-    <div class="btns"><button class="btn" id="pdSave">Add piece</button><button class="btn g" id="pdCancel">Cancel</button></div>
+    <div class="btns pd-act"><button class="btn" id="pdSave">Add piece</button><button class="btn g" id="pdCancel">Cancel</button></div>
    </div>
-   <h4>Quick presets</h4><div class="btns" id="presets"></div>
-   <div class="small">New pieces appear in the Setup palette and can be promotion choices.</div>
+   <div class="small pd-foot">New pieces appear in the Setup palette and can be chosen when a pawn promotes.</div>
   </div>
  </div>
 </div>
@@ -2387,9 +2394,6 @@ $('tcg').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;const k=
  if(k=='n')tcSel=null;else if(k=='c')readCustom();else tcSel={k,m:t[2],inc:t[3]};tcUI()};
 $('tcm').oninput=$('tci').oninput=()=>{if(tcSel&&tcSel.k=='c')readCustom()};
 function addPiece(d){const id='X'+(++customN);DEFS[id]=d;palette();return id}
-const PRE=[['Amazon','A',1200,{orth:8,diag:8,kn:1}],['Archbishop','Ar',800,{diag:8,kn:1}],['Chancellor','C',850,{orth:8,kn:1}],['Camel','Cm',250,{cm:1}],['Champion','Ch',600,{orth:2,diag:2,kn:1}]];
-$('presets').innerHTML=PRE.map((p,i)=>`<button class="btn g" data-pre="${i}">${p[0]}</button>`).join('');
-$('presets').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[+b.dataset.pre];tool='w'+addPiece(Object.assign({n:p[0],g:p[1],v:p[2]},p[3]));palette();showTab('setup')};
 /* ---------- piece designer (edits on the main board; the piece can sit on any square) ---------- */
 const PD={active:false,dots:new Map(),links:new Map(),mode:'dots',prev:'dots',src:null,blk:new Set(),vEdited:false,ac:3,ar:4};
 const pdImgs={w:'',b:''};
