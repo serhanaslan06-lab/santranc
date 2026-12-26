@@ -7311,7 +7311,7 @@ X.inviteAfterLogin=()=>{let n='';try{n=sessionStorage.getItem(INV_KEY)||'';sessi
 <script>
 /* Mobile: on long pages only the first block stays on the page; the others become buttons in a bottom bar that open as pop-up sheets */
 (function(){
-const MQ=matchMedia('(max-width:980px)'),EX=new Set(['pg-game','pg-bots','pg-messages','pg-invite']);
+const MQ=matchMedia('(max-width:980px)'),EX=new Set(['pg-game','pg-bots','pg-messages','pg-invite','pg-home']);
 let dock,back,sheet,body,cur=null,timer=0,shown=false,items=[];
 function ui(){if(dock)return;
  dock=document.createElement('div');dock.id='msdDock';back=document.createElement('div');back.id='msdBack';
