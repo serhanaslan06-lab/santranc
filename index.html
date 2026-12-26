@@ -1153,7 +1153,7 @@ body.fs #evv{display:none!important}
    <div class="btns"><button class="btn g" id="pause" hidden>Pause</button><button class="btn g" id="resign">Resign</button><button class="btn g" id="drawb">Draw</button><button class="btn g" id="undo">Undo</button><button class="btn g" id="flipb">Flip</button><button class="btn g" id="fsBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
   </div>
   <div class="body" id="t-analysis" hidden>
-   <div class="row"><span>Quality</span><select id="anQ"><option value="fast">Fast</option><option value="std" selected>Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option></select></div>
+   <div class="row"><span>Quality</span><select id="anQ"><option value="auto" selected>Auto (recommended)</option><option value="fast">Fast</option><option value="std">Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option></select></div>
    <div class="row"><small id="sfTag" style="color:#989795"></small></div>
    <button class="btn" id="anBtn">Analyze game</button>
    <div class="prog" id="anProg" hidden><div></div></div>
@@ -1541,7 +1541,7 @@ function sfGo(fenStr,o){
   w.onmessage=ev=>{const l=String(ev.data);
    if(l.startsWith('info')&&l.includes(' score ')){if(!/ multipv (?!1\b)/.test(l)){const g=k=>{const m=l.match(new RegExp(' '+k+' (\\d+)'));return m?+m[1]:0};inf={depth:g('depth'),nodes:g('nodes'),nps:g('nps')}}const n=+((l.match(/ multipv (\d+)/)||[0,1])[1]),m=l.match(/ score (cp|mate) (-?\d+)/);if(m&&!/ (lowerbound|upperbound)/.test(l)){const v={};v[m[1]]=+m[2];if(m[1]=='cp')v.mate=null;else v.cp=null;v.pv=(l.match(/ pv (\S+)/)||[0,''])[1];sc[n]=v}}
    else if(l.startsWith('bestmove')){const b=l.split(' ')[1];if(!b||b=='(none)'){fin(null);return}
-    const t=sc[1]||{};const kk=o.kind=='an'?'an':o.kind=='test'?'test':'bot';SF.st.n[kk]++;SF.st.last={kind:kk,at:Date.now(),best:b,cp:t.cp,mate:t.mate,depth:inf.depth,nodes:inf.nodes,nps:inf.nps,ms:Math.round(performance.now()-t0),limit:o.limit>0?Math.round(o.limit):0,fen:fenStr};fin({best:b,cp:t.cp==null?0:t.cp,mate:t.mate==null?null:t.mate,sc})}};
+    const t=sc[1]||{};const kk=o.kind=='an'?'an':o.kind=='test'?'test':'bot';SF.st.n[kk]++;SF.st.last={kind:kk,at:Date.now(),best:b,cp:t.cp,mate:t.mate,depth:inf.depth,nodes:inf.nodes,nps:inf.nps,ms:Math.round(performance.now()-t0),limit:o.limit>0?Math.round(o.limit):0,fen:fenStr};fin({depth:inf.depth,best:b,cp:t.cp==null?0:t.cp,mate:t.mate==null?null:t.mate,sc})}};
   const lim=o.limit>0;
   w.postMessage('setoption name MultiPV value '+(o.mpv||1));
   w.postMessage('setoption name UCI_LimitStrength value '+(lim?'true':'false'));
@@ -1928,17 +1928,17 @@ function goView(k){if(!game.over)return;clearFx();const n=game.hist.length;k=Mat
  if(game.v!='sh'&&k==old+1&&k>0&&game.hist[k-1].mv.f>=0&&els[game.hist[k-1].mv.f])animMove(game.hist[k-1].mv,game.hist[k-1].col,180,!!game.hist[k-1].cap);else if(game.v!='sh'&&k==old-1&&k>=0&&!game.hist[k].mv.d&&backAnim(k)){}else syncNoFade(posAt(k).b);render();analysisFx()}
 function resetAnalysisUI(){$('anOut').hidden=true;$('anProg').hidden=true;$('anHint').hidden=false;anBusy=false}
 const wp=cp=>50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1500,Math.min(1500,cp))))-1);
-const AN_T={fast:300,std:800,deep:2000,max:5000},AN_D={fast:10,std:13,deep:17,max:21},AN_C={fast:2500,std:6000,deep:15000,max:40000};
+const AN_T={fast:300,std:800,deep:2000,max:5000},AN_D={fast:10,std:13,deep:17,max:21},AN_C={fast:2500,std:6000,deep:15000,max:40000},AN_AUTO={t:3000}; /* Auto: a fixed time budget for the whole game, shared between positions, depth capped at 20 */
 function fbEval(s,ms,T){dl=Date.now()+T;order(ms,s);let res=null;
  for(let d=1;d<=(T>=5000?10:T>=2000?8:6);d++){const sc=[];try{let bst=-1e9;for(const m of ms){const ch=apply(s,m),rm=legal(ch);let v;if(!rm.length)v=inCheck(ch,ch.turn)?1e6:0;else if(!sc.length)v=-nega(ch,d-1,-1e9,1e9);else v=-nega(ch,d-1,-1e9,-(bst-300));sc.push([v,m]);if(v>bst)bst=v}}catch(e){break}
   sc.sort((a,b)=>b[0]-a[0]);res=sc;ms=sc.map(x=>x[1]);if(sc[0][0]>=1e6)break}
  return res}
 async function evalPos(s,Tov,qd){const ms=legal(s);if(!ms.length){const cp=inCheck(s,s.turn)?-10000:0;return{cp:s.turn=='w'?cp:-cp,best:null}}
- const T=Tov||AN_T[$('anQ').value]||800;let cps=null,best=null,second=null,all=null,sf=false;
- if(sfOK(s)&&await sfReady(6000)){const q=$('anQ').value,r=await sfGo(fen(s),Tov?{movetime:T,mpv:2,kind:'an'}:{depth:qd||(ms.length==1?6:AN_D[q]||13),movetime:qd?1500:ms.length==1?800:AN_C[q]||6000,mpv:2,kind:'an'});
-  if(r&&r.best){sf=true;cps=scoreCp(r);best=fromUci(s,r.best,ms);if(r.sc[2])second=(s.turn=='w'?1:-1)*scoreCp(r.sc[2])}}
+ const T=Tov||AN_T[$('anQ').value]||800;let cps=null,best=null,second=null,all=null,sf=false,dep=0;
+ if(sfOK(s)&&await sfReady(6000)){const q=$('anQ').value,r=await sfGo(fen(s),Tov?{movetime:T,mpv:2,kind:'an'}:{depth:qd||(ms.length==1?6:q=='auto'?20:AN_D[q]||13),movetime:qd?1500:ms.length==1?800:q=='auto'?AN_AUTO.t:AN_C[q]||6000,mpv:2,kind:'an'});
+  if(r&&r.best){sf=true;dep=r.depth||0;cps=scoreCp(r);best=fromUci(s,r.best,ms);if(r.sc[2])second=(s.turn=='w'?1:-1)*scoreCp(r.sc[2])}}
  if(cps==null){sfFb('an',s);const sc=fbEval(s,ms.slice(),T);if(sc){cps=sc[0][0];best=sc[0][1];if(sc[1])second=(s.turn=='w'?1:-1)*sc[1][0];all=sc.map(x=>[s.turn=='w'?x[0]:-x[0],x[1]])}else cps=0}
- return{cp:s.turn=='w'?cps:-cps,best,second,all,sf}}
+ return{cp:s.turn=='w'?cps:-cps,best,second,all,sf,d:dep}}
 function seeGain(s,f,t){const b=s.b.slice(),V=p=>p[1]=='K'?20000:val(p.slice(1)),d=[V(b[t])];let on=b[f],side=on[0]=='w'?'b':'w';b[t]=on;b[f]=null;
  for(let k=0;k<14;k++){const atk=gen({b,turn:side,ep:-1,cr:{}},side,true).filter(m=>m.t==t);if(!atk.length)break;atk.sort((x,y)=>V(b[x.f])-V(b[y.f]));const a=atk[0];
   d.push(V(on)-d[d.length-1]);on=b[a.f];b[t]=on;b[a.f]=null;side=side=='w'?'b':'w'}
@@ -2092,6 +2092,7 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
  const out=new Array(n+1);
  {let bkN=0;if(posKey(P[0])==posKey(newState(std(),'w'))){const B=bookSet(),sq=[];for(let i=0;i<n;i++){sq.push(uci(game.hist[i].mv));if(B.has(sq.join(' ')))bkN=i+1;else break}}
   const pw=sfOK(P[0])&&SF.state=='ok'?await sfPool(Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1))):0;
+  if(pw>0&&$('anQ').value=='auto')AN_AUTO.t=Math.max(400,Math.min(8000,Math.round(30000*pw/Math.max(1,n-bkN))));
   if(pw>0){let done=0;await Promise.all(P.map((p,i)=>evalPos(p,0,i<=bkN?8:0).then(r=>{out[i]=r;done++;$('anProg').firstChild.style.width=done/(n+1)*100+'%'})))}
   else for(let i=0;i<=n;i++){out[i]=await evalPos(P[i]);$('anProg').firstChild.style.width=(i+1)/(n+1)*100+'%';await new Promise(r=>setTimeout(r,0))}}
  const wpa=out.map(o=>wp(o.cp)),ws=Math.max(2,Math.min(8,Math.floor(n/10))),vw=[];
@@ -2115,7 +2116,7 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
   losses.push(loss);
   cls.push(c);cnt[c][col]++;accs[col].push([Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*loss)-3.1669)),vw[i-1]])}
  const avg=a=>{if(!a.length)return null;const sw=a.reduce((x,y)=>x+y[1],0),wm=a.reduce((x,y)=>x+y[0]*y[1],0)/sw,hm=a.length/a.reduce((x,y)=>x+1/Math.max(y[0],1),0);return Math.round((wm+hm)/2*10)/10};
- an={pos:out,cls,cnt,acc:{w:avg(accs.w),b:avg(accs.b)},sfN:out.filter(o=>o.sf).length};{let e=document.getElementById('anEng');if(!e){e=document.createElement('div');e.id='anEng';e.className='small';e.style.margin='6px 0';$('anOut').insertBefore(e,$('anOut').firstChild)}e.textContent=an.sfN?'Analysed with Stockfish 16.1 · '+an.sfN+' of '+out.length+' positions · depth '+(AN_D[$('anQ').value]||13)+'+':'Analysed with the built-in engine (Stockfish was not available)'}anBusy=false;$('anProg').hidden=true;$('anOut').hidden=false;
+ an={pos:out,cls,cnt,acc:{w:avg(accs.w),b:avg(accs.b)},sfN:out.filter(o=>o.sf).length};{let e=document.getElementById('anEng');if(!e){e=document.createElement('div');e.id='anEng';e.className='small';e.style.margin='6px 0';$('anOut').insertBefore(e,$('anOut').firstChild)}e.textContent=an.sfN?'Analysed with Stockfish 16.1 · '+an.sfN+' of '+out.length+' positions · average depth '+Math.round(out.filter(o=>o.sf&&o.d).reduce((x,o)=>x+o.d,0)/Math.max(1,out.filter(o=>o.sf&&o.d).length))+($('anQ').value=='auto'?' (auto)':''):'Analysed with the built-in engine (Stockfish was not available)'}anBusy=false;$('anProg').hidden=true;$('anOut').hidden=false;
  $('accW').textContent=an.acc.w==null?'–':an.acc.w;$('accB').textContent=an.acc.b==null?'–':an.acc.b;
  $('accWn').textContent=nm('w');$('accBn').textContent=nm('b');
  {/* game rating: performance estimate from average centipawn loss (book and forced moves left out), shown to the nearest 50 like chess.com */
@@ -5856,7 +5857,7 @@ X.R.analysis=function(sub){
   '<div class="an-grid"><section class="an-main"><div class="an-title" id="anTitle"></div><div class="an-bar" id="anTop"></div><div class="an-board" id="anBoard"></div><div class="an-bar" id="anBot"></div>'+
   '<div class="an-ctl"><button class="sx-btn g s" id="anFirst" aria-label="First">⏮</button><button class="sx-btn g s" id="anPrev" aria-label="Previous">◀</button><button class="sx-btn g s" id="anNext" aria-label="Next">▶</button><button class="sx-btn g s" id="anLast" aria-label="Last">⏭</button>'+
   '<button class="sx-btn g s" id="anFlip" title="'+esc(t('an_flip'))+'">⇅</button><button class="sx-btn g s" id="anPgn">⬇ '+esc(t('an_exp'))+'</button><button class="sx-btn g s" id="anShare">🔗 '+esc(t('an_share'))+'</button><button class="sx-btn s" id="anSave" hidden>'+esc(t('an_save'))+'</button></div>'+
-  '<div class="an-run"><div class="an-q">How deep should the analysis be?</div><label class="an-dl">Depth <select id="anDepth"><option value="fast">Fast</option><option value="std" selected>Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option><optgroup label="On another website (free, runs on their servers)"><option value="x:lichess">Lichess</option><option value="x:chesscom">chess.com</option></optgroup></select></label><button class="sx-btn" id="anRun">🔍 Start analysis</button><span class="an-prog" id="anProg"></span></div>'+
+  '<div class="an-run"><div class="an-q">How deep should the analysis be?</div><label class="an-dl">Depth <select id="anDepth"><option value="auto" selected>Auto (recommended)</option><option value="fast">Fast</option><option value="std">Standard</option><option value="deep">Deep</option><option value="max">Maximum (slow)</option><optgroup label="On another website (free, runs on their servers)"><option value="x:lichess">Lichess</option><option value="x:chesscom">chess.com</option></optgroup></select></label><button class="sx-btn" id="anRun">🔍 Start analysis</button><span class="an-prog" id="anProg"></span></div>'+
   '<div class="an-moves" id="anMoves"></div><div class="an-note" id="anNote"></div><div class="an-res" id="anRes" hidden></div></section>'+
   '<aside class="an-side"><div class="sx-card"><h3>'+esc(t('an_imp'))+'</h3><p class="an-hint">'+esc(t('an_imp_hint'))+'</p><div class="sx-row"><button class="sx-btn g s" id="anFileB">'+esc(t('an_file'))+'</button><input type="file" id="anFile" accept=".pgn,.txt,text/plain" hidden></div>'+
   '<textarea id="anPaste" class="an-paste" rows="4" spellcheck="false" placeholder="'+esc(t('an_paste'))+'"></textarea><div class="sx-row" style="margin-top:8px"><button class="sx-btn s" id="anLoad">'+esc(t('an_load'))+'</button></div><div class="sx-e an-msg" id="anMsg" aria-live="polite"></div></div>'+
