@@ -751,6 +751,7 @@ html{--bgblur:24px}
 html.bgimg .sx-card,html.bgimg .sx-form,html.bgimg .hm-big,html.bgimg .hm-who,html.bgimg .hm-gl,html.bgimg .hm-bot,html.bgimg .pzl,html.bgimg .sx-tabs,html.bgimg .bp-card,html.bgimg .bp-ob,html.bgimg .sx-d,html.bgimg .sx-note-item,html.bgimg .btn.g,html.bgimg .sx-btn.g,html.bgimg .lk-btn,html.bgimg .moves,html.bgimg #panel,html.bgimg #status,html.bgimg .clk,html.bgimg #idleov,html.bgimg .an-paste,html.bgimg .tabs,html.bgimg input,html.bgimg select,html.bgimg textarea,html.bgimg .btn,html.bgimg .sx-btn,html.bgimg .sx-nl,html.bgimg .sx-sel,html.bgimg .say,html.bgimg .bp-top,html.bgimg .hm-hb,html.bgimg .hm-st,html.bgimg .an-bar,html.bgimg .an-run,html.bgimg .cls,html.bgimg .acc>div{-webkit-backdrop-filter:blur(var(--bgblur)) saturate(1.25);backdrop-filter:blur(var(--bgblur)) saturate(1.25)}
 /* frosted halo behind loose text: the home hero gets a blurred, tinted layer whose edges fade out smoothly; headings and player bars get a soft rounded frosted pill */
 html.bgimg .hm-big.d,html.bgimg .hm-gl:not(.p){border-bottom-color:rgba(255,255,255,.16)}
+html.bgimg .sx-gl{-webkit-backdrop-filter:blur(var(--bgblur)) saturate(1.25);backdrop-filter:blur(var(--bgblur)) saturate(1.25)}
 html.bgimg .hm-hero{position:relative}
 html.bgimg .hm-hero>*,html.bgimg .hm-hc>*{position:relative}
 html.bgimg .hm-hero::before{content:'';position:absolute;inset:-16px -26px;z-index:0;pointer-events:none;border-radius:24px;-webkit-backdrop-filter:blur(var(--bgblur));backdrop-filter:blur(var(--bgblur)) saturate(1.25);background:color-mix(in srgb,var(--boxs,#262421) 20%,transparent);
@@ -3183,8 +3184,22 @@ function applyColours(o){
  if(o.btn||img||tAl<1){sp('--btnc',hA(bt,bb));sp('--btn2c',hA(hmix(bt,'#ffffff',.1),bb))}else{sp('--btnc','');sp('--btn2c','')}
  {const bl=LOOK.blur==null?24:Math.max(0,Math.min(60,+LOOK.blur||0));document.documentElement.style.setProperty('--bgblur',bl+'px');document.documentElement.dataset.bgblur=String(bl)}
  document.documentElement.classList.toggle('bgimg',img);
+ try{glAll()}catch(e){}
 }
 try{matchMedia('(hover:none) and (pointer:coarse),(max-width:600px)').addEventListener('change',()=>applyColours())}catch(e){}
+/* every see-through panel gets the frosted blur, whatever it is: new elements are checked as they appear and any with a translucent background (not a solid colour) are tagged .sx-gl */
+const GL={q:new Set(),t:0,re:/rgba?\(([^)]+)\)/};
+function glScan(root){const H=document.documentElement;if(!H.classList.contains('bgimg')||!root||root.nodeType!==1)return;
+ const list=[root];root.querySelectorAll('*').forEach(e=>list.push(e));
+ for(const e of list){if(e.classList.contains('sx-gl')||e.id==='sxBgV'||e.id==='sxBgL'||e.id==='sxLoad')continue;
+  const c=getComputedStyle(e);if(c.display==='none')continue;const m=GL.re.exec(c.backgroundColor);if(!m)continue;const p=m[1].split(','),al=p.length>3?parseFloat(p[3]):1;
+  if(!(al>.04&&al<.97)||c.backdropFilter!=='none')continue;
+  const r=e.getBoundingClientRect();if(r.width<28||r.height<18)continue;
+  let q=e.parentElement,bl=false;while(q&&q!==document.body){if(q.classList.contains('sx-gl')||getComputedStyle(q).backdropFilter!=='none'){bl=true;break}q=q.parentElement}
+  if(!bl)e.classList.add('sx-gl')}}
+function glQueue(n){if(n)GL.q.add(n);if(GL.t)return;GL.t=setTimeout(()=>{GL.t=0;const a=[...GL.q];GL.q.clear();a.forEach(n=>{if(n.isConnected)glScan(n)})},120)}
+function glAll(){if(!document.documentElement.classList.contains('bgimg'))document.querySelectorAll('.sx-gl').forEach(e=>e.classList.remove('sx-gl'));glQueue(document.body)}
+try{new MutationObserver(ms=>{if(!document.documentElement.classList.contains('bgimg'))return;for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)glQueue(n)});if(m.type==='attributes'&&m.target.nodeType===1)glQueue(m.target)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});window.addEventListener('sxlook',glAll);window.addEventListener('hashchange',()=>setTimeout(()=>glQueue(document.body),350))}catch(e){}
 function applyBoard(){const th=lookDefault(),r=document.documentElement.style;r.setProperty('--light',LOOK.light||th[0]);r.setProperty('--dark',LOOK.dark||th[1]);
  r.setProperty('--bimg',LOOK.bimg?'url("'+LOOK.bimg+'")':'none');document.documentElement.classList.toggle('bimg',!!LOOK.bimg)}
 /* animated video background: the file lives in IndexedDB (too big for localStorage) */
