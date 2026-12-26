@@ -1930,9 +1930,12 @@ async function animIdle(max){const t0=Date.now();max=max||2600;await evSl(50);
  while(Date.now()-t0<max){const a=document.getAnimations().filter(x=>{if(x.playState!='running')return false;try{const t=x.effect.getComputedTiming();return isFinite(t.endTime)&&t.endTime<6000}catch(e){return false}});if(!a.length)break;await evSl(60)}
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
 async function evBrilliant(g,side,m,rs){try{
- const a=await evalPos(apply(g.s,rs),700),b=await evalPos(apply(g.s,m),700);if(g!==game||g.over)return false;
- const sg=side=='w'?1:-1,ca=a.cp*sg,cb=b.cp*sg;
- return ca>=cb-25&&ca>=40&&cb<300}catch(e){return false}}
+ /* same test the analysis uses for Brilliant, with a safety margin: a real sacrifice, still near the best eval, not already winning */
+ const P0=g.s,P1=apply(P0,rs),hv=hang(P1,side),capV=P0.b[rs.t]?val(P0.b[rs.t].slice(1)):0;
+ if(hv<200||hv-capV<150||hv<=hang(P0,side))return false;
+ const e0=await evalPos(P0,900),e1=await evalPos(P1,900);if(g!==game||g.over)return false;
+ const mb=side=='w'?wp(e0.cp):100-wp(e0.cp),ma=side=='w'?wp(e1.cp):100-wp(e1.cp);
+ return mb<85&&ma>=45&&mb-ma<=2}catch(e){return false}}
 function evSnd(kind){if(!$('snd').checked)return;try{
  AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,out=AC.createGain();out.gain.value=.55;out.connect(AC.destination);
  const noise=(d)=>{const n=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=n;return s};
@@ -2248,6 +2251,10 @@ function mateFix(P0,P1,mv,col,c,loss){const opp=col=='w'?'b':'w';
  if(c!='forced'&&mateIn(P1,opp,3))return['blunder',Math.max(loss,30)];
  return[c,loss]}
 let sacBudget=8;
+/* Great = the move that matters: clearly better than the runner-up, in a position that is still undecided. Recaptures only count when the gap is huge. */
+function greatMove(P0,mv,col,mb,second,recap){if(second==null||mb>90||mb<12)return false;
+ const cap=P0.b[mv.t]?val(P0.b[mv.t].slice(1)):0;if(cap>=500)return false;
+ const sm=col=='w'?wp(second):100-wp(second),gap=mb-sm;return recap?gap>=22:gap>=8}
 async function sacCheck(P0,P1,col,mb,ma,loss,mv){
  if(mb>=93||sacBudget<=0)return null;
  const capV=P0.b[mv.t]?val(P0.b[mv.t].slice(1)):0,hv=hang(P1,col);
@@ -2367,7 +2374,7 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
   let c=bpF?'best':loss<=2?'excellent':loss<=5?'good':loss<=10?'inaccuracy':loss<=20?'mistake':'blunder'; /* chess.com expected-points limits: 0.02 / 0.05 / 0.10 / 0.20 */
   const prev=cls[i-2],sec=out[i-1].second,recap=i>1&&game.hist[i-2].mv.t==h.mv.t;
   {const sc=await sacCheck(P[i-1],P[i],col,mb,ma,loss,h.mv);if(sc){c='brilliant';loss=sc.loss}}
-  if(c=='best'&&sec!=null&&!recap&&!(P[i-1].b[h.mv.t]&&val(P[i-1].b[h.mv.t].slice(1))>=300)&&mb<=90&&mb>=15){const sm=col=='w'?wp(sec):100-wp(sec);if(mb-sm>=12)c='great'}
+  if(c=='best'&&greatMove(P[i-1],h.mv,col,mb,sec,recap))c='great'
   if(['inaccuracy','mistake','blunder'].includes(c)&&['mistake','blunder'].includes(prev)&&loss>=10&&mb>=60)c='miss'; /* the opponent just erred and I did not take advantage */
   if(['best','excellent','good'].includes(c)&&trapCheck(out[i].all,col,P[i],loss))c='tricky';
   if(!(out[i-1].sf&&out[i].sf)){/* heuristics for the built-in engine only; with Stockfish the evaluation itself decides */
@@ -2704,7 +2711,7 @@ async function liveRate(){const g=game;if(!liveOn())return;sacBudget=3;const n=g
  let c=bpF?'best':loss<=2?'excellent':loss<=5?'good':loss<=10?'inaccuracy':loss<=20?'mistake':'blunder';
  const pc=liveCls[n-2]&&liveCls[n-2].c,recap=n>1&&g.hist[n-2].mv.t==h.mv.t;
  {const sc=await sacCheck(P0,P1,col,mb,ma,loss,h.mv);if(sc){c='brilliant';loss=sc.loss}}
- if(c=='best'&&e0.second!=null&&!recap&&!(P0.b[h.mv.t]&&val(P0.b[h.mv.t].slice(1))>=300)&&mb<=90&&mb>=15){const sm=col=='w'?wp(e0.second):100-wp(e0.second);if(mb-sm>=12)c='great'}
+ if(c=='best'&&greatMove(P0,h.mv,col,mb,e0.second,recap))c='great'
  if(['inaccuracy','mistake','blunder'].includes(c)&&['mistake','blunder'].includes(pc)&&loss>=10)c='miss';
  if(posKey(P0)==posKey(newState(std(),'w'))&&bookSet().has(g.hist.slice(0,n).map(x=>uci(x.mv)).join(' ')))c='book';
  if(!(e0.sf&&e1.sf)){
