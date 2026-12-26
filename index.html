@@ -246,7 +246,7 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 @media(max-width:420px){.bp-hav{width:104px;height:104px}.bp-bub{font-size:15px;margin-bottom:26px}.bp-top h1{font-size:22px}.bp-sd button{width:50px}.bp-k{width:36px;height:36px}}
 
 /* mobile board layout */
-#mvStrip,.sh-h,.sh-acts,#optBack,#shTabs{display:none}.pf-ic,.mv-ic{display:none}#optBtn,#hintBtn{display:none}
+#mvStrip,.sh-h,.sh-acts,#optBack,#shTabs{display:none}.pf-ic,.mv-ic{display:none}#optBtn{display:none}
 @media(max-width:980px) and (not ((orientation:landscape) and (max-height:520px))){
 body[data-gt=play]:not(.fs):not(.pzmode) #app{padding:4px 6px calc(96px + env(safe-area-inset-bottom));--bs:calc(100vw - 12px);overflow-y:auto}
 body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero{margin-top:0}
@@ -1299,6 +1299,8 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="row" id="rowLive"><label class="chk2"><input type="checkbox" id="live"> Live evaluation (rate my moves + eval bar)</label></div>
    <div class="row" id="rowAF" hidden><label class="chk2"><input type="checkbox" id="autoflip"> Auto-flip board each move</label></div>
    <div class="row"><input type="checkbox" id="chat" hidden><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
+   <div class="row"><span>Move sound</span><select id="sndPack"><option value="classic">Classic</option><option value="soft">Soft</option><option value="crisp">Crisp</option><option value="deep">Deep</option></select></div>
+   <div class="row"><label class="chk2"><input type="checkbox" id="quietBot"> Mute bot moves</label></div>
    <button class="btn" id="playb" hidden>▶ Play</button>
    <div id="status"></div>
    <div class="moves" id="moves" translate="no"></div>
@@ -1742,6 +1744,26 @@ async function think(s,elo,clockMs){const ms=legal(s);if(!ms.length)return null;
  if(sfOK(s)&&await sfReady(2500)){try{const r=await sfGo(fen(s),{...eloParams(elo,cap),kind:'bot'});
    if(r&&r.best){const m=fromUci(s,r.best,ms);if(m){lastScore=scoreCp(r);return m}}}catch(e){}}
  sfFb('bot',s);TCAP=cap;let m=null;try{m=botMove(s,eloLv(elo))}catch(e){}TCAP=1e9;return m}
+
+/* ---------- opening names, keyboard shortcuts, sound choices ---------- */
+const OPENINGS=[
+['e4 c5','Sicilian Defence'],['e4 c5 Nf3 d6','Sicilian: Najdorf/Classical lines'],['e4 c5 Nf3 Nc6','Sicilian: Old Sicilian'],['e4 c5 Nf3 e6','Sicilian: Kan/Taimanov'],['e4 c5 Nc3','Sicilian: Closed'],['e4 c5 c3','Sicilian: Alapin'],
+['e4 e5','Open Game'],['e4 e5 Nf3 Nc6','King\'s Knight Opening'],['e4 e5 Nf3 Nc6 Bb5','Ruy Lopez'],['e4 e5 Nf3 Nc6 Bb5 a6','Ruy Lopez: Morphy Defence'],['e4 e5 Nf3 Nc6 Bc4','Italian Game'],['e4 e5 Nf3 Nc6 Bc4 Bc5','Italian: Giuoco Piano'],['e4 e5 Nf3 Nc6 Bc4 Nf6','Italian: Two Knights Defence'],['e4 e5 Nf3 Nc6 d4','Scotch Game'],['e4 e5 Nf3 Nf6','Petrov Defence'],['e4 e5 Nf3 d6','Philidor Defence'],['e4 e5 Nc3','Vienna Game'],['e4 e5 f4','King\'s Gambit'],['e4 e5 Bc4','Bishop\'s Opening'],['e4 e5 d4','Centre Game'],
+['e4 e6','French Defence'],['e4 e6 d4 d5','French: Main line'],['e4 e6 d4 d5 Nc3','French: Classical/Winawer'],['e4 e6 d4 d5 e5','French: Advance'],['e4 c6','Caro-Kann Defence'],['e4 c6 d4 d5','Caro-Kann: Main line'],['e4 c6 d4 d5 e5','Caro-Kann: Advance'],['e4 d5','Scandinavian Defence'],['e4 d6','Pirc Defence'],['e4 g6','Modern Defence'],['e4 Nf6','Alekhine Defence'],['e4 Nc6','Nimzowitsch Defence'],
+['d4 d5','Closed Game'],['d4 d5 c4','Queen\'s Gambit'],['d4 d5 c4 e6','Queen\'s Gambit Declined'],['d4 d5 c4 dxc4','Queen\'s Gambit Accepted'],['d4 d5 c4 c6','Slav Defence'],['d4 d5 Bf4','London System'],['d4 d5 Nf3','Queen\'s Pawn Game'],
+['d4 Nf6','Indian Defence'],['d4 Nf6 c4 g6','King\'s Indian / Grünfeld setup'],['d4 Nf6 c4 g6 Nc3 Bg7 e4 d6','King\'s Indian Defence'],['d4 Nf6 c4 g6 Nc3 d5','Grünfeld Defence'],['d4 Nf6 c4 e6','Queen\'s Indian / Nimzo setup'],['d4 Nf6 c4 e6 Nc3 Bb4','Nimzo-Indian Defence'],['d4 Nf6 Bf4','London System'],['d4 f5','Dutch Defence'],['d4 d6','Old Indian / Pirc setup'],
+['c4','English Opening'],['c4 e5','English: Reversed Sicilian'],['Nf3','Réti Opening'],['Nf3 d5 g3','Réti: King\'s Indian Attack'],['f4','Bird\'s Opening'],['b3','Nimzo-Larsen Attack'],['g3','King\'s Fianchetto Opening'],['b4','Polish Opening'],['e3','Van\'t Kruijs Opening']
+].map(x=>[x[0].split(' '),x[1]]);
+function openingName(){if(!game||game.v!='std'||game.init&&game.init.join()!=std().join())return'';let best='';const h=game.hist.map(e=>String(e.san).replace(/[+#?!]/g,''));
+ for(const[seq,name]of OPENINGS){if(seq.length<=h.length&&seq.every((x,i)=>x===h[i])&&(!best||seq.length>=best[0]))best=[seq.length,name]}return best?best[1]:''}
+{const el=document.createElement('div');el.id='opName';el.style.cssText='font-size:13px;opacity:.85;min-height:0;padding:0 2px';const st=document.getElementById('status');if(st&&st.parentNode)st.parentNode.insertBefore(el,st.nextSibling);
+ window.__opTick=()=>{try{const n=game&&game.hist.length?openingName():'';el.textContent=n?'Opening: '+n:''}catch(e){}};setInterval(window.__opTick,600)}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg)||(e.target&&e.target.isContentEditable))return;
+ if(document.body.dataset.gt!=='play'||tab!=='play')return;const k=e.key.toLowerCase();
+ if(k=='f'){$('flipb').click()}else if(k=='h'){const b=$('hintBtn');b&&b.click()}else if(k=='z'){$('undo').click()}else if(k=='m'){const c=$('snd');c.checked=!c.checked;try{window.SX&&SX.toast&&SX.toast(c.checked?'Sound on':'Sound off')}catch(x){}}
+ else if(k=='?'){try{SX.toast('Keys: F flip · H hint · Z undo · M sound · Esc clear premoves')}catch(x){}}});
+{const sp=$('sndPack'),qb=$('quietBot');try{sp.value=localStorage.getItem('cp_pack')||'classic';qb.checked=localStorage.getItem('cp_qb')=='1'}catch(e){}
+ sp.onchange=()=>{try{window.SXSnd&&SXSnd.setPack(sp.value);SXSnd.unlock();SXSnd.play('mv')}catch(e){}};qb.onchange=()=>{try{localStorage.setItem('cp_qb',qb.checked?'1':'0')}catch(e){}}}
 /* ---------- clocks ---------- */
 const fmt=ms=>{ms=Math.max(0,ms);if(ms<20000){const t=Math.floor(ms/100);return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10}
  const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -1790,6 +1812,7 @@ function buildSquares(){let h='';
 function syncPieces(arr){const L=$('pcs');L.innerHTML='';els.fill(null);
  arr.forEach((p,i)=>{if(!p)return;const el=document.createElement('div');el.className='pe';el.dataset.c=p[0];el.innerHTML=ph(p);put(el,i,0);L.appendChild(el);els[i]=el})}
 function setFlip(v){if(v===flip)return;flip=v;hideAllSay();buildSquares();els.forEach((el,i)=>el&&put(el,i,450));redrawFx();if(game)render()}
+const quietBot=()=>{const e=document.getElementById('quietBot');return !!(e&&e.checked)};
 function animMove(m,col,dur,isCap){
  if(m.d){const e=document.createElement('div');e.className='pe land';e.dataset.c=col;e.innerHTML=ph(col+m.d);put(e,m.t,0);$('pcs').appendChild(e);els[m.t]=e;setTimeout(()=>e.classList.remove('land'),400);sfx('mv');return}
  const el=els[m.f];if(!el){syncPieces(apply(game.s,m).b);return}
@@ -1803,7 +1826,7 @@ function animMove(m,col,dur,isCap){
  setTimeout(()=>{el.style.zIndex=''},dur+60);
  if(dur)setTimeout(()=>{el.classList.add('land');setTimeout(()=>el.classList.remove('land'),380)},dur);
  if(m.pr)setTimeout(()=>{el.innerHTML=ph(col+m.pr)},dur*.8);
- setTimeout(()=>sfx(m.cs?'castle':m.pr?'promo':isCap?'cap':'mv'),dur*.85)}
+ setTimeout(()=>{if(!(quietBot()&&isBot(col)))sfx(m.cs?'castle':m.pr?'promo':isCap?'cap':'mv')},dur*.85)}
 /* ---------- premoves ---------- */
 const canPre=()=>game&&game.v!='sh'&&!game.over&&!game.paused&&view==null&&game.started&&(game.human=='w'||game.human=='b')&&game.s.turn!==game.human&&tab=='play';
 function vboard(){const b=game.s.b.slice();for(const p of pre){const pc=b[p.f];if(!pc)continue;const base=pc[0]=='w'?56:0;
@@ -2004,11 +2027,12 @@ async function evilReact(g,side,last,r){
   if(pc&&pc[0]==opp&&pc[1]!='K'){
    const nb=g.s.b.slice();nb[sq]=null;const cr=Object.assign({},g.s.cr),k={0:'bQ',7:'bK',56:'wQ',63:'wK'}[sq];if(k&&cr)cr[k]=false;
    const st=Object.assign({},g.s,{b:nb,ep:-1,cr});
-   await evSl(1100);if(!alive())return true;
-   if(inCheck(st,opp)){sayK(side,'zapfail');return true}
+   if(inCheck(st,opp)){sayK(side,'zapfail');evDelayAt=0;return true}
+   sayK(side,'insane');evDelayAt=0;/* he says his line first, then waits a random 0-2 s before the lasers */
+   await evSl(Math.round(Math.random()*2000));if(!alive())return true;
    evBeams(side,sq);evSnd('laser');await evSl(110);evZapPiece(sq);await evSl(700);if(!alive()){evRage(side,false);return true}
    g.s=st;last.zap=sq;g.zaps=(g.zaps||0)+1;checkEnd();syncPieces(g.s.b);render();
-   sayK(side,'insane');await evSl(2300);return true}}
+   await evSl(900);return true}}
  if(loss>=100){sayK(side,'pointless');return true}
  if(loss<=20&&g.hist.length>=3&&chance(.6)){sayK(side,'good');return true}
  return false}
@@ -3393,7 +3417,7 @@ function ctx(){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
   try{ac=new C()}catch(e){return null}
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=5;comp.attack.value=.002;comp.release.value=.12;
-  master=ac.createGain();master.gain.value=.85;master.connect(comp);comp.connect(ac.destination);
+  master=ac.createGain();master.gain.value=.85*PK.g;master.connect(comp);comp.connect(ac.destination);
   nbuf=ac.createBuffer(1,Math.floor(ac.sampleRate*.4),ac.sampleRate);
   const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  }
@@ -3418,9 +3442,11 @@ function tock(t,f,q,dur,v){
  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  s.connect(bp);bp.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);
 }
+const PACKS={classic:{f:1,g:1},soft:{f:.72,g:.8},crisp:{f:1.45,g:.9},deep:{f:.55,g:1.15}};let PK=PACKS.classic;
+try{PK=PACKS[localStorage.getItem('cp_pack')]||PACKS.classic}catch(e){}
 const J=()=>1+(Math.random()-.5)*.1;
 const piece=(t,heavy,j)=>{
- j=j||J();
+ j=(j||J())*PK.f;
  tock(t,(heavy?760:980)*j,heavy?.9:1.3,heavy?.1:.07,heavy?2.1:2.4);
  tock(t,2800*j,.8,.02,heavy?.7:.55);
  tone(t,(heavy?150:190)*j,heavy?.16:.1,{to:(heavy?55:85)*j,gain:heavy?.7:.7,attack:.002,sweep:1});
@@ -3458,7 +3484,7 @@ function forMove(st,m,ns,Rules){
  try{if(ns&&Rules&&Rules.inCheck(ns,ns.turn))out.push('check')}catch(e){}
  return out;
 }
-window.SXSnd={play,forMove,unlock:ctx};
+window.SXSnd={play,forMove,unlock:ctx,setPack:n=>{PK=PACKS[n]||PACKS.classic;try{localStorage.setItem('cp_pack',n)}catch(e){}if(master)master.gain.value=.85*PK.g}};
 // browsers only allow audio after a user gesture
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{ctx()},{once:true,passive:true,capture:true}));
 })();
@@ -3978,13 +4004,20 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
+const CHANGELOG=[["Dec 27, 2026", ["Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
+function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
+/* what's new: shown once when a newer changelog entry appears (never on a first visit) */
+setTimeout(()=>{try{const k=CHANGELOG[0][0]+'#'+CHANGELOG[0][1].length,old=localStorage.getItem('cp_seen');localStorage.setItem('cp_seen',k);if(!old||old===k||document.getElementById('wnOv'))return;
+ const o=document.createElement('div');o.id='wnOv';o.style.cssText='position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px';
+ o.innerHTML='<div style="max-width:440px;width:100%;max-height:80vh;overflow:auto;background:var(--boxc,#262421);color:inherit;border:1px solid rgba(var(--accrgb,128,128,128),.5);border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.5)"><h2 style="margin:0 0 4px">What\'s new</h2><div style="opacity:.7;margin-bottom:10px">'+esc(CHANGELOG[0][0])+'</div><ul style="margin:0 0 14px 18px">'+CHANGELOG[0][1].slice(0,8).map(x=>'<li style="margin:4px 0">'+esc(x)+'</li>').join('')+'</ul><div style="display:flex;gap:8px;justify-content:flex-end"><a class="sx-btn g s" href="#/info" id="wnMore">Full changelog</a><button class="sx-btn s" id="wnOk" type="button">Got it</button></div></div>';
+ document.body.appendChild(o);const c=()=>o.remove();document.getElementById('wnOk').onclick=c;document.getElementById('wnMore').onclick=()=>setTimeout(c,50);o.onclick=e=>{if(e.target===o)c()}}catch(e){}},1800);
 R.info=(sub)=>{
  const be=Auth.name==='demo'?t('be_demo'):t('be_fb');
  const secs=['about','how','modes','ctrl','faq','priv'];
  $('#pg-info').innerHTML='<div class="sx-wrap"><h1>'+t('info_title')+'</h1><div style="height:14px"></div>'+secs.map((s,i)=>{
   const b=t('i_'+s+'_b').split('{backend}').join(esc(be));
   return '<details class="sx-d" id="sxd-'+s+'"'+((sub?sub===s:i===0)?' open':'')+'><summary>'+t('i_'+s+'_t')+'</summary><div class="sx-db">'+b+'</div></details>';
- }).join('')+'<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2><div style="margin-top:14px"><b>Dec 27, 2026</b><ul style="margin:6px 0 0 18px"><li>Mobile: long pages collapse into one Menu button with a pop-up list of sections</li><li>Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds</li><li>Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on</li><li>Pause button shows its icon</li><li>Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page</li><li>Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster</li><li>Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking</li><li>Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile</li><li>Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading</li><li>Fixed: your own moves in bot games now slide (premove mode was switching the animation off)</li><li>Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully</li><li>Check: 60% red king square and a short king wobble</li><li>Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound</li></ul></div><div style="margin-top:14px"><b>Dec 26, 2026</b><ul style="margin:6px 0 0 18px"><li>Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers</li><li>Bots page: engine first, other bots panel beside it</li><li>Glicko ratings like chess.com, with server rules that verify results</li><li>Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard</li><li>Piece designer: your own pictures or vector drawings as pieces</li><li>Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider</li><li>Theme colours card with live preview, clickable parts and hex values</li><li>Resign button is red; rated resign applies the Elo loss at once</li><li>Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com</li><li>Player profile card polish</li></ul></div><div style="margin-top:14px"><b>Dec 25, 2026</b><ul style="margin:6px 0 0 18px"><li>Challenges with variant, time and rated/casual; clickable usernames</li><li>Notifications tab with bell, announcements, polls and device notifications</li><li>DMs last 3 months (staff chats never expire)</li><li>Stockfish 16.1 for bots and analysis; admin engine debug card</li><li>Shuffle Chess: shuffles every 2 moves, never into check or mate in 1</li><li>Admins can set any rating label</li><li>Undo works in timed games</li></ul></div><div style="margin-top:14px"><b>Dec 24, 2026</b><ul style="margin:6px 0 0 18px"><li>Admin and moderator roles, staff page with action log and reports</li><li>Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation</li><li>Rematch offers</li><li>Installable app (Android) with service worker</li><li>Video and GIF backgrounds; colour picker with saturation/value square and alpha</li><li>Analysis: pick a game, then depth; brilliant / great / tricky marks</li><li>Mobile game screens that fit without scrolling; chat button with unread count</li><li>Staff can edit any player\'s rating and stats</li></ul></div><div style="margin-top:14px"><b>Dec 23, 2026</b><ul style="margin:6px 0 0 18px"><li>Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War</li><li>Bots page with engine slider, bot vs bot and human vs human</li><li>Customization: your own pieces, board colours, site background and theme colours</li><li>Analysis page with eval graph, move marks and accuracy</li><li>All emojis replaced by vector icons; page fade-in and polish</li><li>Language dropdown (English plus Google Translate)</li><li>Puzzles page and home page with stats</li></ul></div></div></div>';
+ }).join('')+changelogHtml()+'</div>';
  if(sub){const d=$('#sxd-'+sub);if(d)setTimeout(()=>d.scrollIntoView({block:'start'}),30)}
 };
 
@@ -4067,9 +4100,12 @@ function lkPanel(sel,mode){
  }else if(mode==='board'){
   const th=lookDefault();
   const row=(lab,ck,def)=>'<div class="lk-row"><b>'+lab+'</b><input type="color" data-noalpha="1" data-k="'+ck+'" value="'+lkHex(LOOK[ck]||def)+'"></div>';
-  box.innerHTML='<h4>'+t('lk_board')+'</h4>'+row(t('lk_light'),'light',th[0])+row(t('lk_dark'),'dark',th[1])+
+  const PRE=[['Green','#ebecd0','#779556'],['Brown','#f0d9b5','#b58863'],['Blue','#dee3e6','#8ca2ad'],['Grey','#d9d9d9','#8a8a8a'],['Purple','#e8dff5','#8d6bb8'],['Walnut','#e3c9a0','#7a5230'],['Ice','#eaf4fb','#6fa3c7'],['Rose','#f7e1e3','#c47b86'],['Night','#7d8a9c','#3b4558'],['Sand','#f5ecd2','#c9a66b']];
+  const pre='<div class="lk-row" style="flex-wrap:wrap;gap:8px"><b>Presets</b>'+PRE.map(x=>'<button type="button" class="lk-pre" title="'+x[0]+'" data-l="'+x[1]+'" data-d="'+x[2]+'" style="width:34px;height:34px;border-radius:9px;border:2px solid rgba(var(--accrgb,128,128,128),.5);cursor:pointer;background:linear-gradient(135deg,'+x[1]+' 50%,'+x[2]+' 50%)"></button>').join('')+'</div>';
+  box.innerHTML='<h4>'+t('lk_board')+'</h4>'+pre+row(t('lk_light'),'light',th[0])+row(t('lk_dark'),'dark',th[1])+
    '<div class="lk-row"><b>'+t('lk_bpic')+'</b><button type="button" class="lk-btn" id="lkBP">📷 '+t('lk_picture')+'</button>'+(LOOK.bimg?'<span class="lk-thumb" style="background-image:url(\''+LOOK.bimg+'\')"></span><button type="button" class="lk-btn r" id="lkBPX">✕</button>':'')+'</div>'+
    '<div class="lk-hint" style="text-align:left;margin:0">'+t('lk_bpic_h')+'</div><div class="lk-row"><button type="button" class="lk-btn r" id="lkRB">'+t('lk_reset_board')+'</button></div>';
+  $$('#lkPanel .lk-pre').forEach(b=>b.onclick=()=>{LOOK.light=b.dataset.l;LOOK.dark=b.dataset.d;lkCommit('board');lkPanel(null,'board')});
   $$('#lkPanel input[type=color]').forEach(i=>{i.oninput=()=>{LOOK[i.dataset.k]=i.value;applyBoard()};i.onchange=()=>{LOOK[i.dataset.k]=i.value;lkCommit('board')}});
   $('#lkBP').onclick=()=>lkPick(d=>{LOOK.bimg=d;lkCommit();lkPanel(null,'board')},900,'image/jpeg',.85,true);
   const bx=$('#lkBPX');if(bx)bx.onclick=()=>{LOOK.bimg='';lkCommit();lkPanel(null,'board')};
