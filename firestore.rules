@@ -7,19 +7,16 @@ service cloud.firestore {
       let gid = request.resource.data.lastGame;
       let g = get(/databases/$(database)/documents/games/$(gid)).data;
       let side = uid == g.players.w ? 'w' : 'b';
-      let res = g.result;
-      let won = (side == 'w' && res == '1-0') || (side == 'b' && res == '0-1');
-      let drew = res == '1/2-1/2';
+      let won = (side == 'w' && g.result == '1-0') || (side == 'b' && g.result == '0-1');
+      let drew = g.result == '1/2-1/2';
       let nu = request.resource.data;
       let old = resource.data;
       let nr = old.get('rating', 100) + g.delta[side];
       let wkNow = math.floor(request.time.toMillis() / 604800000);
-      let ost = old.get('streak', 0);
-      let obest = old.get('best', 0);
       // the player themselves, or their opponent in that game, may record the result (so nobody can dodge a loss by not saving it)
       return g.status == 'done'
           && g.rated == true
-          && res != '*'
+          && g.result != '*'
           && (uid == g.players.w || uid == g.players.b)
           && (request.auth.uid == uid || request.auth.uid in g.users)
           && old.get('lastGame', '') != gid
@@ -30,8 +27,8 @@ service cloud.firestore {
           && nu.draws == old.draws + (drew ? 1 : 0)
           && nu.losses == old.losses + ((!won && !drew) ? 1 : 0)
           // rated win streak and the weekly leaderboard figures (week number and the rating at the start of that week)
-          && nu.streak == (won ? ost + 1 : 0)
-          && nu.best == (nu.streak > obest ? nu.streak : obest)
+          && nu.streak == (won ? old.get('streak', 0) + 1 : 0)
+          && nu.best == (nu.streak > old.get('best', 0) ? nu.streak : old.get('best', 0))
           && nu.wk >= wkNow - 1 && nu.wk <= wkNow + 1
           && nu.wr == (old.get('wk', -1) == nu.wk ? old.get('wr', old.get('rating', 100)) : old.get('rating', 100));
     }
