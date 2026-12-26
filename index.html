@@ -892,6 +892,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0
 #pages,.moves,.an-moves,#panel{scrollbar-width:thin;scrollbar-color:#4a4845 transparent}
 #pages{overscroll-behavior:contain}
 @media(hover:hover){*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-thumb{background:var(--btn2c,#4a4845);border-radius:8px;border:2px solid transparent;background-clip:content-box}*::-webkit-scrollbar-track{background:transparent}}
+@media(prefers-reduced-motion:reduce){.pe{transition-duration:var(--dur,.22s),.22s!important;animation-duration:.25s!important}.pe.land{animation-duration:.38s!important;animation-iteration-count:1!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* let a finger scroll the page when it starts on the demo boards */
 .hm-hb .ob,.pzl-b .ob{touch-action:pan-y}
@@ -1823,7 +1824,7 @@ function newGame(){if(game&&game.loaded&&tab=='analysis')showTab('play');clearTi
  if(VAR=='960'){const g9=PREV960||gen960();PREV960=null;startB=g9.b;CF=g9.cf;sTurn='w'}
  const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
- game.started=!isBot(game.s.turn);$('pause').textContent='Pause';sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
+ game.started=!isBot(game.s.turn);setPauseBtn(false);sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
  if(mode=='bots'){const g=game;setTimeout(()=>{if(g===game&&!g.hist.length){sayK('w','hello');setTimeout(()=>{if(g===game&&!g.hist.length)sayK('b','hello')},1700)}},600)}
  if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle&&!g.over)sayK(bc,'hello')},700)}
  maybeBot();armIdle()}
@@ -2204,6 +2205,8 @@ function backAnim(k){const h=game.hist[k],m=h.mv,el=els[m.t];if(!el||m.cs||m.pr|
  els[m.f]=el;els[m.t]=null;put(el,m.f,200);
  if(h.cap){const pb=posAt(k).b[m.t];if(pb){const c=document.createElement('div');c.className='pe';c.dataset.c=pb[0];c.innerHTML=ph(pb);put(c,m.t,0);$('pcs').appendChild(c);els[m.t]=c}}
  return true}
+function setPauseBtn(p){const b=$('pause');if(!b)return;
+ b.innerHTML='<svg class="pf-ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+(p?'<path d="M7 4.5l12 7.5-12 7.5z"/>':'<path d="M8 5v14M16 5v14" fill="none" stroke-width="3"/>')+'</svg><span>'+(p?'Resume':'Pause')+'</span>'}
 function syncNoFade(arr){const L=$('pcs');L.classList.add('nf');syncPieces(arr);requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.remove('nf')))}
 function goView(k){if(!game.over)return;clearFx();const n=game.hist.length;k=Math.max(0,Math.min(n,k));const old=view==null?n:view;view=k==n?null:k;sel=null;
  if(game.v!='sh'&&k==old+1&&k>0&&game.hist[k-1].mv.f>=0&&els[game.hist[k-1].mv.f])animMove(game.hist[k-1].mv,game.hist[k-1].col,180,!!game.hist[k-1].cap);else if(game.v!='sh'&&k==old-1&&k>=0&&!game.hist[k].mv.d&&backAnim(k)){}else syncNoFade(posAt(k).b);render();analysisFx()}
@@ -2521,7 +2524,7 @@ $('newg').onclick=playNow;
  const svg=(k,c)=>'<svg class="'+(c||'pf-ic')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
  const btns=document.querySelector('#playfoot .btns'),mk=(id,k,l)=>{const b=document.createElement('button');b.type='button';b.className='btn g pf';b.id=id;b.innerHTML=svg(k)+'<span>'+l+'</span>';return b};
  btns.prepend(mk('optBtn','opt','Options'));btns.insertBefore(mk('hintBtn','bulb','Hint'),$('undo'));
- for(const[id,k,l]of[['resign','flag','Resign'],['undo','undo','Undo'],['drawb','draw','Draw'],['flipb','flip','Flip'],['pause','an','Pause']]){const b=$(id);b.classList.add('pf');b.innerHTML=svg(k)+'<span>'+l+'</span>'}
+ for(const[id,k,l]of[['resign','flag','Resign'],['undo','undo','Undo'],['drawb','draw','Draw'],['flipb','flip','Flip'],['pause','an','Pause']]){const b=$(id);b.classList.add('pf');if(id=='pause')setPauseBtn(false);else b.innerHTML=svg(k)+'<span>'+l+'</span>'}
  $('fsBtn').classList.add('pf');$('fsBtn').innerHTML=svg('fs')+'<span>Full</span>';
  $('mvPrev').innerHTML=svg('chev','mv-ic');$('mvNext').innerHTML=svg('chev2','mv-ic');
  const sh=document.createElement('div');sh.className='sh-h';sh.innerHTML='<b>Options</b><button type="button" id="shX" aria-label="Close">'+svg('x','mv-ic')+'</button>';
@@ -2551,7 +2554,7 @@ $('undo').onclick=()=>{if(thinking||!game.hist.length||game.human=='bots'||undoB
  if(isBot(game.s.turn)&&game.hist.length)pop();pre=[];an=null;view=null;game.mem={};clearFx();
  const l=game.hist[game.hist.length-1];game.last=l?[l.mv.f,l.mv.t]:null;game.dismissed=false;$('over').hidden=true;$('over').dataset.k='';sel=null;hideAllSay();if(game.clk)game.clk.t=performance.now();checkEnd();syncPieces(game.s.b);render();maybeBot();armIdle()};
 $('flipb').onclick=()=>setFlip(!flip);
-$('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performance.now();$('pause').textContent=game.paused?'Resume':'Pause';render();if(!game.paused)maybeBot()};
+$('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performance.now();setPauseBtn(game.paused);render();if(!game.paused)maybeBot()};
 function uiMode(){const m=$('who').value;
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
 /* ---------- opponent picker (characters / engine / versus) ---------- */
@@ -2580,7 +2583,7 @@ function linkElo(a,b,which){const set=v=>{v=Math.max(100,Math.min(3200,+v||100))
 linkElo('elo','eloN','w');linkElo('elo2','eloN2','b');
 $('who').onchange=e=>{const v=e.target.value;uiMode();game.human=v;if(!game.hist.length&&!game.idle)game.started=!isBot(game.s.turn);pre=[];refreshPre();const e1=+$('eloN').value,e2=+$('eloN2').value;game.elo=v=='bots'?{w:e1,b:e2}:{w:e1,b:e1};
  if(v=='b')setFlip(true);else if(v=='w'||v=='bots')setFlip(false);
- game.paused=false;$('pause').textContent='Pause';sel=null;hideAllSay();applyBlind();render();maybeBot();armIdle()};
+ game.paused=false;setPauseBtn(false);sel=null;hideAllSay();applyBlind();render();maybeBot();armIdle()};
 $('blind').onchange=()=>{applyBlind();render()};
 $('peek').onpointerdown=()=>$('pcs').classList.add('peek');
 for(const ev of['pointerup','pointerleave','pointercancel'])$('peek').addEventListener(ev,()=>$('pcs').classList.remove('peek'));
