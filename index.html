@@ -734,17 +734,24 @@ body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VI
 /* ---- readable text on any background, translucent boxes over a picture ---- */
 html{text-shadow:0 1px 3px rgba(0,0,0,.55)}
 svg,.ic,.ob-p,.pp,canvas{text-shadow:none}
-html{--bgblur:10px}
-html.bgimg .sx-card,html.bgimg .sx-form,html.bgimg .hm-big,html.bgimg .hm-who,html.bgimg .hm-gl,html.bgimg .hm-bot,html.bgimg .pzl,html.bgimg .sx-tabs,html.bgimg .bp-card,html.bgimg .bp-ob,html.bgimg .sx-d,html.bgimg .sx-note-item,html.bgimg .btn.g,html.bgimg .sx-btn.g,html.bgimg .lk-btn,html.bgimg .moves,html.bgimg #panel,html.bgimg #status,html.bgimg .clk,html.bgimg #idleov,html.bgimg .an-paste,html.bgimg .tabs{-webkit-backdrop-filter:blur(var(--bgblur));backdrop-filter:blur(var(--bgblur))}
+html{--bgblur:24px}
+html.bgimg .sx-card,html.bgimg .sx-form,html.bgimg .hm-big,html.bgimg .hm-who,html.bgimg .hm-gl,html.bgimg .hm-bot,html.bgimg .pzl,html.bgimg .sx-tabs,html.bgimg .bp-card,html.bgimg .bp-ob,html.bgimg .sx-d,html.bgimg .sx-note-item,html.bgimg .btn.g,html.bgimg .sx-btn.g,html.bgimg .lk-btn,html.bgimg .moves,html.bgimg #panel,html.bgimg #status,html.bgimg .clk,html.bgimg #idleov,html.bgimg .an-paste,html.bgimg .tabs,html.bgimg input,html.bgimg select,html.bgimg textarea,html.bgimg .btn,html.bgimg .sx-btn,html.bgimg .sx-nl,html.bgimg .sx-sel,html.bgimg .say,html.bgimg .bp-top,html.bgimg .hm-hb,html.bgimg .hm-st,html.bgimg .an-bar,html.bgimg .an-run,html.bgimg .cls,html.bgimg .acc>div{-webkit-backdrop-filter:blur(var(--bgblur)) saturate(1.25);backdrop-filter:blur(var(--bgblur)) saturate(1.25)}
 /* frosted halo behind loose text: the home hero gets a blurred, tinted layer whose edges fade out smoothly; headings and player bars get a soft rounded frosted pill */
 html.bgimg .hm-hero{position:relative}
 html.bgimg .hm-hero>*,html.bgimg .hm-hc>*{position:relative}
-html.bgimg .hm-hero::before{content:'';position:absolute;inset:-16px -26px;z-index:0;pointer-events:none;border-radius:24px;-webkit-backdrop-filter:blur(var(--bgblur));backdrop-filter:blur(var(--bgblur));background:color-mix(in srgb,var(--boxs,#262421) 34%,transparent);
+html.bgimg .hm-hero::before{content:'';position:absolute;inset:-16px -26px;z-index:0;pointer-events:none;border-radius:24px;-webkit-backdrop-filter:blur(var(--bgblur));backdrop-filter:blur(var(--bgblur)) saturate(1.25);background:color-mix(in srgb,var(--boxs,#262421) 20%,transparent);
  -webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;
  mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
-html.bgimg .sx-wrap>h1,html.bgimg .an-head,html.bgimg #topbar:not(.hero),html.bgimg #botbar{-webkit-backdrop-filter:blur(var(--bgblur));backdrop-filter:blur(var(--bgblur));background:color-mix(in srgb,var(--boxs,#262421) 34%,transparent);border-radius:12px;box-shadow:0 0 14px 6px color-mix(in srgb,var(--boxs,#262421) 22%,transparent)}
+html.bgimg .sx-wrap>h1,html.bgimg .an-head,html.bgimg #topbar:not(.hero),html.bgimg #botbar{-webkit-backdrop-filter:blur(var(--bgblur));backdrop-filter:blur(var(--bgblur)) saturate(1.25);background:color-mix(in srgb,var(--boxs,#262421) 20%,transparent);border-radius:12px;box-shadow:0 0 14px 6px color-mix(in srgb,var(--boxs,#262421) 14%,transparent)}
 html.bgimg .sx-wrap>h1,html.bgimg .an-head{width:fit-content;max-width:100%;padding:4px 14px}
 html[data-bgblur="0"].bgimg .hm-hero::before{display:none}
+/* phones and touch screens: blur is heavy there, so use a plain dark tint instead (no backdrop-filter) */
+@media (hover:none) and (pointer:coarse),(max-width:600px){
+ html.bgimg *,html.bgimg *::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html.bgimg .hm-hero::before{background:color-mix(in srgb,var(--boxs,#262421) 62%,transparent)}
+ html.bgimg .sx-wrap>h1,html.bgimg .an-head,html.bgimg #topbar:not(.hero),html.bgimg #botbar{background:color-mix(in srgb,var(--boxs,#262421) 62%,transparent)}
+}
+
 html[data-bgblur="0"].bgimg .sx-wrap>h1,html[data-bgblur="0"].bgimg .an-head,html[data-bgblur="0"].bgimg #topbar:not(.hero),html[data-bgblur="0"].bgimg #botbar{background:none;box-shadow:none}
 html.bgimg #playfoot,html.bgimg #sxSide,html.bgimg .sx-dm,html.bgimg .sx-sr,html.bgimg .ocard,html.bgimg .pbox,html.bgimg #cover,html.bgimg .pocket{background:var(--boxs,#262421)!important}
 @media(max-width:980px){html.bgimg #sxh.sxs>.sx-search:not([hidden]){background:var(--boxs,#262421)}}
@@ -3155,7 +3162,7 @@ function applyColours(o){
  if(o.box||img||bAl<1){sp('--boxc',hA(bx,ba));sp('--box2c',hA(hmix(bx,'#000000',.18),ba));sp('--box3c',hA(hmix(bx,'#ffffff',.07),ba))}else{sp('--boxc','');sp('--box2c','');sp('--box3c','')}
  const bt=o.btn||'#3d3a37',bb=(img?.55:1)*tAl;
  if(o.btn||img||tAl<1){sp('--btnc',hA(bt,bb));sp('--btn2c',hA(hmix(bt,'#ffffff',.1),bb))}else{sp('--btnc','');sp('--btn2c','')}
- {const bl=LOOK.blur==null?10:Math.max(0,Math.min(24,+LOOK.blur||0));document.documentElement.style.setProperty('--bgblur',bl+'px');document.documentElement.dataset.bgblur=String(bl)}
+ {const bl=LOOK.blur==null?24:Math.max(0,Math.min(60,+LOOK.blur||0));document.documentElement.style.setProperty('--bgblur',bl+'px');document.documentElement.dataset.bgblur=String(bl)}
  document.documentElement.classList.toggle('bgimg',img);
 }
 function applyBoard(){const th=lookDefault(),r=document.documentElement.style;r.setProperty('--light',LOOK.light||th[0]);r.setProperty('--dark',LOOK.dark||th[1]);
@@ -3717,7 +3724,7 @@ function lkPanel(sel,mode){
 }
 R.settings=()=>{
  const cells=LK_START.map((p,i)=>'<div class="ob-s '+((((i>>3)+(i&7))%2)?'d':'l')+'" data-i="'+i+'">'+(p?'<i class="ob-p '+p+'"></i>':'')+'</div>').join('');
- const bgrow='<div class="lk-row"><input type="color" data-noalpha="1" id="lkBgC" value="'+lkHex(LOOK.bg||'#302e2b')+'"><button type="button" class="lk-btn" id="lkBgUp">📷 '+t('lk_picture')+'</button>'+'<button type="button" class="lk-btn" id="lkBgVid">🎬 Video / GIF</button>'+(LOOK.bgvid?'<span class="lk-thumb" style="display:grid;place-items:center;font-size:18px">🎬</span><button type="button" class="lk-btn r" id="lkBgVRm">✕</button>':'')+(LOOK.bgimg?'<span class="lk-thumb" style="background-image:url(\''+LOOK.bgimg+'\')"></span><button type="button" class="lk-btn r" id="lkBgRm">✕</button>':'')+(LOOK.bg||LOOK.bgimg||LOOK.bgvid?'<button type="button" class="lk-btn r" id="lkBgRst">'+t('lk_reset_bg')+'</button>':'')+'</div>'+'<div class="lk-row"><b>Blur behind panels and text</b><input type="range" id="lkBlur" min="0" max="24" step="1" value="'+(LOOK.blur==null?10:LOOK.blur)+'" style="flex:1;min-width:120px;accent-color:var(--green,#81b64c)"><span id="lkBlurV" style="min-width:34px;text-align:right">'+(LOOK.blur==null?10:LOOK.blur)+' px</span></div>';
+ const bgrow='<div class="lk-row"><input type="color" data-noalpha="1" id="lkBgC" value="'+lkHex(LOOK.bg||'#302e2b')+'"><button type="button" class="lk-btn" id="lkBgUp">📷 '+t('lk_picture')+'</button>'+'<button type="button" class="lk-btn" id="lkBgVid">🎬 Video / GIF</button>'+(LOOK.bgvid?'<span class="lk-thumb" style="display:grid;place-items:center;font-size:18px">🎬</span><button type="button" class="lk-btn r" id="lkBgVRm">✕</button>':'')+(LOOK.bgimg?'<span class="lk-thumb" style="background-image:url(\''+LOOK.bgimg+'\')"></span><button type="button" class="lk-btn r" id="lkBgRm">✕</button>':'')+(LOOK.bg||LOOK.bgimg||LOOK.bgvid?'<button type="button" class="lk-btn r" id="lkBgRst">'+t('lk_reset_bg')+'</button>':'')+'</div>'+'<div class="lk-row"><b>Blur behind panels and text <small style="font-weight:500;opacity:.7">(computers; phones use a dark tint instead)</small></b><input type="range" id="lkBlur" min="0" max="60" step="1" value="'+(LOOK.blur==null?24:LOOK.blur)+'" style="flex:1;min-width:120px;accent-color:var(--green,#81b64c)"><span id="lkBlurV" style="min-width:34px;text-align:right">'+(LOOK.blur==null?24:LOOK.blur)+' px</span></div>';
  $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card lk-card"><h3 class="lk-h">🌐 '+t('langs')+'</h3>'+
   '<div class="sx-set-row" style="padding:0;border:0"><select id="sxGT" class="sx-sel" style="width:100%" translate="no"><option value="">English</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
   '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">♟ '+t('lk_title')+'</h3><div class="lk-board" id="lkBoard" translate="no">'+cells+'</div><p class="lk-hint">'+t('lk_hint')+'</p><div id="lkPanel" class="lk-panel"></div><div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="lkRP">'+t('lk_reset_pieces')+'</button></div>'+
