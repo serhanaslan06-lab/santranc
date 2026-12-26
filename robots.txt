@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://serhanaslan06-lab.github.io/santranc/sitemap.xml

@@ -13,6 +13,9 @@ service cloud.firestore {
       let nu = request.resource.data;
       let old = resource.data;
       let nr = old.get('rating', 100) + g.delta[side];
+      let wkNow = math.floor(request.time.toMillis() / 604800000);
+      let ost = old.get('streak', 0);
+      let obest = old.get('best', 0);
       // the player themselves, or their opponent in that game, may record the result (so nobody can dodge a loss by not saving it)
       return g.status == 'done'
           && g.rated == true
@@ -25,7 +28,12 @@ service cloud.firestore {
           && nu.games == old.games + 1
           && nu.wins == old.wins + (won ? 1 : 0)
           && nu.draws == old.draws + (drew ? 1 : 0)
-          && nu.losses == old.losses + ((!won && !drew) ? 1 : 0);
+          && nu.losses == old.losses + ((!won && !drew) ? 1 : 0)
+          // rated win streak and the weekly leaderboard figures (week number and the rating at the start of that week)
+          && nu.streak == (won ? ost + 1 : 0)
+          && nu.best == (nu.streak > obest ? nu.streak : obest)
+          && nu.wk >= wkNow - 1 && nu.wk <= wkNow + 1
+          && nu.wr == (old.get('wk', -1) == nu.wk ? old.get('wr', old.get('rating', 100)) : old.get('rating', 100));
     }
 
     // ---- Glicko rating maths (same formula and constants as the website) ----
@@ -135,6 +143,8 @@ service cloud.firestore {
                     && get(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower)).data.uid == uid
                     && request.resource.data.rating == 100
                     && !('rd' in request.resource.data)
+                    && !('streak' in request.resource.data) && !('best' in request.resource.data)
+                    && !('wk' in request.resource.data) && !('wr' in request.resource.data)
                     && !('lastGame' in request.resource.data)
                     && request.resource.data.games == 0
                     && request.resource.data.wins == 0
@@ -149,7 +159,7 @@ service cloud.firestore {
                         && (request.resource.data.get('photo', '') == '' || request.resource.data.photo.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
                         && request.resource.data.get('country', 'xx').matches('^[a-z]{2}$')
                         && request.resource.data.get('msgPriv', 'all') in ['all', 'friends', 'none'])
-                      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','rd','games','wins','losses','draws','lastGame'])
+                      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','rd','games','wins','losses','draws','lastGame','streak','best','wk','wr'])
                         && ratingUpdateOk(uid))
                       || (request.auth.uid == uid
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['games','wins','losses','draws','lastGame'])
@@ -525,6 +535,30 @@ service cloud.firestore {
                     && request.resource.data.text.size() <= 200;
       allow delete: if request.auth != null
                     && request.auth.uid in get(/databases/$(database)/documents/games/$(gid)).data.users;
+    }
+
+    // ---- community custom pieces: five slots per player (pieces/{uid}_1 ... {uid}_5), anyone can browse, only the owner or staff can remove ----
+    function pieceOk(pid) {
+      let d = request.resource.data;
+      return request.auth != null
+          && notBanned()
+          && pid.matches(request.auth.uid + '_[1-5]')
+          && d.keys().hasOnly(['by', 'byName', 'name', 'g', 'v', 'mv', 'img', 'at'])
+          && d.by == request.auth.uid
+          && d.byName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && d.g is string && d.g.size() <= 2
+          && d.v is int && d.v >= 0 && d.v <= 3000
+          && d.mv is string && d.mv.size() >= 5 && d.mv.size() <= 1800
+          && d.get('img', '') is string && d.get('img', '').size() <= 40000
+          && (d.get('img', '') == '' || d.img.matches('^data:image/png;base64,[A-Za-z0-9+/=]+$'))
+          && d.at == request.time;
+    }
+    match /pieces/{pid} {
+      allow read: if true;
+      allow create: if pieceOk(pid);
+      allow update: if pieceOk(pid) && resource.data.by == request.auth.uid;
+      allow delete: if request.auth != null && (resource.data.by == request.auth.uid || isMod());
     }
 
     // ---- homepage live stats (readable by anyone, signed in or not) ----
