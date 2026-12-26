@@ -1926,15 +1926,15 @@ function evilRook(s,side){
  return best}
 function evBeams(side,sq){
  const av=barOf(side).querySelector('.av').getBoundingClientRect(),q=sqEls[sq].getBoundingClientRect();
- const K=5,W=Math.ceil(innerWidth/K),H=Math.ceil(innerHeight/K),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const K=2,W=Math.ceil(innerWidth/K),H=Math.ceil(innerHeight/K),cv=document.createElement('canvas');cv.width=W;cv.height=H;
  cv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:3000;pointer-events:none;image-rendering:pixelated';
  const g=cv.getContext('2d'),ey=(av.top+av.height*.36)/K,tx=(q.left+q.width/2)/K,ty=(q.top+q.height/2)/K,eyes=[.39,.61].map(f=>(av.left+av.width*f)/K);
  const pal=['#7a0a0a','#c4160f','#ff2a1a','#ff5a1f','#ff9a3c'];
  const draw=prog=>{g.clearRect(0,0,W,H);
-  for(const ex of eyes){const L=Math.hypot(tx-ex,ty-ey),n=Math.ceil(L*1.6),end=Math.min(1,prog*3);
+  for(const ex of eyes){const L=Math.hypot(tx-ex,ty-ey),n=Math.ceil(L*2.2),end=Math.min(1,prog*3);
    for(let i=0;i<=n*end;i++){const t=i/n,x=ex+(tx-ex)*t,y=ey+(ty-ey)*t;
-    for(let k=0;k<5;k++){const sp=(Math.random()-.5)*7,a=Math.random();g.globalAlpha=.35+a*.65;g.fillStyle=pal[Math.min(4,Math.floor(Math.abs(sp)<1.2?3+Math.random()*2:Math.abs(sp)<2.6?1+Math.random()*2:Math.random()*2))];
-     g.fillRect(Math.round(x+sp*.7+(Math.random()-.5)),Math.round(y+(Math.random()-.5)*2+sp*.3),1+(Math.random()<.25),1)}}
+    for(let k=0;k<5;k++){const sp=(Math.random()-.5)*7*3.2,a=Math.random();g.globalAlpha=.35+a*.65;g.fillStyle=pal[Math.min(4,Math.floor(Math.abs(sp)<2.6?3+Math.random()*2:Math.abs(sp)<5.5?1+Math.random()*2:Math.random()*2))];
+     g.fillRect(Math.round(x+sp*.7+(Math.random()-.5)),Math.round(y+(Math.random()-.5)*2+sp*.3),1+(Math.random()<.4),1+(Math.random()<.4))}}
    for(let k=0;k<14;k++){g.globalAlpha=.8;g.fillStyle=pal[2+(k%3)];const a=Math.random()*6.28,r=Math.random()*5;g.fillRect(Math.round(ex+Math.cos(a)*r),Math.round(ey+Math.sin(a)*r),2,2)}
    if(prog>.3)for(let k=0;k<30;k++){g.globalAlpha=.9;g.fillStyle=pal[1+(k%4)];const a=Math.random()*6.28,r=Math.random()*9*Math.min(1,prog*2);g.fillRect(Math.round(tx+Math.cos(a)*r),Math.round(ty+Math.sin(a)*r),2,2)}}
   g.globalAlpha=1};
