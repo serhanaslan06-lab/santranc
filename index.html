@@ -1993,7 +1993,11 @@ async function evilReact(g,side,last,r){
 function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.started||!isBot(side)||thinking||game.paused||view!=null||game.busy)return;
  const g=game;thinking=true;mood(side,'🤔',0);render();const t0=Date.now();
  setTimeout(async()=>{
-  await animIdle();await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,120)));await animIdle();
+  await animIdle();
+  if(g!==game||g.over||g.paused){thinking=false;render();if(g===game)return;maybeBot();return}
+  if(g.v=='std'&&!g.fog){/* a single legal move: play it at once, no engine, no talking */
+   const ls=legal(g.s);if(ls.length==1){thinking=false;hideSay(side);mood(side,null,0);doMove(ls[0],false);return}}
+  await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,120)));await animIdle();
   if(g!==game||g.over||g.paused){thinking=false;render();if(g===game)return;maybeBot();return}
   const lv=botLv(side),clock=g.clk?g.clk[side]:1e9;let r={};const last=g.hist[g.hist.length-1];
   const EV=!!(g.persona&&g.persona[side]&&g.persona[side].id=='evil');
@@ -2004,7 +2008,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   else if(last&&r.cls=='good'&&chance(.6)){sayK(side,'good');said=true}
   else if(last&&inCheck(g.s,side)&&chance(.7)){sayK(side,'checked');said=true}
   else if(last&&last.cap&&val(last.cap)>=100&&r.cls!='blunder'&&chance(.7)){sayK(side,'hurt');said=true}
-  if(!said){chance(.22)?sayK(side,'think'):dots(side);mood(side,'🤔',0)}
+  if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfEnsure();
   const st0=g.sc[side];let m=await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
