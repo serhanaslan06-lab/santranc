@@ -189,8 +189,8 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 
 .pz .bar{display:none!important}
 .av.pa>img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
-.av.rage{animation:evRage .11s linear infinite;box-shadow:0 0 0 3px #ff2a2a,0 0 30px 6px rgba(255,42,42,.8);z-index:5}.av.rage>img{filter:saturate(1.8) contrast(1.25) hue-rotate(-12deg)}
-@keyframes evRage{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-5deg) scale(1.06)}50%{transform:translate(3px,-2px) rotate(5deg)}75%{transform:translate(-2px,-3px) rotate(-3deg) scale(1.06)}100%{transform:translate(0,0) rotate(0)}}
+.av.pa,.av.pa.bot,.av.pa.think,.av.pa.talk{animation:none!important}
+@media(min-width:981px){body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero{height:76px}body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero .av{width:68px;height:68px}body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero .say{right:132px}}
 .av{position:relative}.av.pa{background:none!important;overflow:visible;padding:0;font-size:0}.av.pa>svg{width:100%;height:100%;border-radius:6px;display:block}
 .av .mb{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:12px;line-height:1;background:#262421;border-radius:50%;padding:2px;width:18px;height:18px;display:grid;place-items:center}.av .mb svg{width:14px;height:14px}
 .bp{max-width:560px;margin:0 auto;padding:8px 16px 190px}
@@ -240,11 +240,11 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 @media(max-width:980px) and (not ((orientation:landscape) and (max-height:520px))){
 body[data-gt=play]:not(.fs):not(.pzmode) #app{padding:4px 6px calc(96px + env(safe-area-inset-bottom));--bs:calc(100vw - 12px);overflow-y:auto}
 body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero{margin-top:0}
-@media(max-height:760px){body[data-gt=play]:not(.fs) #topbar.hero{min-height:76px}body[data-gt=play]:not(.fs) #topbar.hero .av{width:72px;height:72px}body[data-gt=play]:not(.fs) #topbar.hero .say{margin-bottom:8px;min-height:38px;padding:8px 12px;font-size:14px}body[data-gt=play]:not(.fs) #mvStrip{height:40px}}
+@media(max-height:760px){body[data-gt=play]:not(.fs) #topbar.hero{min-height:76px}body[data-gt=play]:not(.fs) #topbar.hero .av{width:92px;height:92px}body[data-gt=play]:not(.fs) #topbar.hero .say{margin-bottom:8px;min-height:38px;padding:8px 12px;font-size:14px}body[data-gt=play]:not(.fs) #mvStrip{height:40px}}
 body[data-gt=play]:not(.fs) #panel{background:none;box-shadow:none;animation:none;height:auto;min-height:0;overflow:visible;flex:none;width:0;border:0}
 body[data-gt=play]:not(.fs) #panel .tabs,body[data-gt=play]:not(.fs) #status{display:none}
-body[data-gt=play]:not(.fs) #topbar.hero{height:auto;min-height:104px;display:flex;align-items:flex-end;gap:10px;padding:0 2px 4px;width:var(--bs)}
-body[data-gt=play]:not(.fs) #topbar.hero .av{width:96px;height:96px;flex:none;order:0;border-radius:0;animation:none}
+body[data-gt=play]:not(.fs) #topbar.hero{height:auto;min-height:124px;display:flex;align-items:flex-end;gap:10px;padding:0 2px 4px;width:var(--bs)}
+body[data-gt=play]:not(.fs) #topbar.hero .av{width:120px;height:120px;flex:none;order:0;border-radius:0;animation:none}
 body[data-gt=play]:not(.fs) #topbar.hero .av.pa>svg{border-radius:0}
 body[data-gt=play]:not(.fs) #topbar.hero .nm,body[data-gt=play]:not(.fs) #topbar.hero .capt,body[data-gt=play]:not(.fs) #topbar.hero .vx{display:none}
 body[data-gt=play]:not(.fs) #topbar.hero .say{display:block!important;position:relative;right:auto;top:auto;transform:none;max-width:none;flex:1;order:1;margin-bottom:20px;min-height:46px;padding:12px 15px;border-radius:14px;font-size:16px;font-weight:800;line-height:1.3;box-shadow:0 3px 12px rgba(0,0,0,.35)}
@@ -1887,30 +1887,30 @@ function animTiles(full,ms){const sq=$('sq'),col=par=>getComputedStyle(sqEls.fin
  setTimeout(()=>{els.forEach(e=>e&&(e.style.transitionDelay='',e.style.transitionTimingFunction=''));sq.classList.remove('shuf')},ms+40)}
 
 /* ---------- Evil Levy: a very angry bot. Sacrifices rooks whenever it can, cheers good moves, and vaporises the piece you moved if the move was bad ---------- */
-const EVIL={id:'evil',name:'Evil Levy',e:1800,chat:true,img:'evil-levy.jpg',tag:'SACRIFICE THE ROOOOK',L:{
-hello:["SIT DOWN. I HAVE BEEN WAITING FOR THIS.","WELCOME TO YOUR DOOM. LET'S PLAY.","I AM EVIL LEVY. YOUR PIECES ARE MINE."],
-open:["THE ROOKS WILL FEED TONIGHT.","LET THE CARNAGE BEGIN."],
-plan:["MY PLAN IS PERFECT. YOURS IS GARBAGE.","I SEE EVERYTHING. EVERYTHING."],
-trap:["HAHAHA! YOU FELL FOR IT!","YOU WALKED RIGHT INTO IT!"],
-good:["YES!! NOW THAT IS A REAL CHESS MOVE!","OH?! THAT'S ACTUALLY GOOD! LET'S GOOOO!","FINALLY! SOMEONE WHO KNOWS WHAT THEY'RE DOING!","I LOVE IT! I LOVE THAT MOVE!"],
-pointless:["WHAT WAS THAT?! DO YOU EVEN LIKE CHESS?!","THAT MOVE DOES NOTHING. NOTHING!","ARE YOU TRYING TO MAKE ME ANGRY?!","MY GRANDMA PLAYS BETTER AND SHE'S A ROOK."],
-hurt:["YOU TOUCHED MY PIECE?! YOU WILL PAY FOR THIS!","HOW DARE YOU!!","THAT PIECE HAD A FAMILY!"],
-capture:["MINE! ALL MINE!","DELICIOUS. NEXT!","CRUNCH."],
-check:["CHECK!! RUN, LITTLE KING, RUN!","CHECK! HAHAHA!","YOUR KING IS SHAKING!"],
-checked:["YOU DARE CHECK ME?!","CHECK?! I'LL BURN YOU FOR THAT!"],
-castle:["MY KING IS SAFE. YOURS IS NOT.","TUCKED IN. NOW I ATTACK."],promote:["BEHOLD MY QUEEN!!","A NEW QUEEN FOR THE EVIL LORD!"],
-winning:["YOU ARE DONE. FINISHED.","THIS IS TOO EASY. TOO EASY!"],losing:["NO. NO. NO. THIS IS NOT HAPPENING!","HOW?! HOW IS THIS POSSIBLE?!"],
-win:["CHECKMATE!! BOW BEFORE EVIL LEVY!","GG. YOU WERE NEVER CLOSE.","ANOTHER VICTIM. NEXT!"],
-lose:["IMPOSSIBLE!! I WILL BE BACK!","YOU... YOU BEAT ME?! I DEMAND A REMATCH!"],
-draw:["A DRAW?! THIS IS AN INSULT!","DRAW. DISGUSTING."],
-time:["TICK TOCK, YOUR CLOCK IS DYING!","MOVE FASTER OR FLAG!"],timewin:["YOUR FLAG FELL! HAHAHA!"],timelose:["MY CLOCK?! THIS IS A SCAM!"],
-idle:["MOVE! I DON'T HAVE ALL DAY!","ARE YOU ASLEEP?!","HELLO?! IT'S YOUR TURN!"],
-think:["HMMM... WHICH ROOK TO SACRIFICE...","LET ME COOK."],chat:["YOU ARE IN MY DOMAIN NOW.","I CAN SMELL THE FEAR."],lv1:["RANDOM MOVE! CHAOS!"],
-rook:["SACRIFICE THE ROOOOOOK!!!","THE ROOK MUST DIE! BEAUTIFUL!","ROOK SACRIFICE! DO YOU FEEL THAT?!","WHO NEEDS A ROOK ANYWAY?! NOT ME!","ROOOOOOK GOES BRRRRR!"],
-zap:["THAT MOVE IS TRASH. LASERS ACTIVATED!","BAD MOVE. PIECE DELETED.","YOU BLUNDERED. FEEL THE LASERS!","I WARNED YOU. SAY GOODBYE!"],
-zapfail:["LUCKY! MY LASERS JAMMED!","YOUR KING IS HIDING BEHIND THAT PIECE. COWARD!"],
-insane:["AAAAAAHHH!! WHY?! WHY WOULD YOU PLAY THAT?!","I AM GOING INSANE!! INSANE!!","MY EYES!! MY BEAUTIFUL EYES!! HAHAHAHA!","NOOOO! THE BLUNDERS! THE BLUNDERS!!!"],
-insane2:["I'M NOT MAD. I'M NOT MAD. I'M SO MAD!!!","SOMEBODY CALL A ROOK, I NEED TO SACRIFICE IT!","HAHAHAHA!! CHESS IS A GAME OF MISTAKES AND YOU MADE ALL OF THEM!"]}};
+const EVIL={id:'evil',name:'Evil Levy',e:2500,chat:true,img:'evil-levy.jpg',tag:'Sacrifices rooks',L:{
+hello:["Let's play.","Sit down. You'll want to be comfortable for this.","I've been waiting for this one."],
+open:["The rooks are getting restless.","Let's see how long this lasts."],
+plan:["This is going exactly as planned.","I can see where this ends."],
+trap:["You didn't see that coming.","That was the idea."],
+good:["Now that's a real chess move.","Good. I like that one.","Okay, that was strong.","Finally, someone who plays chess."],
+pointless:["What was that supposed to do?","That doesn't help you.","Interesting. And by interesting I mean bad.","I'm not sure what you were going for."],
+hurt:["You'll regret that.","That was my piece.","Fine. Take it. It won't help."],
+capture:["Thank you.","I'll take that.","Mine now."],
+check:["Check.","Check. Your king looks nervous.","Move that king."],
+checked:["Check? Bold.","You think that scares me?"],
+castle:["King's safe. Yours isn't.","Tucked in. Now the fun starts."],promote:["A new queen.","Queen number two."],
+winning:["You're in trouble.","It's only a matter of time now."],losing:["No. That's not right.","How is this happening?","Okay. That's annoying."],
+win:["Checkmate. Better luck next time.","That's the game.","Never close."],
+lose:["You beat me. Enjoy it.","Well played. I want a rematch.","That shouldn't have happened."],
+draw:["A draw. Disappointing.","Fine. A draw."],
+time:["Clock's ticking.","You're running low."],timewin:["Your flag fell."],timelose:["Out of time. Unbelievable."],
+idle:["Any time now.","Still there?","Your move."],
+think:["Which rook to give up...","Let me think about this."],chat:["Your move.","Take your time. It won't help."],lv1:["Random move."],
+rook:["Sacrifice the rook.","The rook goes.","Rook sacrifice. Obviously.","I don't need this rook.","Rooks are meant to be sacrificed."],
+zap:["That's a terrible move.","No. I'm not allowing that one.","You blundered. Say goodbye to that piece.","I warned you."],
+zapfail:["Lucky. The lasers jammed.","Your king is hiding behind that piece."],
+insane:["Why would you play that?!","I can't believe you actually played that.","Do you even know how the pieces move?!","This is why I hate this game."],
+insane2:["I'm not mad. I'm calm. Totally calm.","Let me sacrifice a rook and feel better.","Every move you make is a mistake."]}};
 Object.assign(MOOD,{rook:'😈',zap:'😡',zapfail:'😤',insane:'🤬',insane2:'🤪'});
 const evSl=ms=>new Promise(f=>setTimeout(f,ms));
 function evilRook(s,side){
@@ -1926,23 +1926,29 @@ function evilRook(s,side){
  return best}
 function evBeams(side,sq){
  const av=barOf(side).querySelector('.av').getBoundingClientRect(),q=sqEls[sq].getBoundingClientRect();
- const N='http://www.w3.org/2000/svg',svg=document.createElementNS(N,'svg');svg.setAttribute('style','position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:3000;pointer-events:none');
- svg.innerHTML='<defs><filter id="evg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
- const ey=av.top+av.height*.36,tx=q.left+q.width/2,ty=q.top+q.height/2;
- for(const fx of[.39,.61]){const ex=av.left+av.width*fx,L=Math.hypot(tx-ex,ty-ey)+10;
-  const mk=(w,c,f)=>{const l=document.createElementNS(N,'line');l.setAttribute('x1',ex);l.setAttribute('y1',ey);l.setAttribute('x2',tx);l.setAttribute('y2',ty);l.setAttribute('stroke',c);l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');if(f)l.setAttribute('filter','url(#evg)');l.style.strokeDasharray=L;l.style.strokeDashoffset=L;svg.appendChild(l);l.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:170,fill:'forwards'})};
-  mk(16,'#ff1a1a',1);mk(5,'#ffffff',0);
-  const c=document.createElementNS(N,'circle');c.setAttribute('cx',ex);c.setAttribute('cy',ey);c.setAttribute('r',Math.max(7,av.width*.09));c.setAttribute('fill','#ff2a2a');c.setAttribute('filter','url(#evg)');svg.appendChild(c)}
- document.body.appendChild(svg);svg.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],{duration:760});setTimeout(()=>svg.remove(),780);
- for(let i=0;i<18;i++){const d=document.createElement('i'),a=Math.random()*6.28,r=30+Math.random()*60;d.style.cssText='position:fixed;z-index:3001;pointer-events:none;width:7px;height:7px;border-radius:50%;background:'+(i%2?'#ffd24a':'#ff3b2a')+';left:'+tx+'px;top:'+ty+'px';document.body.appendChild(d);
-  d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(.2)',opacity:0}],{duration:600+Math.random()*300,delay:150}).onfinish=()=>d.remove()}
- const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:2999;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,0,0,0) 35%,rgba(255,20,20,.55) 100%)';document.body.appendChild(f);
+ const K=5,W=Math.ceil(innerWidth/K),H=Math.ceil(innerHeight/K),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ cv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:3000;pointer-events:none;image-rendering:pixelated';
+ const g=cv.getContext('2d'),ey=(av.top+av.height*.36)/K,tx=(q.left+q.width/2)/K,ty=(q.top+q.height/2)/K,eyes=[.39,.61].map(f=>(av.left+av.width*f)/K);
+ const pal=['#7a0a0a','#c4160f','#ff2a1a','#ff5a1f','#ff9a3c'];
+ const draw=prog=>{g.clearRect(0,0,W,H);
+  for(const ex of eyes){const L=Math.hypot(tx-ex,ty-ey),n=Math.ceil(L*1.6),end=Math.min(1,prog*3);
+   for(let i=0;i<=n*end;i++){const t=i/n,x=ex+(tx-ex)*t,y=ey+(ty-ey)*t;
+    for(let k=0;k<5;k++){const sp=(Math.random()-.5)*7,a=Math.random();g.globalAlpha=.35+a*.65;g.fillStyle=pal[Math.min(4,Math.floor(Math.abs(sp)<1.2?3+Math.random()*2:Math.abs(sp)<2.6?1+Math.random()*2:Math.random()*2))];
+     g.fillRect(Math.round(x+sp*.7+(Math.random()-.5)),Math.round(y+(Math.random()-.5)*2+sp*.3),1+(Math.random()<.25),1)}}
+   for(let k=0;k<14;k++){g.globalAlpha=.8;g.fillStyle=pal[2+(k%3)];const a=Math.random()*6.28,r=Math.random()*5;g.fillRect(Math.round(ex+Math.cos(a)*r),Math.round(ey+Math.sin(a)*r),2,2)}
+   if(prog>.3)for(let k=0;k<30;k++){g.globalAlpha=.9;g.fillStyle=pal[1+(k%4)];const a=Math.random()*6.28,r=Math.random()*9*Math.min(1,prog*2);g.fillRect(Math.round(tx+Math.cos(a)*r),Math.round(ty+Math.sin(a)*r),2,2)}}
+  g.globalAlpha=1};
+ document.body.appendChild(cv);const t0=performance.now();
+ const iv=setInterval(()=>{const t=(performance.now()-t0)/760;if(t>=1){clearInterval(iv);cv.remove();return}draw(t);cv.style.opacity=t>.8?(1-t)*5:1},55);draw(0);
+ for(let i=0;i<18;i++){const d=document.createElement('i'),a=Math.random()*6.28,r=30+Math.random()*60,tx2=q.left+q.width/2,ty2=q.top+q.height/2;d.style.cssText='position:fixed;z-index:3001;pointer-events:none;width:6px;height:6px;background:'+(i%2?'#ff9a3c':'#c4160f')+';left:'+tx2+'px;top:'+ty2+'px';document.body.appendChild(d);
+  d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)',opacity:0}],{duration:600+Math.random()*300,delay:150,easing:'steps(5)'}).onfinish=()=>d.remove()}
+ const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:2999;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,0,0,0) 35%,rgba(255,20,20,.5) 100%)';document.body.appendChild(f);
  f.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{duration:1100}).onfinish=()=>f.remove()}
 function evZapPiece(sq){const e=els[sq],pp=e&&e.firstElementChild;
  if(pp)pp.animate([{filter:'brightness(1)',transform:'scale(1) rotate(0)',opacity:1},{filter:'brightness(6) sepia(1) hue-rotate(-40deg) saturate(10)',transform:'scale(1.25) rotate(-8deg)',offset:.25},{filter:'brightness(3) sepia(1) hue-rotate(-40deg) saturate(10)',transform:'scale(1.1) rotate(10deg)',offset:.5},{filter:'brightness(0)',transform:'scale(.1) rotate(220deg)',opacity:0}],{duration:700,fill:'forwards'});
  const q=sqEls[sq];if(q)q.animate([{boxShadow:'inset 0 0 0 0 #ff2a2a'},{boxShadow:'inset 0 0 40px 12px #ff2a2a',offset:.3},{boxShadow:'inset 0 0 0 0 #ff2a2a'}],{duration:900});
  const b=$('board');if(b)b.animate([{transform:'translate(0,0)'},{transform:'translate(-7px,4px)'},{transform:'translate(6px,-5px)'},{transform:'translate(-5px,-3px)'},{transform:'translate(4px,5px)'},{transform:'translate(0,0)'}],{duration:520,iterations:2})}
-const evRage=(side,on)=>{const a=barOf(side).querySelector('.av');if(a)a.classList.toggle('rage',on)};
+const evRage=()=>{};
 async function evilReact(g,side,last,r){
  const loss=r.loss==null?0:r.loss,opp=side=='w'?'b':'w',alive=()=>g===game&&!g.over;
  if(g.v=='std'&&loss>=150&&last.mv){
@@ -2039,7 +2045,7 @@ function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
  {const o=$('oppTxt');if(o){const pc=game.persona&&(game.persona.w||game.persona.b);o.textContent=game.human=='both'?'Human vs Human':game.human=='bots'?'Bot vs Bot':'Opponent: '+(pc?pc.name+' · '+pc.e:'Engine '+game.elo[game.human=='w'?'b':'w'])}}
  for(const[id,c]of[['topbar',top],['botbar',bottom]]){const bar=$(id),av=bar.querySelector('.av'),bot=isBot(c);
   const pp=game.persona,pc=pp&&pp[c];
-  if(pp){let h=bot?(pc?(pc.img?'<img src="'+pc.img+'" alt="" draggable="false">':botAv(pc.sp)):ENG_AV):HUM_AV;if(pc&&moods[c])h+='<i class="mb">'+moods[c]+'</i>';if(av._h!==h){av.innerHTML=h;av._h=h}}
+  if(pp){let h=bot?(pc?(pc.img?'<img src="'+pc.img+'" alt="" draggable="false">':botAv(pc.sp)):ENG_AV):HUM_AV;if(pc&&!pc.img&&moods[c])h+='<i class="mb">'+moods[c]+'</i>';if(av._h!==h){av.innerHTML=h;av._h=h}}
   else{av._h=null;av.textContent=moods[c]||(bot?'🤖':(game.human=='both'?'👤':'🙂'))}
   av.classList.toggle('pa',!!pp);av.classList.toggle('bot',bot);bar.classList.toggle('hero',!!pc);
   av.classList.toggle('think',thinking&&!game.over&&game.s.turn==c&&bot);
