@@ -1301,6 +1301,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="row"><input type="checkbox" id="chat" hidden><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
    <div class="row"><span>Move sound</span><select id="sndPack"><option value="classic">Classic</option><option value="soft">Soft</option><option value="crisp">Crisp</option><option value="deep">Deep</option></select></div>
    <div class="row"><label class="chk2"><input type="checkbox" id="quietBot"> Mute bot moves</label></div>
+   <div class="row"><label class="chk2"><input type="checkbox" id="coachMode"> Coach mode (explains your moves, stops blunders)</label></div>
    <button class="btn" id="playb" hidden>▶ Play</button>
    <div id="status"></div>
    <div class="moves" id="moves" translate="no"></div>
@@ -1720,7 +1721,7 @@ function sfGo(fenStr,o){
   const fin=r=>{if(done)return;done=true;clearTimeout(to);w.onmessage=null;res(r)};
   const to=setTimeout(()=>{try{w.postMessage('stop')}catch(e){}setTimeout(()=>fin(null),1500)},T+8000);
   w.onmessage=ev=>{const l=String(ev.data);
-   if(l.startsWith('info')&&l.includes(' score ')){if(!/ multipv (?!1\b)/.test(l)){const g=k=>{const m=l.match(new RegExp(' '+k+' (\\d+)'));return m?+m[1]:0};inf={depth:g('depth'),nodes:g('nodes'),nps:g('nps')}}const n=+((l.match(/ multipv (\d+)/)||[0,1])[1]),m=l.match(/ score (cp|mate) (-?\d+)/);if(m&&!/ (lowerbound|upperbound)/.test(l)){const v={};v[m[1]]=+m[2];if(m[1]=='cp')v.mate=null;else v.cp=null;v.pv=(l.match(/ pv (\S+)/)||[0,''])[1];sc[n]=v}}
+   if(l.startsWith('info')&&l.includes(' score ')){if(!/ multipv (?!1\b)/.test(l)){const g=k=>{const m=l.match(new RegExp(' '+k+' (\\d+)'));return m?+m[1]:0};inf={depth:g('depth'),nodes:g('nodes'),nps:g('nps')}}const n=+((l.match(/ multipv (\d+)/)||[0,1])[1]),m=l.match(/ score (cp|mate) (-?\d+)/);if(m&&!/ (lowerbound|upperbound)/.test(l)){const v={};v[m[1]]=+m[2];if(m[1]=='cp')v.mate=null;else v.cp=null;v.pv=(l.match(/ pv (\S+)/)||[0,''])[1];v.line=(l.match(/ pv (.+)$/)||[0,''])[1];sc[n]=v}}
    else if(l.startsWith('bestmove')){const b=l.split(' ')[1];if(!b||b=='(none)'){fin(null);return}
     const t=sc[1]||{};const kk=o.kind=='an'?'an':o.kind=='test'?'test':'bot';SF.st.n[kk]++;SF.st.last={kind:kk,at:Date.now(),best:b,cp:t.cp,mate:t.mate,depth:inf.depth,nodes:inf.nodes,nps:inf.nps,ms:Math.round(performance.now()-t0),limit:o.limit>0?Math.round(o.limit):0,fen:fenStr};fin({depth:inf.depth,best:b,cp:t.cp==null?0:t.cp,mate:t.mate==null?null:t.mate,sc})}};
   const lim=o.limit>0;
@@ -1832,7 +1833,7 @@ function animMove(m,col,dur,isCap){
  if(m.pr)setTimeout(()=>{el.innerHTML=ph(col+m.pr)},dur*.8);
  setTimeout(()=>{if(!(quietBot()&&isBot(col)))sfx(m.cs?'castle':m.pr?'promo':isCap?'cap':'mv')},dur*.85)}
 /* ---------- premoves ---------- */
-const canPre=()=>game&&game.v!='sh'&&!game.over&&!game.paused&&view==null&&game.started&&(game.human=='w'||game.human=='b')&&game.s.turn!==game.human&&tab=='play';
+const canPre=()=>game&&!coachOn()&&game.v!='sh'&&!game.over&&!game.paused&&view==null&&game.started&&(game.human=='w'||game.human=='b')&&game.s.turn!==game.human&&tab=='play';
 function vboard(){const b=game.s.b.slice();for(const p of pre){const pc=b[p.f];if(!pc)continue;const base=pc[0]=='w'?56:0;
  if(pc[1]=='K'&&p.f==base+CF.kf&&(p.t>>3)==(p.f>>3)&&(Math.abs(p.t-p.f)>=2||b[p.t]==pc[0]+'R')){const K=p.t>p.f,rs=base+(K?CF.kr:CF.qr),kd=base+(K?6:2),rd=base+(K?5:3);b[p.f]=null;b[rs]=null;b[kd]=pc;b[rd]=pc[0]+'R';continue}
  b[p.t]=(pc[1]=='P'&&(p.t<8||p.t>55))?pc[0]+(p.pr||'Q'):pc;b[p.f]=null}return b}
@@ -1896,7 +1897,8 @@ function checkFx(ns,delay){if(FOG||!inCheck(ns,ns.turn))return;const k=ns.b.inde
  if(sqe)sqe.classList.remove('chk');
  setTimeout(()=>{if(g!==game||g.hist.length!=n)return;const q=sqEls[k],e=els[k];if(q){q.classList.add('chk','flash');setTimeout(()=>q.classList.remove('flash'),1200)}
   if(e){e.classList.add('wob');setTimeout(()=>e.classList.remove('wob'),900)}sfx&&0},delay)}
-function doMove(m,instant,ms){const s=game.s,mover=s.turn;
+function doMove(m,instant,ms){if(!instant&&!game.puzzle&&!isBot(game.s.turn)&&coachOn()){coachMove(m,ms);return}return doMoveRaw(m,instant,ms)}
+function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
  if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;if(!P.failed)P.left--;
   if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved';if(!P.failed&&!P.shown)pzRate(true);else if(!P.rated)P.rated=true;try{if(window.SX&&SX.puzzleSolved)SX.puzzleSolved(P)}catch(x){}}
   else if(P.failed||P.left<=0){if(!P.failed)pzRate(false);P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
@@ -1910,9 +1912,202 @@ function doMove(m,instant,ms){const s=game.s,mover=s.turn;
  if(c&&game.hist.length>=2){c.run=true;c.t=now}
  const e=game.hist[game.hist.length-1];if(game.over&&game.over.s=='by checkmate')e.san+='#';else if(inCheck(ns,ns.turn))e.san+='+';
  render();checkFx(ns,instant?0:(isBot(mover)?940:600));
+ if(isBot(mover)&&!instant&&coachOn()){const pv=s,pm=m;setTimeout(()=>{try{coachOpp(pv,pm,mover)}catch(e){}},60)}
  if(game.over){pre=[];refreshPre();setTimeout(endFx,instant?60:(isBot(mover)?650:320));const w=game.over.w;for(const cc of['w','b'])if(isBot(cc))sayK(cc,!w?'draw':w==cc?'win':'lose')}
  else{if(liveOn())setTimeout(liveRate,120);if(game.v=='sh'&&shDue())shufSoon(mover,instant,ms);else maybeBot();armIdle();if(pre.length&&!isBot(game.s.turn)&&isBot(mover))setTimeout(runPre,0);
   if(game.human=='both'){const g=game,n=g.hist.length;setTimeout(()=>{if(g!==game||g.hist.length!=n||g.over)return;if($('autoflip').checked)setFlip(g.s.turn=='b');g.coverOK=false;render()},500)}}}
+/* ---------- Coach mode: a coach (any bot picture) who judges every move with Stockfish and explains it ---------- */
+const PN={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'},PVAL={P:1,N:3,B:3,R:5,Q:9,K:0};
+const sqS=i=>FILES[i&7]+(8-(i>>3)),pnm=p=>PN[p[1]],pts=n=>n+' point'+(n==1?'':'s');
+const CO={n:0,hint:null,min:false,last:null};
+function coachOn(){const e=document.getElementById('coachMode');return !!(e&&e.checked&&game&&!game.puzzle&&game.v=='std'&&!game.fog&&!game.ill&&(game.human=='w'||game.human=='b'))}
+const sanC=(st,m)=>{const n=apply(st,m);return san(st,m)+(inCheck(n,n.turn)?(legal(n).length?'+':'#'):'')};
+function lineSan(s,u,n){const out=[];let st=s;for(const x of String(u||'').split(' ').filter(Boolean).slice(0,n||6)){const mm=fromUci(st,x);if(!mm)break;out.push(sanC(st,mm));st=apply(st,mm)}return out.join(' ')}
+function coachPhase(s,hl){let n=0;for(const p of s.b)if(p&&p[1]!='K'&&p[1]!='P')n+=PVAL[p[1]];return(hl<=20&&n>=36)?'opening':n<=16?'endgame':'middlegame'}
+function hangList(st,col){const opp=col=='w'?'b':'w',out=[],seen=new Set();
+ for(const a of gen(st,opp,true)){const t=st.b[a.t];if(!t||t[0]!=col||t[1]=='K'||seen.has(a.t))continue;const g=seeGain(st,a.f,a.t);if(g<=0)continue;seen.add(a.t);
+  const tb=st.b.slice();tb[a.t]=opp+'P';const def=gen({b:tb,turn:col,ep:-1,cr:st.cr},col,true).some(x=>x.t==a.t);
+  out.push({sq:a.t,pc:t,by:st.b[a.f],from:a.f,gain:g,def})}
+ return out.sort((x,y)=>y.gain-x.gain)}
+const hangTxt=(h,mine)=>'the <b>'+pnm(h.pc)+'</b> on <b>'+sqS(h.sq)+'</b> can be taken by the '+pnm(h.by)+' on '+sqS(h.from)+(h.def?' (it is protected, but the trade still costs about '+pts(Math.max(1,Math.round(h.gain/100)))+')':' and it is <b>not protected</b>, so you would simply lose it ('+pts(Math.round(h.gain/100))+')');
+function moveWhat(s,m,hl){const p=s.b[m.f],t=p[1],col=p[0],opp=col=='w'?'b':'w',home=col=='w'?7:0,out=[];
+ if(m.cs){out.push('castles '+(m.cs=='K'?'kingside':'queenside')+': the king goes to a safer spot behind its pawns and the rook is brought toward the centre');return out}
+ out.push('moves the '+PN[t]+' from '+sqS(m.f)+' to '+sqS(m.t));
+ const cp=m.ep?'P':(s.b[m.t]?s.b[m.t][1]:null);if(cp)out.push('captures a '+PN[cp]+' worth '+pts(PVAL[cp]));
+ if(m.pr)out.push('promotes the pawn to a '+PN[m.pr]);
+ const s2=apply(s,m);if(inCheck(s2,opp))out.push(legal(s2).length?'gives check, so the opponent must answer it at once':'delivers <b>checkmate</b>');
+ const ph=coachPhase(s,hl);
+ if((t=='N'||t=='B')&&(m.f>>3)==home&&ph=='opening')out.push('develops a minor piece from its starting square so it can join the game');
+ if(t=='P'&&[27,28,35,36].includes(m.t))out.push('puts a pawn in the centre, which takes space and gives your pieces room');
+ else if((t=='N'||t=='B')&&[18,19,20,21,26,27,28,29,34,35,36,37,42,43,44,45].includes(m.t)&&!cp)out.push('places the '+PN[t]+' on an active, central square where it controls many squares');
+ if(t=='R'&&!cp){const f=m.t&7;let open=true,semi=true;for(let r=0;r<8;r++){const q=s2.b[r*8+f];if(q&&q[1]=='P'){open=false;if(q[0]==col)semi=false}}if(open)out.push('puts the rook on an open file, where nothing blocks it');else if(semi)out.push('puts the rook on a half-open file, aiming at enemy pawns')}
+ if(t=='K'&&ph!='endgame')out.push('moves the king by hand, which gives up castling');
+ if(t=='K'&&ph=='endgame')out.push('activates the king, which is a strong piece in the endgame');
+ if(t=='P'&&(m.t>>3==(col=='w'?1:6)||m.t>>3==(col=='w'?0:7)))out.push('pushes a pawn close to promotion');
+ return out}
+function coachFacts(r){const {s,s2,m,col,opp}=r,hl=game.hist.length;
+ r.mhB=hangList(s,col);r.mhA=hangList(s2,col);r.ohB=hangList(s,opp);r.ohA=hangList(s2,opp);
+ r.mateReply=null;try{for(const x of legal(s2)){const n=apply(s2,x);if(inCheck(n,n.turn)&&!legal(n).length){r.mateReply=x;break}}}catch(e){}
+ r.phase=coachPhase(s,hl)}
+function coachBest(r){/* a plain-English reason for the engine's move */
+ const b=r.best;if(!b)return[];const s=r.s,col=r.col,opp=r.opp,out=[],hl=game.hist.length,n=apply(s,b);
+ if(inCheck(n,n.turn)&&!legal(n).length)out.push('it delivers checkmate');
+ else{const cp=b.ep?'P':(s.b[b.t]?s.b[b.t][1]:null);
+  if(cp){const g=seeGain(s,b.f,b.t);out.push(g<0?'it captures the '+PN[cp]+' and wins material safely':'it captures a '+PN[cp]+' on '+sqS(b.t)+(g>0?' (a trade, but it favours you)':''))}
+  const sv=r.mhB.find(h=>h.sq==b.f);if(sv)out.push('it moves your attacked '+pnm(sv.pc)+' out of danger');
+  else{const nowH=hangList(n,col);const fixed=r.mhB.filter(h=>!nowH.some(x=>x.sq==h.sq));if(fixed.length)out.push('it protects your '+pnm(fixed[0].pc)+' on '+sqS(fixed[0].sq)+', which was under attack')}
+  if(inCheck(n,n.turn))out.push('it gives check and keeps the initiative');
+  const thr=hangList(n,opp);if(thr.length>=2)out.push('it attacks two pieces at once (a fork)');else if(thr.length==1)out.push('it threatens to win the '+pnm(thr[0].pc)+' on '+sqS(thr[0].sq));
+  for(const w of moveWhat(s,b,hl).slice(1))if(/develops|centre|central|open file|half-open|promotion/.test(w))out.push(w);}
+ return out}
+const evWords=cp=>{const a=Math.abs(cp);return a>=9000?'a forced checkmate':a<30?'completely equal':a<80?'roughly equal, slightly better for one side':a<200?'a small advantage':a<400?'a clear advantage':a<800?'a big advantage':'decisive'};
+const evSide=cp=>evWords(cp)+(Math.abs(cp)<30||Math.abs(cp)>=9000?'':cp>0?', in your favour':', in your opponent\'s favour');
+const evStr=(cp,col)=>{const w=col=='w'?cp:-cp;return Math.abs(w)>=9000?(w>0?'White mates':'Black mates'):(w>=0?'+':'')+(w/100).toFixed(1)};
+function coachClass(loss){return loss<=2?'excellent':loss<=5?'good':loss<=10?'inaccuracy':loss<=20?'mistake':'blunder'}
+const CLB={best:['Best move','g'],excellent:['Excellent','g'],good:['Good move','g'],inaccuracy:['Inaccuracy','n'],mistake:['Mistake','b'],blunder:['Blunder','b'],stalemate:['Stalemate','b'],mate:['Checkmate!','g'],forced:['Only move','g'],missedmate:['Missed mate','b']};
+async function coachJudge(s,m){
+ const col=s.turn,opp=col=='w'?'b':'w',ms=legal(s),s2=apply(s,m),r={s,s2,m,col,opp,ms,san:sanC(s,m),sf:false};
+ r.mate=inCheck(s2,opp)&&!legal(s2).length;r.stale=!inCheck(s2,opp)&&!legal(s2).length;
+ let rb=null,ra=null;
+ if(!r.mate&&!r.stale&&ms.length>1){
+  if(sfOK(s)&&await sfReady(9000)){try{await sfPool(2);[rb,ra]=await Promise.all([sfGo(fen(s),{movetime:800,mpv:3,kind:'an'}),sfGo(fen(s2),{movetime:800,mpv:1,kind:'an'})])}catch(e){rb=ra=null}}
+  if(rb&&ra&&rb.best){r.sf=true;r.best=fromUci(s,rb.best,ms);r.cpB=scoreCp(rb);r.cpA=-scoreCp(ra);r.mateB=rb.mate;r.mateA=ra.mate;
+   const mu=uci(m),hit=[1,2,3].map(k=>rb.sc[k]).find(x=>x&&x.pv==mu);if(hit){const v=hit.cp==null?Math.sign(hit.mate)*(10000-Math.abs(hit.mate)*100):hit.cp;r.cpA=v}
+   r.lineB=lineSan(s,(rb.sc[1]||{}).line,7);r.lineA=lineSan(s2,(ra.sc[1]||{}).line,6)}
+  else{const e1=await evalPos(s,700),e2=await evalPos(s2,700);r.best=e1.best;r.cpB=(col=='w'?1:-1)*e1.cp;r.cpA=(col=='w'?1:-1)*e2.cp;r.lineB=e1.best?sanC(s,e1.best):'';r.lineA=e2.best?sanC(s2,e2.best):''}
+  r.isBest=!!r.best&&sameMv(r.best,m);const mb=wp(r.cpB),ma=wp(r.cpA);r.loss=r.isBest?0:Math.max(0,mb-ma);
+  r.cls=r.isBest?'best':coachClass(r.loss);
+  if(r.mateB>0&&!(r.mateA!=null&&r.mateA<0)&&!r.isBest){r.missedMate=r.mateB;if(['best','excellent','good','inaccuracy'].includes(r.cls))r.cls='mistake'}
+ }else if(r.mate){r.cls='mate';r.loss=0}else if(r.stale){r.cls='stalemate';r.cpB=0;r.loss=100;
+  /* what the position was worth before */
+  if(sfOK(s)&&await sfReady(6000)){try{const x=await sfGo(fen(s),{movetime:500,mpv:1,kind:'an'});if(x){r.cpB=scoreCp(x);r.best=fromUci(s,x.best,ms);r.lineB=lineSan(s,(x.sc[1]||{}).line,6)}}catch(e){}}}
+ else{r.cls='forced';r.loss=0;r.best=ms[0];r.cpB=r.cpA=0}
+ coachFacts(r);return r}
+function coachWhy(r,tag){/* returns {sum, what, why, eng, tip} html pieces */
+ const {s,s2,m,col,opp}=r,hl=game.hist.length,colN=col=='w'?'White':'Black',oppN=opp=='w'?'White':'Black',what=moveWhat(s,m,hl),why=[],tip=[];
+ const bad=['inaccuracy','mistake','blunder','stalemate','missedmate'].includes(r.cls)||r.missedMate;
+ if(r.cls=='stalemate'){
+  why.push('After <b>'+esc(r.san)+'</b> '+oppN+' has <b>no legal move</b>, but the king is <i>not</i> in check. That is <b>stalemate</b>, and the game is declared a draw on the spot.');
+  if(r.cpB>=9000)why.push('You had a <b>forced checkmate</b> available'+(r.best?' (<b>'+esc(sanC(s,r.best))+'</b>)':'')+'. A stalemate throws the win away and gives you only half a point.');
+  else if(r.cpB>=150)why.push('You were clearly winning (about '+evStr(r.cpB,col)+' for '+colN+'). A stalemate throws that win away and gives you only half a point.');
+  else why.push('Even though the position was not winning, a draw this early is not what you want unless you are in real trouble.');
+  tip.push('When the enemy king has almost no squares, always check that your move leaves it a legal move, or else gives check or checkmate.');
+  tip.push('A stalemate needs two things: the side to move has no legal moves <i>and</i> is not in check. If the king were in check it would be checkmate instead.');
+ }else if(r.cls=='mate'){
+  why.push('The '+oppN+' king is attacked and every escape is covered, so <b>no legal move</b> is left. That is checkmate and you win the game.');
+ }else if(r.cls=='forced'){why.push('This was the only legal move, so there was nothing to decide.')}
+ else if(bad){
+  /* concrete reasons first */
+  const newH=r.mhA.filter(h=>!r.mhB.some(x=>x.sq==h.sq&&x.gain>=h.gain)&&h.sq!=m.t);
+  const moved=r.mhA.find(h=>h.sq==m.t);
+  if(moved)why.push('Your '+pnm(moved.pc)+' lands on <b>'+sqS(m.t)+'</b> where it can be captured: '+hangTxt(moved)+'.');
+  for(const h of newH.slice(0,2))why.push('By moving, you <b>leave</b> '+hangTxt(h)+'.');
+  const stay=r.mhA.filter(h=>r.mhB.some(x=>x.sq==h.sq)&&h.sq!=m.f&&h.sq!=m.t);
+  for(const h of stay.slice(0,1))why.push('This move does <b>not deal with a threat</b> that was already there: '+hangTxt(h)+'.');
+  if(r.mateReply)why.push('It allows <b>checkmate in one</b>: '+oppN+' plays <b>'+esc(sanC(s2,r.mateReply))+'</b>.');
+  else if(r.mateA!=null&&r.mateA>0)why.push('It lets '+oppN+' force <b>checkmate in '+r.mateA+'</b>: '+esc(r.lineA)+'.');
+  if(r.missedMate)why.push('You had a <b>forced checkmate in '+r.missedMate+'</b> and this is not the way to it: '+esc(r.lineB)+'.');
+  const miss=r.ohB.filter(h=>!(m.t==h.sq));
+  if(miss.length&&!r.missedMate&&!r.isBest&&r.loss>=4)why.push('You could have won material: the '+pnm(miss[0].pc)+' on <b>'+sqS(miss[0].sq)+'</b> was '+(miss[0].def?'attackable':'<b>unprotected</b>')+' and your '+pnm(miss[0].by)+' on '+sqS(miss[0].from)+' could take it.');
+  if(r.lineA&&!r.mateReply&&!(r.mateA>0)&&(moved||newH.length||r.loss>=10)){const f=r.lineA.split(' ')[0];why.push('The strongest reply for '+oppN+' is <b>'+esc(f)+'</b>'+(r.lineA.split(' ').length>1?' (the engine expects: '+esc(r.lineA)+')':'')+'.')}
+  /* principles when there is no concrete tactic */
+  if(!why.length){
+   const t=s.b[m.f][1],earlier=game.hist.some(e=>e.col==col&&e.mv.t==m.f&&s.b[m.f][1]!='P');
+   if(r.phase=='opening'&&earlier)why.push('You already moved this '+PN[t]+' earlier. In the opening it is usually better to develop a <b>new</b> piece than to move the same one twice.');
+   if(r.phase=='opening'&&t=='Q'&&hl<12)why.push('Bringing the queen out this early lets the opponent develop with tempo by attacking it.');
+   if(t=='K'&&r.phase!='endgame')why.push('Moving the king by hand loses your right to castle and leaves it exposed.');
+   if((t=='N'||t=='B')&&((m.t&7)==0||(m.t&7)==7)&&t=='N')why.push('A knight on the edge of the board controls far fewer squares than one in the centre.');
+   if(t=='P'&&(m.f&7)>=5&&r.phase!='endgame')why.push('Moving pawns in front of your king weakens the squares around it.');
+   if(!why.length)why.push('Nothing is hanging, but the engine finds a clearly better plan: your position gets worse by about '+Math.round(r.loss)+'% in winning chances after this move.')}
+  tip.push('Before every move ask: <b>what does my opponent threaten after this?</b> Check every capture and every check they have.');
+ }else{/* good moves */
+  const gmoves=[];
+  if(r.ohA.length>=2)gmoves.push('It attacks <b>two pieces at once</b> (a fork): '+r.ohA.slice(0,2).map(h=>'the '+pnm(h.pc)+' on '+sqS(h.sq)).join(' and ')+'. The opponent cannot save both.');
+  else if(r.ohA.length==1&&!r.ohB.some(x=>x.sq==r.ohA[0].sq))gmoves.push('It creates a <b>threat</b>: next move you can win the '+pnm(r.ohA[0].pc)+' on '+sqS(r.ohA[0].sq)+'.');
+  const sv=r.mhB.filter(h=>!r.mhA.some(x=>x.sq==h.sq));if(sv.length)gmoves.push('It <b>solves a problem</b>: your '+pnm(sv[0].pc)+' on '+sqS(sv[0].sq)+' was under attack and is now safe.');
+  const cp=m.ep?'P':(s.b[m.t]?s.b[m.t][1]:null);if(cp&&seeGain(s,m.f,m.t)<=0)gmoves.push('The capture wins <b>'+pts(PVAL[cp])+'</b> of material and your piece is not in danger afterwards.');
+  if(inCheck(s2,opp)&&!r.mate)gmoves.push('The check forces the opponent to respond, so you keep the initiative.');
+  if(what.some(w=>/develops/.test(w)))gmoves.push('Developing pieces early means more of your army is ready to fight, and it prepares castling.');
+  if(what.some(w=>/in the centre|central square/.test(w)))gmoves.push('Control of the centre gives your pieces more squares to move to and limits your opponent\'s.');
+  if(what.some(w=>/open file|half-open/.test(w)))gmoves.push('Rooks are strongest on open lines, where they can reach the enemy position.');
+  if(what.some(w=>/activates the king/.test(w)))gmoves.push('In the endgame the king is a fighting piece, so bringing it toward the action is right.');
+  if(m.cs)gmoves.push('Castling usually is the right move in the opening: it protects the king and connects your rooks.');
+  if(!gmoves.length)gmoves.push('It keeps all your pieces protected and does not give the opponent anything to attack.');
+  why.push(...gmoves);
+  if(r.mhA.length)why.push('Careful, though: '+hangTxt(r.mhA[0])+'.');
+  if(r.cls!='best'&&r.best){const b=r.best;why.push('The engine marginally prefers <b>'+esc(sanC(s,b))+'</b>, but your move is nearly as good.')}
+  if(r.lineA)tip.push('Likely continuation: <b>'+esc(r.lineA)+'</b>.');
+ }
+ /* the engine's idea */
+ let eng='';
+ if(r.best&&!r.isBest&&r.cls!='mate'&&r.cls!='forced'){const rs=coachBest(Object.assign({},r,{best:r.best}));
+  eng='The engine would play <b>'+esc(sanC(s,r.best))+'</b>'+(rs.length?' because '+rs.join(', and ')+'.':'.')+(r.lineB?' Main line: '+esc(r.lineB)+'.':'')}
+ else if(r.isBest&&r.lineB)eng='This is the engine\'s first choice. Main line: '+esc(r.lineB)+'.';
+ const ev=(r.cpB!=null&&r.cpA!=null&&r.cls!='mate'&&r.cls!='stalemate'&&r.cls!='forced')?'Evaluation (for '+colN+'): before your move <b>'+evStr(r.cpB,col)+'</b>, after <b>'+evStr(r.cpA,col)+'</b> ('+evSide(r.cpA)+').':'';
+ return{what,why,eng,ev,tip}}
+function coachHtml(r,reject){const {what,why,eng,ev,tip}=coachWhy(r),cl=CLB[r.missedMate&&r.cls=='mistake'?'missedmate':r.cls]||CLB.good,mark={best:'!',excellent:'',good:'',inaccuracy:'?!',mistake:'?',blunder:'??',mate:'#',stalemate:'',forced:'',missedmate:'?'}[r.cls]||'';
+ let h='<div class="cv"><span class="cbd '+cl[1]+'">'+cl[0]+'</span> <b>'+esc(r.san)+mark+'</b></div>';
+ h+='<h5>What your move does</h5><ul><li>It '+what.join('; it ')+'.</li></ul>';
+ h+='<h5>'+(['mistake','blunder','inaccuracy','stalemate'].includes(r.cls)||r.missedMate?'Why this is a problem':'Why it works')+'</h5><ul>'+why.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ if(eng)h+='<h5>What the engine suggests</h5><p>'+eng+'</p>';
+ if(ev)h+='<p class="cev">'+ev+'</p>';
+ if(tip.length)h+='<h5>Remember</h5><ul>'+tip.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ if(reject)h+='<p class="cre"><b>Take another look and try a different move.</b> I did not play it, so it is still your turn.</p>';
+ return h}
+function coachShow(html,btns,open){const b=document.getElementById('coach');if(!b)return;document.getElementById('cBody').innerHTML=html;const bb=document.getElementById('cBtns');bb.innerHTML='';
+ for(const x of btns||[]){const e=document.createElement('button');e.type='button';e.className='btn '+(x[2]||'g')+' s';e.textContent=x[0];e.onclick=x[1];bb.appendChild(e)}
+ if(open===false){b.classList.add('min');CO.min=true}else{b.classList.remove('min');CO.min=false}document.getElementById('cBody').scrollTop=0}
+function coachAvHtml(){const bs=game.human=='w'?'b':'w',pc=game.persona&&game.persona[bs];return pc?(pc.img?'<img src="'+pc.img+'" alt="" draggable="false">':botAv(pc.sp)):ENG_AV}
+function coachBoxInit(){if(document.getElementById('coach'))return;const b=document.createElement('div');b.id='coach';b.hidden=true;
+ b.innerHTML='<div class="ch" id="cHd"><div class="cav" id="cAv"></div><div class="ct"><b>Coach</b> <small id="cNm"></small><div class="cs1" id="cOne"></div></div><span class="cmn" aria-hidden="true">⌃</span></div><div class="cbody" id="cBody"></div><div class="cbtn" id="cBtns"></div>';
+ const host=document.getElementById('t-play');if(host)host.insertBefore(b,host.firstChild);else document.body.appendChild(b);
+ document.getElementById('cHd').onclick=()=>{b.classList.toggle('min');CO.min=b.classList.contains('min')};
+ const c=document.createElement('style');c.textContent='#coach{margin:10px 0;background:var(--box2c,#2f2d2a);border:1px solid rgba(var(--accrgb,128,128,128),.45);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;text-align:left}#coach[hidden]{display:none}#coach .ch{display:flex;align-items:center;gap:10px;cursor:pointer}#coach .cav{width:46px;height:46px;border-radius:10px;overflow:hidden;flex:none;background:var(--box3c,#33312d)}#coach .cav svg,#coach .cav img{width:100%;height:100%;display:block;object-fit:cover}#coach .ct{flex:1;min-width:0}#coach .ct small{opacity:.7}#coach .cs1{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#coach .cmn{transition:transform .2s;opacity:.7}#coach.min .cmn{transform:rotate(180deg)}#coach .cbody{max-height:46vh;overflow:auto;margin-top:8px;padding-right:4px}#coach h5{margin:10px 0 3px;font-size:13px;color:var(--acc3,var(--green,#81b64c))}#coach ul{margin:0 0 0 18px;padding:0}#coach li{margin:3px 0}#coach p{margin:4px 0}#coach .cev{opacity:.9}#coach .cbd{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:12px;background:var(--btn2c,#3c3a37)}#coach .cbd.g{background:rgba(var(--accrgb,129,182,76),.3);color:var(--acc3,#9fd36a)}#coach .cbd.b{background:rgba(224,85,74,.25);color:#f0786d}#coach .cre{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(224,85,74,.14)}#coach .cbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#coach.min .cbody,#coach.min .cbtn{display:none}@media(max-width:980px){#coach{position:fixed;left:8px;right:8px;bottom:84px;margin:0;z-index:70;box-shadow:0 6px 24px rgba(0,0,0,.45)}#coach .cbody{max-height:38vh}}';document.head.appendChild(c)}
+function coachTick(){coachBoxInit();const b=document.getElementById('coach'),on=coachOn()&&(document.body.dataset.gt=='play')&&tab=='play';b.hidden=!on;if(!on)return;
+ const mob=matchMedia('(max-width:980px)').matches;if(mob&&b.parentNode!==document.body)document.body.appendChild(b);else if(!mob&&b.parentNode===document.body){const h=document.getElementById('t-play');if(h)h.insertBefore(b,h.firstChild)}
+ const av=coachAvHtml();if(b._av!==av){document.getElementById('cAv').innerHTML=av;b._av=av}
+ const bs=game.human=='w'?'b':'w',pc=game.persona&&game.persona[bs];document.getElementById('cNm').textContent=pc?pc.name:'Engine '+game.elo[bs];
+ const g=game;if(CO.g!==g){CO.g=g;CO.hint=null;CO.n++;coachShow('<p>Hi! I am your coach. Make a move and I will explain <b>why it is good or bad</b>. If you blunder or stalemate, I will tell you why and ask you to try again. Press <b>Hint</b> (or H) any time to ask me for advice.</p>',[],!mob);document.getElementById('cOne').textContent='Ready when you are'}}
+async function coachMove(m,ms){const g=game,id=++CO.n;if(g.busy)return;g.busy=true;
+ coachShow('<p>Let me look at that move… <small>(Stockfish is thinking)</small></p>',[],!matchMedia('(max-width:980px)').matches);document.getElementById('cOne').textContent='Checking your move…';
+ let r;try{r=await coachJudge(g.s,m)}catch(e){r=null}
+ g.busy=false;if(g!==game||id!==CO.n||g.over)return;
+ if(!r){doMoveRaw(m,false,ms);return}
+ CO.last=r;CO.verdict=coachHtml(r,false);const bad=r.cls=='blunder'||(r.cls=='stalemate'&&r.cpB>-250);
+ const one={best:'Best move',excellent:'Excellent move',good:'Good move',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder',mate:'Checkmate',stalemate:'Stalemate',forced:'Only move'}[r.cls];
+ if(bad){syncPieces(g.s.b);render();
+  coachShow(coachHtml(r,true),[['Show me the better move',()=>{if(r.best){marks=[{f:r.best.f,t:r.best.t,c:'#81b64c'}];drawMarks()}}],['Play it anyway',()=>{marks=[];drawMarks();coachShow('<p>OK, your call. I will keep explaining as we go.</p>',[]);doMoveRaw(m,false,ms)},'r']]);
+  document.getElementById('cOne').textContent=one+' - try again';try{sfx('cap')}catch(e){}return}
+ coachShow(coachHtml(r,false),[],!matchMedia('(max-width:980px)').matches);document.getElementById('cOne').textContent=one+': '+r.san+(matchMedia('(max-width:980px)').matches?' (tap to read why)':'');
+ doMoveRaw(m,false,ms)}
+function coachOpp(prev,m,col){/* short note about the opponent's move, plus what to watch */
+ if(!coachOn()||game.over)return;const g=game,s=g.s,me=g.human,id=++CO.n;let h='';
+ const what=moveWhat(prev,m,g.hist.length);h+='<div class="cv"><span class="cbd n">Opponent</span> <b>'+esc(g.hist[g.hist.length-1].san)+'</b></div><ul><li>Your opponent '+what.join('; it ')+'.</li></ul>';
+ const th=hangList(s,me);if(th.length)h+='<h5>Watch out</h5><ul>'+th.slice(0,2).map(x=>{const ans=legal(s).find(y=>y.t==x.from&&seeGain(s,y.f,y.t)>=0);return'<li>'+hangTxt(x)+'.'+(ans?' You can answer by capturing the attacker first with <b>'+esc(sanC(s,ans))+'</b>.':'')+'</li>'}).join('')+'</ul>';
+ const chk=inCheck(s,me);if(chk)h+='<h5>You are in check!</h5><p>You must get out of check right now: move the king, block the line, or capture the attacking piece. You have '+legal(s).length+' legal move'+(legal(s).length==1?'':'s')+'.</p>';
+ const opp=hangList(s,me=='w'?'b':'w');if(opp.length)h+='<h5>Your chance</h5><ul><li>The opponent\'s '+pnm(opp[0].pc)+' on <b>'+sqS(opp[0].sq)+'</b> is '+(opp[0].def?'attackable':'<b>unprotected</b>')+' - your '+pnm(opp[0].by)+' on '+sqS(opp[0].from)+' can take it.</li></ul>';
+ CO.hint=null;const key=fen(s);if(CO.verdict)h+='<details open class="cold"><summary><b>Your last move</b></summary>'+CO.verdict+'</details>';CO.verdict=null;
+ const pend=(async()=>{try{if(sfOK(s)&&await sfReady(6000)){const x=await sfGo(key,{movetime:700,mpv:1,kind:'an'});if(x&&x.best&&CO.n==id&&g===game&&!g.over){CO.hint={key,best:fromUci(s,x.best),cp:scoreCp(x),line:lineSan(s,(x.sc[1]||{}).line,7),mate:x.mate};
+   const ev=document.getElementById('cBody'),cur=ev.querySelector('.cev');const t='Evaluation now (for you): <b>'+evStr(CO.hint.cp,me)+'</b> ('+evSide(CO.hint.cp)+'). Press <b>Hint</b> for my advice.';
+   if(cur)cur.innerHTML=t;else ev.insertAdjacentHTML('beforeend','<p class="cev">'+t+'</p>')}}}catch(e){}})();
+ coachShow(h,[['Ask coach for advice',coachAdvice]],!matchMedia('(max-width:980px)').matches);document.getElementById('cOne').textContent='Opponent played '+g.hist[g.hist.length-1].san+(chk?' - you are in check':th.length?' - something of yours is attacked':'')+(matchMedia('(max-width:980px)').matches?' (tap to read)':'')}
+async function coachAdvice(){const g=game;if(!coachOn()||g.over||isBot(g.s.turn)||thinking)return;const s=g.s,id=++CO.n;
+ coachShow('<p>Let me think about the best move here…</p>',[],true);
+ let hint=CO.hint&&CO.hint.key==fen(s)?CO.hint:null;
+ if(!hint){try{if(sfOK(s)&&await sfReady(8000)){const x=await sfGo(fen(s),{movetime:900,mpv:1,kind:'an'});if(x&&x.best)hint={best:fromUci(s,x.best),cp:scoreCp(x),line:lineSan(s,(x.sc[1]||{}).line,7),mate:x.mate}}}catch(e){}
+  if(!hint){const e=await evalPos(s,800);if(e.best)hint={best:e.best,cp:(s.turn=='w'?1:-1)*e.cp,line:sanC(s,e.best)}}}
+ if(id!=CO.n||g!==game)return;if(!hint||!hint.best){coachShow('<p>I could not find a clear suggestion right now.</p>',[]);return}
+ const b=hint.best,col=s.turn,opp=col=='w'?'b':'w',r={s,col,opp,best:b};r.mhB=hangList(s,col);r.ohB=hangList(s,opp);
+ const why=coachBest(r),what=moveWhat(s,b,g.hist.length);
+ let h='<div class="cv"><span class="cbd g">Coach advice</span> <b>'+esc(sanC(s,b))+'</b></div><h5>The idea</h5><ul><li>It '+what.join('; it ')+'.</li></ul>';
+ if(why.length)h+='<h5>Why it is good</h5><ul>'+why.map(x=>'<li>'+x[0].toUpperCase()+x.slice(1)+'.</li>').join('')+'</ul>';
+ if(r.mhB.length)h+='<h5>Dangers right now</h5><ul>'+r.mhB.slice(0,2).map(x=>'<li>'+hangTxt(x)+'.</li>').join('')+'</ul>';
+ if(hint.mate>0)h+='<p>There is a <b>forced checkmate in '+hint.mate+'</b>.</p>';
+ if(hint.line)h+='<p class="cev">Main line: '+esc(hint.line)+'. Evaluation for you: <b>'+evStr(hint.cp,col)+'</b> ('+evSide(hint.cp)+').</p>';
+ marks=[{f:b.f,t:b.t,c:'#81b64c'}];drawMarks();coachShow(h,[]);document.getElementById('cOne').textContent='Advice: '+sanC(s,b)}
+setInterval(()=>{try{coachTick()}catch(e){}},500);
+{const cm=document.getElementById('coachMode');try{cm.checked=localStorage.getItem('cp_coach')=='1'}catch(e){}cm.onchange=()=>{try{localStorage.setItem('cp_coach',cm.checked?'1':'0')}catch(e){}CO.g=null;const bc=document.getElementById('bpCoach');if(bc)bc.checked=cm.checked}}
+
 function showVarNote(){const n=$('varNote');if(!n)return;const v=$('variant').value,T={std:'',fog:'',960:'Chess960: randomized back rank (new each game). Castle by moving the king to its usual square or onto its rook.',zh:'Crazyhouse: captured pieces go to your pocket (side columns of the board). Drag a pocket piece onto an empty square, or click it and then the square. Promoted pieces turn back into pawns when captured. Drops cannot be premoved. Analysis and live eval are off.',
  '3c':'3-Check: give three checks to win immediately (counter by each name). Analysis is off.',ga:'Giveaway: lose all your pieces or get stalemated to win. Captures are optional. No checks, the king is a normal piece, pawns can promote to kings. Analysis is off.',
  sh:'Shuffle Chess: every 2 moves (one by each side) all pieces are shuffled to new squares, until either player has fewer than 5 pieces left, then shuffling stops for good (no mate, stalemate or forced mate is created by a shuffle). Castling is lost after a shuffle. Premoves and analysis are off.'};
@@ -2050,8 +2245,8 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   await new Promise(f=>requestAnimationFrame(()=>setTimeout(f,120)));await animIdle();
   if(g!==game||g.over||g.paused){thinking=false;render();if(g===game)return;maybeBot();return}
   const lv=botLv(side),clock=g.clk?g.clk[side]:1e9;let r={};const last=g.hist[g.hist.length-1];
-  const EV=!!(g.persona&&g.persona[side]&&g.persona[side].id=='evil');
-  if(last&&(EV||($('chat').checked&&clock>20000))&&!g.fog)r=assess(last,g);
+  const EV=!!(g.persona&&g.persona[side]&&g.persona[side].id=='evil')&&!coachOn();
+  if(last&&(EV||($('chat').checked&&clock>20000&&!coachOn()))&&!g.fog)r=assess(last,g);
   let said=false;
   if(EV&&last){said=await evilReact(g,side,last,r);if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}}
   if(!said&&last&&r.cls=='pointless'&&chance(.8)){sayK(side,'pointless');said=true}
@@ -2604,7 +2799,7 @@ $('newg').onclick=playNow;
  tb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='play')return;close();showTab(b.dataset.go);window.scrollTo(0,0)});
  $('shNew').onclick=()=>{close();playNow()};$('shFlip').onclick=()=>{close();$('flipb').click()};$('shFs').onclick=()=>{close();$('fsBtn').click()};
  $('shDraw').onclick=()=>{close();$('drawb').click()};$('shAn').onclick=()=>{close();const t=document.querySelector('.tab[data-t="analysis"]');if(t)t.click()};
- $('hintBtn').onclick=async()=>{const g=game,b=$('hintBtn');if(!g||g.over||g.idle||thinking||g.human=='both'||g.human=='bots'||isBot(g.s.turn)||view!=null||!(g.v=='std'||g.v=='960')||g.fog||g.ill)return;
+ $('hintBtn').onclick=async()=>{const g=game,b=$('hintBtn');if(coachOn()){coachAdvice();return}if(!g||g.over||g.idle||thinking||g.human=='both'||g.human=='bots'||isBot(g.s.turn)||view!=null||!(g.v=='std'||g.v=='960')||g.fog||g.ill)return;
   b.disabled=true;try{const r=await evalPos(g.s,500),m=r&&r.best;if(g===game&&m&&!g.over&&g.s.turn==g.human){marks=[{f:m.f,t:m.t,c:'#81b64c'}];drawMarks()}}catch(e){}b.disabled=false};
  $('mvPrev').onclick=()=>{if(game&&game.over)goView((view==null?game.hist.length:view)-1);else $('moves').scrollLeft-=140};
  $('mvNext').onclick=()=>{if(game&&game.over)goView((view==null?game.hist.length:view)+1);else $('moves').scrollLeft+=140};
@@ -2628,7 +2823,7 @@ let SEL={tab:'eng',char:0,as:'w',vs:{mode:'bots',w:'e',b:'e'}};
 try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o){SEL.tab='eng';if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
 const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.tab=='vs'?'char':SEL.tab,char:SEL.char,as:SEL.as,vs:SEL.vs}))}catch(e){}};
-function chatOn(c){const p=game&&game.persona&&game.persona[c];return !!(p&&p.chat)}
+function chatOn(c){const p=game&&game.persona&&game.persona[c];return !!(p&&p.chat)&&!coachOn()}
 function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
 function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
  if(SEL.tab=='evil'){const bs=mode=='w'?'b':'w';pe[bs]=EVIL;el={w:EVIL.e,b:EVIL.e}}
@@ -4041,7 +4236,7 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
-const CHANGELOG=[["Dec 27, 2026", ["Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
+const CHANGELOG=[["Dec 27, 2026", ["Coach mode (Bots page > Options, or Play options): the Engine or Evil Levy becomes your coach. It plays against you and explains every move in detail using Stockfish. Blunders and stalemates are stopped with the reason so you can try again.","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
 "Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
 function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
 /* what's new: shown once when a newer changelog entry appears (never on a first visit) */
@@ -5978,7 +6173,7 @@ const botsPage=(kind)=>{
   '<div id="bpVbox">'+['w','b'].map(c=>'<div class="bp-card"><div class="bp-row"><span>'+(c=='w'?'White':'Black')+'</span><span class="bp-vr"><span class="bp-vav" id="bpV'+c+'a"></span><select id="bpV'+c+'">'+opts+'</select></span></div><div class="bp-row" id="bpV'+c+'r"><span>Engine Elo</span><input type="number" id="bpV'+c+'n" min="100" max="3200"></div></div>').join('')+'</div>'+
   '<div class="small bp-hint" id="bpVh"></div></div>':'')+
  '</div>'+others+'</div>'+
- '<div class="bp-bar"><div class="bp-op" id="bpOp" hidden><h4>Time control</h4><div class="bp-chips" id="bpTc">'+TCL.map(t=>'<button type="button" data-tc="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><h4>Variant</h4><select id="bpVar">'+VAR.map(v=>'<option value="'+v[0]+'">'+v[1]+'</option>').join('')+'</select></div>'+
+ '<div class="bp-bar"><div class="bp-op" id="bpOp" hidden><h4>Time control</h4><div class="bp-chips" id="bpTc">'+TCL.map(t=>'<button type="button" data-tc="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><h4>Variant</h4><select id="bpVar">'+VAR.map(v=>'<option value="'+v[0]+'">'+v[1]+'</option>').join('')+'</select><h4>Coach</h4><label class="chk2"><input type="checkbox" id="bpCoach"> Coach mode: explains every move and stops blunders</label></div>'+
   '<div class="bp-r1"><button type="button" class="bp-ob" id="bpOb">'+clk+'<span id="bpOt">Options</span>'+chev+'</button><span class="bp-sd" id="bpSd"><button type="button" data-s="w" aria-label="Play as White">'+king('w')+'</button><button type="button" data-s="r" aria-label="Random side"><b>?</b></button><button type="button" data-s="b" aria-label="Play as Black">'+king('b')+'</button></span></div>'+
   '<button type="button" class="bp-play" id="bpGo">Play</button></div></div>';
  const paint=()=>{
@@ -5999,6 +6194,7 @@ const botsPage=(kind)=>{
   for(const c of['w','b']){g('bpV'+c).onchange=e=>{SEL.vs[c]=e.target.value==='e'?'e':+e.target.value;syncSel();paint()};g('bpV'+c+'n').onchange=e=>setE(c,e.target.value)}}
  g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
  g('bpOb').onclick=()=>{const o=g('bpOp');o.hidden=!o.hidden;g('bpOb').classList.toggle('open',!o.hidden)};
+ {const cm=document.getElementById('coachMode');g('bpCoach').checked=!!(cm&&cm.checked);g('bpCoach').onchange=()=>{cm.checked=g('bpCoach').checked;cm.onchange()}}
  g('bpTc').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;const t=document.querySelector('#tcg [data-tc="'+b.dataset.tc+'"]');if(t)t.click();paint()};
  g('bpVar').onchange=e=>{const v=g('variant');v.value=e.target.value;v.dispatchEvent(new Event('change'));paint()};
  {const og=g('bpOg'),eng=g('bpEng'),note=g('bpNote'),h1=box.querySelector('.bp-top h1');
