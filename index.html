@@ -1503,7 +1503,7 @@ const pos=i=>{const k=flip?63-i:i;return[k&7,k>>3]};
 /* ---------- Stockfish 16.1 (WebAssembly, single thread, files in /sf). The built-in engine is the fallback whenever it is missing or still loading. ---------- */
 const SF={state:'off',hasElo:true,eMin:1320,eMax:3190,w:null,p:null,chain:Promise.resolve(),st:{name:'',loadMs:0,n:{bot:0,an:0,test:0},fb:{bot:0,an:0},last:null,lastFb:null,t0:0}};
 const sfFb=(kind,s,why)=>{const k=kind=='an'?'an':'bot';SF.st.fb[k]++;SF.st.lastFb={kind:k,at:Date.now(),why:why||(!sfOK(s)?(game&&game.v!='std'?'variant: '+game.v:game&&game.fog?'fog of war':game&&game.ill?'illegal-moves mode':'custom pieces'):'Stockfish '+SF.state)}};
-window.SFDebug=()=>({state:SF.state,worker:!!SF.w,...SF.st});
+window.SFDebug=()=>({state:SF.state,worker:!!SF.w,workers:(SF.ws||[]).length,...SF.st});
 window.SFTest=async()=>{if(!await sfReady(15000))return null;const r=await sfGo('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',{movetime:600,mpv:1,kind:'test'});return r?SF.st.last:null};
 const sfOK=s=>std_only(s)&&(!game||(game.v=='std'&&!game.fog&&!game.ill));
 const useSF=()=>SF.state=='ok';
@@ -1518,14 +1518,22 @@ function sfEnsure(){
   w.onmessage=ev=>{const l=String(ev.data);
    if(l.startsWith('id name '))SF.st.name=l.slice(8);
    if(step==0&&l.startsWith('uciok')){step=1;w.postMessage('setoption name Hash value 32');w.postMessage('isready')}
-   else if(step==1&&l.startsWith('readyok')){step=2;clearTimeout(to);SF.w=w;SF.state='ok';SF.st.loadMs=Math.round(performance.now()-SF.st.t0);w.onmessage=null;sfTag();res(true)}};
+   else if(step==1&&l.startsWith('readyok')){step=2;clearTimeout(to);SF.w=w;SF.ws=[{w,chain:Promise.resolve(),pend:0}];SF.state='ok';SF.st.loadMs=Math.round(performance.now()-SF.st.t0);w.onmessage=null;sfTag();res(true)}};
   w.postMessage('uci')});
  return SF.p}
 const sfReady=async ms=>{if(SF.state=='ok')return true;if(SF.state=='bad')return false;await Promise.race([sfEnsure(),new Promise(r=>setTimeout(r,ms))]);return SF.state=='ok'};
 /* one search at a time: {skill,limit(Elo, 0 = full strength),depth,movetime,mpv} -> {best,cp,mate,sc:[,line1,line2]} */
+function sfMake(hash){return new Promise(res=>{let w;try{w=new Worker('sf/stockfish.js')}catch(e){res(null);return}
+ const to=setTimeout(()=>{try{w.terminate()}catch(e){}res(null)},40000);let step=0;w.onerror=()=>{clearTimeout(to);res(null)};
+ w.onmessage=ev=>{const l=String(ev.data);if(step==0&&l.startsWith('uciok')){step=1;w.postMessage('setoption name Hash value '+hash);w.postMessage('isready')}
+  else if(step==1&&l.startsWith('readyok')){clearTimeout(to);w.onmessage=null;res({w,chain:Promise.resolve(),pend:0})}};w.postMessage('uci')})}
+/* extra engine workers for analysis: positions are searched in parallel, one per CPU core (bots keep using the first worker) */
+async function sfPool(k){if(!await sfReady(40000))return 0;const need=k-SF.ws.length;if(need>0){const a=await Promise.all(Array.from({length:need},()=>sfMake(16)));for(const W of a)if(W)SF.ws.push(W)}return SF.ws.length}
+const sfPick=o=>{const a=SF.ws||[];if(!a.length)return null;return o.kind=='an'?a.reduce((x,y)=>y.pend<x.pend?y:x):a[0]};
 function sfGo(fenStr,o){
+ const W=sfPick(o);if(!W)return Promise.resolve(null);
  const run=()=>new Promise(res=>{
-  const w=SF.w;if(!w){res(null);return}
+  const w=W.w;
   const sc=[],T=Math.max(30,o.movetime||800),t0=performance.now();let done=false,inf={};
   const fin=r=>{if(done)return;done=true;clearTimeout(to);w.onmessage=null;res(r)};
   const to=setTimeout(()=>{try{w.postMessage('stop')}catch(e){}setTimeout(()=>fin(null),1500)},T+8000);
@@ -1540,7 +1548,7 @@ function sfGo(fenStr,o){
   else w.postMessage('setoption name Skill Level value '+(o.skill==null?20:o.skill));
   w.postMessage('position fen '+fenStr);
   w.postMessage('go '+(o.depth>0?'depth '+o.depth+' ':'')+'movetime '+T)});
- const p=SF.chain.then(run,run);SF.chain=p.catch(()=>{});return p}
+ W.pend++;const p=W.chain.then(run,run);W.chain=p.catch(()=>{});p.then(()=>W.pend--,()=>W.pend--);return p}
 function engUI(){sfTag()}
 function eloParams(elo,cap){
  if(SF.hasElo)return{skill:20,limit:elo>SF.eMax?0:Math.max(SF.eMin,elo),depth:0,movetime:Math.max(80,Math.min(cap,elo<1800?400:elo<2400?800:1500))};
@@ -1924,9 +1932,9 @@ function fbEval(s,ms,T){dl=Date.now()+T;order(ms,s);let res=null;
  for(let d=1;d<=(T>=5000?10:T>=2000?8:6);d++){const sc=[];try{let bst=-1e9;for(const m of ms){const ch=apply(s,m),rm=legal(ch);let v;if(!rm.length)v=inCheck(ch,ch.turn)?1e6:0;else if(!sc.length)v=-nega(ch,d-1,-1e9,1e9);else v=-nega(ch,d-1,-1e9,-(bst-300));sc.push([v,m]);if(v>bst)bst=v}}catch(e){break}
   sc.sort((a,b)=>b[0]-a[0]);res=sc;ms=sc.map(x=>x[1]);if(sc[0][0]>=1e6)break}
  return res}
-async function evalPos(s,Tov){const ms=legal(s);if(!ms.length){const cp=inCheck(s,s.turn)?-10000:0;return{cp:s.turn=='w'?cp:-cp,best:null}}
+async function evalPos(s,Tov,qd){const ms=legal(s);if(!ms.length){const cp=inCheck(s,s.turn)?-10000:0;return{cp:s.turn=='w'?cp:-cp,best:null}}
  const T=Tov||AN_T[$('anQ').value]||800;let cps=null,best=null,second=null,all=null,sf=false;
- if(sfOK(s)&&await sfReady(6000)){const q=$('anQ').value,r=await sfGo(fen(s),Tov?{movetime:T,mpv:2,kind:'an'}:{depth:AN_D[q]||13,movetime:AN_C[q]||6000,mpv:2,kind:'an'});
+ if(sfOK(s)&&await sfReady(6000)){const q=$('anQ').value,r=await sfGo(fen(s),Tov?{movetime:T,mpv:2,kind:'an'}:{depth:qd||(ms.length==1?6:AN_D[q]||13),movetime:qd?1500:ms.length==1?800:AN_C[q]||6000,mpv:2,kind:'an'});
   if(r&&r.best){sf=true;cps=scoreCp(r);best=fromUci(s,r.best,ms);if(r.sc[2])second=(s.turn=='w'?1:-1)*scoreCp(r.sc[2])}}
  if(cps==null){sfFb('an',s);const sc=fbEval(s,ms.slice(),T);if(sc){cps=sc[0][0];best=sc[0][1];if(sc[1])second=(s.turn=='w'?1:-1)*sc[1][0];all=sc.map(x=>[s.turn=='w'?x[0]:-x[0],x[1]])}else cps=0}
  return{cp:s.turn=='w'?cps:-cps,best,second,all,sf}}
@@ -2080,7 +2088,11 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
  anBusy=true;an=null;clearFx();sacBudget=10;const n=game.hist.length,P=[];for(let i=0;i<=n;i++)P.push(posAt(i));
  $('anHint').hidden=true;$('anOut').hidden=true;$('anProg').hidden=false;$('anBtn').disabled=true;render();
  if(sfOK(P[0]))await sfReady(40000); /* never mix two engines inside one analysis */
- const out=[];for(let i=0;i<=n;i++){out.push(await evalPos(P[i]));$('anProg').firstChild.style.width=(i+1)/(n+1)*100+'%';await new Promise(r=>setTimeout(r,0))}
+ const out=new Array(n+1);
+ {let bkN=0;if(posKey(P[0])==posKey(newState(std(),'w'))){const B=bookSet(),sq=[];for(let i=0;i<n;i++){sq.push(uci(game.hist[i].mv));if(B.has(sq.join(' ')))bkN=i+1;else break}}
+  const pw=sfOK(P[0])&&SF.state=='ok'?await sfPool(Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1))):0;
+  if(pw>0){let done=0;await Promise.all(P.map((p,i)=>evalPos(p,0,i<=bkN?8:0).then(r=>{out[i]=r;done++;$('anProg').firstChild.style.width=done/(n+1)*100+'%'})))}
+  else for(let i=0;i<=n;i++){out[i]=await evalPos(P[i]);$('anProg').firstChild.style.width=(i+1)/(n+1)*100+'%';await new Promise(r=>setTimeout(r,0))}}
  const wpa=out.map(o=>wp(o.cp)),ws=Math.max(2,Math.min(8,Math.floor(n/10))),vw=[];
  for(let i=0;i<n;i++){const a=Math.max(0,Math.min(wpa.length-ws,i-Math.floor(ws/2))),w=wpa.slice(a,a+ws),m=w.reduce((x,y)=>x+y,0)/w.length,sd=Math.sqrt(w.reduce((x,y)=>x+(y-m)*(y-m),0)/w.length);vw.push(Math.max(.5,Math.min(12,sd)))}
  const cls=[],losses=[],accs={w:[],b:[]},cnt={};for(const k in CLS)cnt[k]={w:0,b:0};
