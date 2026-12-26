@@ -49,7 +49,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .sq.last::before,.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,255,50,.5);animation:fade .25s}
 .pmode .sq::before,.pmode .sq::after{animation:none!important;transition:none!important}.pmode .pe{transition:none!important;animation:none!important}
 .sq.pre::before{content:"";position:absolute;inset:0;background:rgba(214,64,52,.55)}
-.sq.chk{background-image:radial-gradient(circle,rgba(255,0,0,.95) 0,rgba(231,0,0,.65) 25%,rgba(169,0,0,0) 89%)}
+.sq.chk{background-image:linear-gradient(rgba(232,32,32,.92),rgba(232,32,32,.92))}
+@keyframes kwob{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+.cwob .pp,.cwob>svg,.cwob>img{animation:kwob .42s ease-in-out infinite;transform-origin:50% 92%}
 .sq.mv::after{content:"";position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:50%;background:rgba(0,0,0,.14);pointer-events:none}
 .sq.cap::after{content:"";position:absolute;inset:0;border-radius:50%;border:calc(var(--bs)/8*.09) solid rgba(0,0,0,.14);pointer-events:none}
 .sq.mv:hover{box-shadow:inset 0 0 0 calc(var(--bs)/8*.06) rgba(255,255,255,.65)}
@@ -2065,7 +2067,7 @@ function paint(){const play=tab!='setup',S=view==null?game.s:posAt(view),tg={};
  const kc=play&&inCheck(S,S.turn)?S.b.indexOf(S.turn+'K'):-1;
  for(let i=0;i<64;i++){const e=sqEls[i],c=e.classList;
   c.toggle('last',play&&!!last&&(last[0]==i||last[1]==i));c.toggle('sel',play&&sel==i);c.toggle('pre',play&&ps.has(i));
-  c.toggle('mv',tg[i]==1);c.toggle('cap',tg[i]==2);c.toggle('chk',kc==i);const o=e.querySelector('.mk');if(o)o.remove()}
+  c.toggle('mv',tg[i]==1);c.toggle('cap',tg[i]==2);c.toggle('chk',kc==i);{const pe=els[i];if(pe)pe.classList.toggle('cwob',kc==i)}const o=e.querySelector('.mk');if(o)o.remove()}
  const ar=[];
  const vk=view==null?game.hist.length:view;
  if(an&&game.over&&vk>0&&an.cls.length==game.hist.length&&tab!='setup'){const k=an.cls[vk-1],mv=game.hist[vk-1].mv;
