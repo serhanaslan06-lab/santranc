@@ -1804,11 +1804,10 @@ function checkFx(ns,delay){if(FOG||!inCheck(ns,ns.turn))return;const k=ns.b.inde
  setTimeout(()=>{if(g!==game||g.hist.length!=n)return;const q=sqEls[k],e=els[k];if(q){q.classList.add('chk','flash');setTimeout(()=>q.classList.remove('flash'),1200)}
   if(e){e.classList.add('wob');setTimeout(()=>e.classList.remove('wob'),900)}sfx&&0},delay)}
 function doMove(m,instant,ms){const s=game.s,mover=s.turn;
- if(game.puzzle&&game.puzzle.free&&!game.puzzle.rev&&mover=='w'){const g0=game;setTimeout(()=>{if(g0===game&&!g0.over)pzEngineReply(g0)},700)}
- if(game.puzzle&&!game.puzzle.rev&&!game.puzzle.free&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;if(!P.failed)P.left--;
+ if(game.puzzle&&!game.puzzle.rev&&!game.over&&mover=='w'){const P=game.puzzle,e=$('pzMsg'),s2=apply(s,m),mt=inCheck(s2,'b')&&!legal(s2).length,g=game;if(!P.failed)P.left--;
   if(mt){e.className='pzm ok';e.textContent='Checkmate! Puzzle solved';try{if(window.SX&&SX.puzzleSolved)SX.puzzleSolved(P)}catch(x){}}
   else if(P.failed||P.left<=0){P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
-   setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, keep playing or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
+   setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
  let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
@@ -1967,10 +1966,10 @@ function overlay(){const o=$('over');
  if(!o.hidden&&o.dataset.k==game.hist.length)return;
  const w=game.over.w,cn=w=='w'?'White':'Black',title=game.over.x?'Game ended':!w?'Draw':(game.human=='both'?cn+' Won':game.human=='bots'?cn+' Bot Won':(w==game.human?'You Won!':'You Lost'));
  o.dataset.k=game.hist.length;
- o.innerHTML=`<div class="ocard"><button class="x" data-a="x">✕</button><div class="ot">${title}</div><div class="os">${esc(game.over.t+' '+game.over.s)}</div><div class="btns"><button class="btn" data-a="new">${game.puzzle?'Next puzzle':'Play'}</button>${game.puzzle?'<button class="btn g" data-a="retry">Retry</button>'+(game.over.puz?'<button class="btn g" data-a="keep">Keep playing</button>':''):'<button class="btn g" data-a="an">Analyze</button>'}</div></div>`;
+ o.innerHTML=`<div class="ocard"><button class="x" data-a="x">✕</button><div class="ot">${title}</div><div class="os">${esc(game.over.t+' '+game.over.s)}</div><div class="btns"><button class="btn" data-a="new">${game.puzzle?'Next puzzle':'Play'}</button>${game.puzzle?'<button class="btn g" data-a="retry">Retry</button>':'<button class="btn g" data-a="an">Analyze</button>'}</div></div>`;
  o.hidden=false}
 $('ovEye').onclick=()=>{if(!game||!game.over)return;game.dismissed=!game.dismissed;boardEl.classList.add('ovre');overlay();render()};
-$('over').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a=='retry')pzRetry();else if(a.dataset.a=='keep'){const P=game.puzzle;if(P){P.free=true;P.failed=false;game.over=null;$('over').hidden=true;clearFx();checkEnd();sel=null;$('pzMsg').className='pzm';$('pzMsg').textContent='Free play – you are White, Black answers with its best move';render()}}else if(a.dataset.a=='new'){if(game.puzzle)startPuzzle();else playNow()}else if(a.dataset.a=='an'){let r=null;try{r=window.SX&&SX.Games&&SX.Games.captureNow&&SX.Games.captureNow()}catch(e){}location.hash='#/analysis'+(r?'/'+r.id:'')}else{game.dismissed=true;overlay()}};
+$('over').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a=='retry')pzRetry();else if(a.dataset.a=='new'){if(game.puzzle)startPuzzle();else playNow()}else if(a.dataset.a=='an'){let r=null;try{r=window.SX&&SX.Games&&SX.Games.captureNow&&SX.Games.captureNow()}catch(e){}location.hash='#/analysis'+(r?'/'+r.id:'')}else{game.dismissed=true;overlay()}};
 /* ---------- input ---------- */
 const boardEl=$('board');let drag=null;
 function sqAt(e){const r=boardEl.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);
@@ -2692,7 +2691,7 @@ async function pzEngineReply(g){const P=g.puzzle,rl=legal(g.s);if(!rl.length||g.
 function pzTake(){const g=game,P=g&&g.puzzle;if(!P||!P.b||pzLoad||P.auto||!g.hist.length)return;
  let n=0;while(g.hist.length&&n<2){const h=g.hist.pop();g.s=h.s;n++;if(h.col=='w')break}
  while(g.hist.length&&g.s.turn!='w'){g.s=g.hist.pop().s}
- P.free=false;P.failed=false;P.left=P.n-g.hist.filter(h=>h.col=='w').length;g.over=null;g.mem={};const l=g.hist[g.hist.length-1];g.last=l?[l.mv.f,l.mv.t]:null;
+ P.failed=false;P.left=P.n-g.hist.filter(h=>h.col=='w').length;g.over=null;g.mem={};const l=g.hist[g.hist.length-1];g.last=l?[l.mv.f,l.mv.t]:null;
  try{P.sols=pzSols(g.s,P.left)}catch(e){}
  $('over').hidden=true;$('over').dataset.k='';sel=null;clearFx();syncPieces(g.s.b);$('pzMsg').className='pzm';$('pzMsg').textContent='White to move: '+P.left+' move'+(P.left>1?'s':'')+' left to mate';render()}
 $('pzUndo').onclick=pzTake;
