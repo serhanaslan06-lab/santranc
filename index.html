@@ -4620,8 +4620,10 @@ window.SX={reportDialog:reportDialog,t:t,toast:toast,esc:esc,$:$,$$:$$,Auth:Auth
 try{if(typeof NEO!=='undefined'&&NEO.wP){document.documentElement.style.setProperty('--pawn','url("'+NEO.wP+'")');
  let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=NEO.wP}}catch(e){}
 
-/* tell the person when a new version has loaded, so it is clear they are running the latest code */
-try{const BUILD='2026-12-27-c',old=localStorage.getItem('cp_build');if(old!==BUILD){localStorage.setItem('cp_build',BUILD);if(old)setTimeout(()=>{try{window.SX&&SX.toast&&SX.toast('ChessPuzzles updated to the latest version')}catch(e){}},2500)}}catch(e){}
+/* build badge: shown for 12s on every load so it is obvious which version is running */
+try{const b=document.createElement('div');b.id='buildTag';b.textContent='Version 2026-12-27 c (loaded)';
+ b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;padding:6px 10px;border-radius:10px;font:600 12px system-ui,sans-serif;background:var(--box2c,#222);color:var(--green,#fff);border:1px solid rgba(var(--accrgb,128,128,128),.6);pointer-events:none;transition:opacity .5s';
+ document.body.appendChild(b);setTimeout(()=>{b.style.opacity='0'},12000);setTimeout(()=>b.remove(),12600)}catch(e){}
 /* ---------- start ---------- */
 applyTheme();applyI18n();applyGameToggles();
 ['snd','chat'].forEach(id=>{const el=$('#'+id);if(el)el.addEventListener('change',()=>{prefs[id==='snd'?'sound':'chat']=el.checked;savePrefs()})});
