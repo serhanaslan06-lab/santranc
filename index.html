@@ -246,7 +246,7 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 @media(max-width:420px){.bp-hav{width:104px;height:104px}.bp-bub{font-size:15px;margin-bottom:26px}.bp-top h1{font-size:22px}.bp-sd button{width:50px}.bp-k{width:36px;height:36px}}
 
 /* mobile board layout */
-#mvStrip,.sh-h,.sh-acts,#optBack{display:none}.pf-ic,.mv-ic{display:none}#optBtn,#hintBtn{display:none}
+#mvStrip,.sh-h,.sh-acts,#optBack,#shTabs{display:none}.pf-ic,.mv-ic{display:none}#optBtn,#hintBtn{display:none}
 @media(max-width:980px) and (not ((orientation:landscape) and (max-height:520px))){
 body[data-gt=play]:not(.fs):not(.pzmode) #app{padding:4px 6px calc(96px + env(safe-area-inset-bottom));--bs:calc(100vw - 12px);overflow-y:auto}
 body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero{margin-top:0}
@@ -288,6 +288,9 @@ body.opts[data-gt=play]:not(.fs) #t-play{transform:none;visibility:visible;trans
 body[data-gt=play]:not(.fs) #optBack{display:block;position:fixed;inset:0;z-index:80;background:transparent;opacity:0;pointer-events:none;transition:opacity .45s ease-out}
 body.opts[data-gt=play]:not(.fs) #optBack{opacity:1;pointer-events:auto}
 body[data-gt=play]:not(.fs) #t-play .sh-h{display:flex;align-items:center;justify-content:space-between;font-size:19px;margin-bottom:2px}
+body[data-gt=play]:not(.fs) #t-play #shTabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:var(--box2c,#21201d)}
+body[data-gt=play]:not(.fs) #t-play #shTabs button{flex:1;border:0;border-radius:9px;padding:10px 4px;font:inherit;font-weight:800;font-size:14px;background:none;color:#a8a6a3;cursor:pointer}
+body[data-gt=play]:not(.fs) #t-play #shTabs button.on{background:rgba(var(--accrgb,129,182,76),.22);color:var(--acc3,#a6d86a);box-shadow:inset 0 -3px 0 var(--green,#81b64c)}
 body[data-gt=play]:not(.fs) #t-play .sh-h button{background:none;border:0;color:#a8a6a3;padding:4px;cursor:pointer}
 body[data-gt=play]:not(.fs) #t-play .sh-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 body[data-gt=play]:not(.fs) #t-play .sh-acts button{display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:10px;border:0;background:var(--btnc,#3c3a37);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-align:left}
@@ -854,6 +857,7 @@ html{--bgblur:24px}
 html.bgimg .sx-card,html.bgimg .sx-form,html.bgimg .hm-big,html.bgimg .hm-who,html.bgimg .hm-gl,html.bgimg .hm-bot,html.bgimg .pzl,html.bgimg .sx-tabs,html.bgimg .bp-card,html.bgimg .bp-ob,html.bgimg .sx-d,html.bgimg .sx-note-item,html.bgimg .btn.g,html.bgimg .sx-btn.g,html.bgimg .lk-btn,html.bgimg .moves,html.bgimg #panel,html.bgimg #status,html.bgimg .clk,html.bgimg #idleov,html.bgimg .an-paste,html.bgimg .tabs,html.bgimg input,html.bgimg select,html.bgimg textarea,html.bgimg .btn,html.bgimg .sx-btn,html.bgimg .sx-nl,html.bgimg .sx-sel,html.bgimg .say,html.bgimg .bp-top,html.bgimg .hm-hb,html.bgimg .hm-st,html.bgimg .an-bar,html.bgimg .an-run,html.bgimg .cls,html.bgimg .acc>div{-webkit-backdrop-filter:blur(var(--bgblur)) saturate(1.25);backdrop-filter:blur(var(--bgblur)) saturate(1.25)}
 /* frosted halo behind loose text: the home hero gets a blurred, tinted layer whose edges fade out smoothly; headings and player bars get a soft rounded frosted pill */
 html.bgimg .hm-big.d,html.bgimg .hm-gl:not(.p){border-bottom-color:rgba(255,255,255,.16)}
+@media(max-width:980px){html.bgimg #panel,html.bgimg #app{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 html.bgimg .sx-gl{-webkit-backdrop-filter:blur(var(--bgblur)) saturate(1.25);backdrop-filter:blur(var(--bgblur)) saturate(1.25)}
 html.bgimg .hm-hero{position:relative}
 html.bgimg .hm-hero>*,html.bgimg .hm-hc>*{position:relative}
@@ -2522,11 +2526,13 @@ $('newg').onclick=playNow;
  $('mvPrev').innerHTML=svg('chev','mv-ic');$('mvNext').innerHTML=svg('chev2','mv-ic');
  const sh=document.createElement('div');sh.className='sh-h';sh.innerHTML='<b>Options</b><button type="button" id="shX" aria-label="Close">'+svg('x','mv-ic')+'</button>';
  const ac=document.createElement('div');ac.className='sh-acts';ac.innerHTML=[['shNew','play','New game'],['shFlip','flip','Flip board'],['shFs','fs','Full screen'],['shDraw','draw','Offer draw'],['shAn','an','Analyze game']].map(a=>'<button type="button" id="'+a[0]+'">'+svg(a[1])+'<span>'+a[2]+'</span></button>').join('');
- const tp=$('t-play');tp.prepend(ac);tp.prepend(sh);
+ const tb=document.createElement('div');tb.id='shTabs';tb.innerHTML='<button type="button" class="on" data-go="play">Play</button><button type="button" data-go="setup">Setup</button><button type="button" data-go="pieces">Pieces</button>';
+ const tp=$('t-play');tp.prepend(ac);tp.prepend(tb);tp.prepend(sh);
  const bk=document.createElement('div');bk.id='optBack';document.body.appendChild(bk);
  const close=()=>document.body.classList.remove('opts');
  $('optBtn').onclick=()=>document.body.classList.toggle('opts');bk.onclick=close;$('shX').onclick=close;
  document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});window.addEventListener('hashchange',close);
+ tb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='play')return;close();showTab(b.dataset.go);window.scrollTo(0,0)});
  $('shNew').onclick=()=>{close();playNow()};$('shFlip').onclick=()=>{close();$('flipb').click()};$('shFs').onclick=()=>{close();$('fsBtn').click()};
  $('shDraw').onclick=()=>{close();$('drawb').click()};$('shAn').onclick=()=>{close();const t=document.querySelector('.tab[data-t="analysis"]');if(t)t.click()};
  $('hintBtn').onclick=async()=>{const g=game,b=$('hintBtn');if(!g||g.over||g.idle||thinking||g.human=='both'||g.human=='bots'||isBot(g.s.turn)||view!=null||!(g.v=='std'||g.v=='960')||g.fog||g.ill)return;
@@ -3485,7 +3491,7 @@ try{matchMedia('(hover:none) and (pointer:coarse),(max-width:600px)').addEventLi
 const GL={q:new Set(),t:0,re:/rgba?\(([^)]+)\)/};
 function glScan(root){const H=document.documentElement;if(!H.classList.contains('bgimg')||!root||root.nodeType!==1)return;
  const list=[root];root.querySelectorAll('*').forEach(e=>list.push(e));
- for(const e of list){if(e.classList.contains('sx-gl')||e.id==='sxBgV'||e.id==='sxBgL'||e.id==='sxLoad'||e.closest('#board,#pcs,#dragp,.pbox,#promo'))continue;
+ for(const e of list){if(e.classList.contains('sx-gl')||e.id==='sxBgV'||e.id==='sxBgL'||e.id==='sxLoad'||e.closest('#board,#pcs,#dragp,.pbox,#promo')||e.querySelector('#playfoot,#t-play,#msdDock'))continue;
   const c=getComputedStyle(e);if(c.display==='none')continue;const m=GL.re.exec(c.backgroundColor);if(!m)continue;const p=m[1].split(','),al=p.length>3?parseFloat(p[3]):1;
   if(!(al>.04&&al<.97)||c.backdropFilter!=='none')continue;
   const r=e.getBoundingClientRect();if(r.width<28||r.height<18||(r.width>innerWidth*.7&&r.height>innerHeight*.7))continue;
