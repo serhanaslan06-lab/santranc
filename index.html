@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .capt .pp{display:inline-block;width:20px;height:20px;margin-right:-8px}.capt .adv{margin-left:12px}
 .clk{margin-left:auto;min-width:96px;text-align:right;background:var(--box2c,#21201d);color:#989795;font:700 22px/1 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:5px;transition:background .15s,color .15s}
 .clk.on{background:#fff;color:#262421}.clk.low{background:#c33a2f;color:#fff}.clk.low.on{animation:pulse 1s infinite}
+@media(min-width:981px){.bar.hero .nm{flex:none}.bar.hero .say{position:relative;right:auto;top:auto;transform:scale(.94);transform-origin:left center;margin-left:16px;flex:0 1 auto;transition:opacity .28s ease,transform .28s ease}.bar.hero .say.on{transform:none}.bar.hero .say:not(.on){display:none}.bar.hero .say::before{left:-6px;top:50%}}
 .bar.hero .say{font-size:19px;font-weight:700;line-height:1.3;max-width:max(240px,calc(var(--bs) - 250px));padding:11px 16px;border-radius:16px}
 .say{position:absolute;right:112px;top:50%;max-width:max(140px,calc(var(--bs) - 380px));transform:translateY(-50%) scale(.92);transform-origin:right center;background:#fff;color:#262421;padding:7px 12px;border-radius:14px;font-weight:600;font-size:13px;line-height:1.25;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:5}
 .say::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#fff}
@@ -191,7 +192,7 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 .pz .bar{display:none!important}
 .av.pa>img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
 .av.pa,.av.pa.bot,.av.pa.think,.av.pa.talk{animation:none!important}
-@media(min-width:981px){body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero{height:76px}body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero .av{width:68px;height:68px}body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero .say{right:132px}}
+@media(min-width:981px){body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero{height:76px}body[data-gt=play]:not(.fs):not(.pzmode) #topbar.hero .av{width:68px;height:68px}}
 .av{position:relative}.av.pa{background:none!important;overflow:visible;padding:0;font-size:0}.av.pa>svg{width:100%;height:100%;border-radius:6px;display:block}
 .av .mb{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:12px;line-height:1;background:#262421;border-radius:50%;padding:2px;width:18px;height:18px;display:grid;place-items:center}.av .mb svg{width:14px;height:14px}
 .bp{max-width:560px;margin:0 auto;padding:8px 16px 190px}
@@ -1740,9 +1741,8 @@ function hideSay(c,force){clearTimeout(sayT[c]);clearInterval(sayI[c]);const bar
  b.classList.remove('on')}
 function hideAllSay(){hideSay('w',1);hideSay('b',1);lastSay.w=lastSay.b='';for(const id of['topbar','botbar']){$(id).querySelector('.say').classList.remove('on');$(id).querySelector('.av').classList.remove('talk')}}
 function say(c,text){if(!chatOn(c))return;lastSay[c]=text;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
- clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.remove('dots');b.classList.add('on');b.textContent='';let i=0;av.classList.add('talk');
- sayI[c]=setInterval(()=>{b.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(sayI[c]);av.classList.remove('talk')}},22);
- sayT[c]=setTimeout(()=>hideSay(c),4200+text.length*22)}
+ clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.remove('dots');b.textContent=text;void b.offsetWidth;b.classList.add('on');
+ sayT[c]=setTimeout(()=>hideSay(c),4200+text.length*40)}
 function dots(c){if(!chatOn(c))return;const b=barOf(c).querySelector('.say');clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.add('on','dots');b.innerHTML='<i></i><i></i><i></i>'}
 function mood(c,e,ms){moods[c]=e;refreshBars();clearTimeout(mT[c]);if(ms)mT[c]=setTimeout(()=>{moods[c]=null;refreshBars()},ms)}
 function sayK(c,k){if(!chatOn(c))return;say(c,pick(linesFor(c,k)));mood(c,MOOD[k],3800)}
