@@ -34,6 +34,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .bar.hero .say.on:not(.dots){transform-origin:left center;animation:sayPop .38s cubic-bezier(.2,.9,.3,1) both}
 .bar.hero .say .sw{display:inline-block;animation:sayWord .3s ease-out both}
 .bar.hero .say{font-size:19px;font-weight:700;line-height:1.3;max-width:max(240px,calc(var(--bs) - 250px));padding:11px 16px;border-radius:16px}
+.say,.say *{text-shadow:none!important}
 .say{position:absolute;right:112px;top:50%;max-width:max(140px,calc(var(--bs) - 380px));transform:translateY(-50%) scale(.92);transform-origin:right center;background:#fff;color:#262421;padding:7px 12px;border-radius:14px;font-weight:600;font-size:13px;line-height:1.25;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:5}
 .say::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#fff}
 .say.on{opacity:1;transform:translateY(-50%)}
@@ -1744,7 +1745,8 @@ function hideSay(c,force){clearTimeout(sayT[c]);clearInterval(sayI[c]);const bar
  if(!force&&game&&game.persona&&game.persona[c]&&NEWLAY()){if(b.classList.contains('dots')){b.classList.remove('dots');if(lastSay[c])b.textContent=lastSay[c];else b.classList.remove('on')}return}
  b.classList.remove('on')}
 function hideAllSay(){hideSay('w',1);hideSay('b',1);lastSay.w=lastSay.b='';for(const id of['topbar','botbar']){$(id).querySelector('.say').classList.remove('on');$(id).querySelector('.av').classList.remove('talk')}}
-function say(c,text){if(!chatOn(c))return;lastSay[c]=text;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
+let evDelayAt=0;
+function say(c,text){if(!chatOn(c))return;text=String(text);if(text.endsWith('§')){text=text.slice(0,-1);evDelayAt=Date.now()}lastSay[c]=text;const bar=barOf(c),b=bar.querySelector('.say'),av=bar.querySelector('.av');
  clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.remove('dots','on');const ws=String(text).split(' ');b.innerHTML=ws.map((w,i)=>'<span class="sw" style="animation-delay:'+(120+i*55)+'ms">'+esc(w)+'</span>').join(' ');void b.offsetWidth;b.classList.add('on');
  sayT[c]=setTimeout(()=>hideSay(c),4200+text.length*40)}
 function dots(c){if(!chatOn(c))return;const b=barOf(c).querySelector('.say');clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.add('on','dots');b.innerHTML='<i></i><i></i><i></i>'}
@@ -1893,30 +1895,32 @@ function animTiles(full,ms){const sq=$('sq'),col=par=>getComputedStyle(sqEls.fin
 
 /* ---------- Evil Levy: a very angry bot. Sacrifices rooks whenever it can, cheers good moves, and vaporises the piece you moved if the move was bad ---------- */
 const EVIL={id:'evil',name:'Evil Levy',e:2500,chat:true,img:'evil-levy.jpg',tag:'Sacrifices rooks',L:{
-hello:["Let's play. I haven't slept in three days.","Hello! Do you hear the rooks whispering too?","I've been waiting for this one. The rooks told me you were coming."],
-open:["The rooks are getting restless. In a good way.","Good luck! I mean it. The rooks like you."],
-plan:["This is going exactly as planned. Mine, not yours.","I see something beautiful coming."],
-trap:["You didn't see that coming.","That was the idea."],
-good:["Now that's a real chess move.","Hm. That one I respect.","You found the only move. Impressive.","Good. I like that one.","Okay, that was strong.","Finally, someone who plays chess."],
-pointless:["What was that supposed to do?","That doesn't help you.","Interesting. And by interesting I mean bad.","I'm not sure what you were going for."],
-hurt:["That was my piece. I'm fine. I'm totally fine.","You took it! Good for you! Why do I feel like this?","Okay. It's okay. The rook will avenge us."],
-capture:["Thank you! I'll treasure it.","I'll take that. It will live with the other pieces.","Mine now. Mine mine mine."],
-check:["Check. Sorry, I get excited.","Check! Isn't chess beautiful?!","Check. The voices said so."],
-checked:["Check! Ha! Wonderful! Do it again!","Oh, check. My king has been through worse. Much worse."],
-castle:["King's safe. Kings need hugs.","Tucked in. Sleep tight, king."],promote:["A new queen.","Queen number two."],
-winning:["I think I'm winning. Or the walls are talking again.","Things look good. Suspiciously good."],losing:["No. That's not right.","How is this happening?","Okay. That's annoying."],
-win:["Checkmate! What a wonderful game. Truly.","That was fun. Again? Please say again.","Good game. The rooks enjoyed it."],
-lose:["You won! I'm so happy. Why am I shaking?","Well played. I want a rematch. Right now.","Great game. The rooks are crying. Happy tears."],
-draw:["A draw. Disappointing.","Fine. A draw."],
-time:["Tick tock. Tick tock. TICK TOCK.","Do you hear the clock? It's so loud."],timewin:["Your flag fell."],timelose:["Out of time. Unbelievable."],
-idle:["Take your time. I'm counting the pieces. Again.","Still there? No rush. No rush!!","Your move. I'll talk to the knights."],
-think:["Which rook to give up...","Let me think about this."],chat:["Your move. I'll just stare at the rooks.","Take your time. I'm having a great time. A great time."],lv1:["Random move."],
-rook:["Sacrifice the rook.","Rook goes. Don't ask why.","Another rook on the altar.","You were going to take it anyway.","The rook goes.","Rook sacrifice. Obviously.","I don't need this rook.","Rooks are meant to be sacrificed."],
-zap:["That's a terrible move.","No. I'm not allowing that one.","You blundered. Say goodbye to that piece.","I warned you."],
-zapmate:["You had mate in one. Mate in one!","Mate in one was right there. You missed it.","There was a checkmate on the board and you walked past it.","You missed mate in one. Unforgivable."],
-zapfail:["Lucky. The lasers jammed.","Your king is hiding behind that piece."],
-insane:["Why would you play that?!","I can't believe you actually played that.","Do you even know how the pieces move?!","This is why I hate this game."],
-insane2:["I'm not mad. I'm calm. Totally calm.","Let me sacrifice a rook and feel better.","Every move you make is a mistake."]}};
+hello:["i am chess levy.§","I'm just a chill guy who can improve your chess game. Pick me.","its looking at me.§","Pick me. PICK ME."],
+open:["i am chess levy.§","do not play e4."],
+plan:["its looking at me.§","i see it. i see it.","ROOK."],
+good:["...§","STOP.","who told you that?§","coward.§","no.","i am chess levy."],
+pointless:["coward.§","what.","NO.","...§"],
+hurt:["GIVE IT BACK.","its looking at me.§","i am chess levy. i am chess levy."],
+capture:["gone.","coward.§","next."],
+check:["check.","RUN.","its looking at me.§"],
+checked:["coward.§","stop touching him."],
+castle:["coward.§","Coward.§","COWARD."],
+promote:["i am chess levy.§","SHE'S HERE."],
+winning:["i am chess levy.","ROOK ROOK ROOK.","its looking at me.§","NO. NO. NO.","im just a chill guy. im just a chill guy.§"],
+rook:["ROOK ROOK ROOK ROOK.","THE ROOOOOK.","ROOK.§","ROOK ROOK ROOK ROOK ROOK.","sacrifice.","take the rook. TAKE IT.","ROOK?","...rook.§"],
+insane:["ROOK ROOK ROOK ROOK.","COWARD.§","i am chess levy.§","ARE YOU SERIOUS?!","its looking at me.§","STOP. STOP. STOP.","I'M A CHILL GUY. NO."],
+think:["...§","move.","its looking at me.§","i am chess levy.","coward.§","MOVE.","tick tock."],
+time:["tick. tock.","faster.","coward.§","times up."],
+win:["ROOK ROOK ROOK ROOK.","i am chess levy.§","coward.§","its looking at me.§","dont leave.","rematch. NOW.","...§"],
+draw:["draw. coward."],
+losing:["i am chess levy.","ROOK ROOK ROOK.","its looking at me.§","NO. NO. NO.","im just a chill guy. im just a chill guy.§"],
+zapfail:["ROOK ROOK ROOK ROOK.","COWARD.§","i am chess levy.§","ARE YOU SERIOUS?!","its looking at me.§","STOP. STOP. STOP.","I'M A CHILL GUY. NO."],
+idle:["...§","move.","its looking at me.§","i am chess levy.","coward.§","MOVE.","tick tock."],
+chat:["...§","move.","its looking at me.§","i am chess levy.","coward.§","MOVE.","tick tock."],
+lv1:["...§","move.","its looking at me.§","i am chess levy.","coward.§","MOVE.","tick tock."],
+lose:["ROOK ROOK ROOK ROOK.","i am chess levy.§","coward.§","its looking at me.§","dont leave.","rematch. NOW.","...§"],
+timewin:["times up."],
+timelose:["times up."]}};
 Object.assign(MOOD,{zapmate:'😡',rook:'😈',zap:'😡',zapfail:'😤',insane:'🤬',insane2:'🤪'});
 const evSl=ms=>new Promise(f=>setTimeout(f,ms));
 
@@ -1978,8 +1982,7 @@ async function evilReact(g,side,last,r){
    if(inCheck(st,opp)){sayK(side,'zapfail');return true}
    evBeams(side,sq);evSnd('laser');await evSl(110);evZapPiece(sq);await evSl(700);if(!alive()){evRage(side,false);return true}
    g.s=st;last.zap=sq;g.zaps=(g.zaps||0)+1;checkEnd();syncPieces(g.s.b);render();
-   sayK(side,'insane');await evSl(2300);if(!alive()){evRage(side,false);return true}
-   sayK(side,'insane2');await evSl(1300);evRage(side,false);return true}}
+   sayK(side,'insane');await evSl(2300);return true}}
  if(loss>=100){sayK(side,'pointless');return true}
  if(loss<=20&&g.hist.length>=3&&chance(.6)){sayK(side,'good');return true}
  return false}
@@ -2003,9 +2006,9 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   const st0=g.sc[side];let m=await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
-  setTimeout(()=>{thinking=false;if(g!==game){render();maybeBot();return}
-   if(g.over||g.paused||g.s.turn!==side){render();return}
-   if(!m){render();return}
+  setTimeout(async()=>{if(g!==game){thinking=false;render();maybeBot();return}
+   if(g.over||g.paused||g.s.turn!==side){thinking=false;render();return}
+   if(!m){thinking=false;render();return}
    g.sc[side]=score;
    const opp=side=='w'?'b':'w',cap=g.s.b[m.t]||m.ep,chk=inCheck(apply(g.s,m),opp);let k=null,ch=1;
    if(rookSac){k='rook';ch=1}else if(r.cls=='blunder'&&!EV){k='trap';ch=.95}else if(chk){k='check';ch=.8}else if(m.pr)k='promote';
@@ -2014,7 +2017,12 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
    else if(!g.hist.some(e=>e.col==side))k='open';
    else if(lv==1){k='lv1';ch=.5}else if(score>400){k='winning';ch=.45}else if(score<-400){k='losing';ch=.45}
    else if(g.clk&&g.clk[opp]<15000){k='time';ch=.3}else{k='chat';ch=.4}
-   doMove(m,false);
+   if(EV){/* Levy talks first; a line marked as a delay hangs in silence for 2s before the move lands */
+    if(k&&chance(ch))sayK(side,k);
+    const hold=evDelayAt>t0-3500?evDelayAt+2000-Date.now():0;evDelayAt=0;
+    if(hold>0){await evSl(hold);if(g!==game||g.over||g.paused||g.s.turn!==side){thinking=false;render();if(g!==game)maybeBot();return}}
+    thinking=false;doMove(m,false);return}
+   thinking=false;doMove(m,false);
    if(k&&chance(ch)&&!game.over)sayK(side,k);else{if(!game.over)hideSay(side);mood(side,null,0)}
   },left)},320)}
 const posAt=k=>k>=game.hist.length?game.s:game.hist[k].s;
