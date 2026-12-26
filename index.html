@@ -1945,7 +1945,7 @@ function evBeams(side,sq){
  const av=barOf(side).querySelector('.av').getBoundingClientRect(),q=sqEls[sq].getBoundingClientRect();
  const ey=av.top+av.height*.37,tx=q.left+q.width/2,ty=q.top+q.height*.36;
  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:3000;pointer-events:none';document.body.appendChild(wrap);
- for(const f of [.39,.61]){const ex=av.left+av.width*f,px=tx+(f<.5?-q.width*.12:q.width*.12),L=Math.hypot(px-ex,ty-ey),a=Math.atan2(ty-ey,px-ex)*180/Math.PI,th=Math.max(5,q.width*.07);
+ for(const f of [.39,.61]){const ex=av.left+av.width*f,px=tx+(f<.5?-q.width*.12:q.width*.12),L=Math.hypot(px-ex,ty-ey),a=Math.atan2(ty-ey,px-ex)*180/Math.PI,th=Math.max(10,q.width*.15);
   const im=new Image();im.src=EV_BEAM;im.draggable=false;im.style.cssText='position:absolute;left:'+ex+'px;top:'+(ey-th/2)+'px;width:'+L+'px;height:'+th+'px;transform-origin:0 50%;transform:rotate('+a+'deg)';wrap.appendChild(im);
   const D=Math.max(16,q.width*.3),d=new Image();d.src=EV_FLARE;d.style.cssText='position:absolute;left:'+(px-D/2)+'px;top:'+(ty-D/2)+'px;width:'+D+'px;height:'+D+'px';wrap.appendChild(d)}
  setTimeout(()=>wrap.remove(),130)}
