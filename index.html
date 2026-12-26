@@ -2107,9 +2107,10 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
   if(c=='best'&&sec!=null&&!recap&&!(P[i-1].b[h.mv.t]&&val(P[i-1].b[h.mv.t].slice(1))>=300)&&mb<=90&&mb>=15){const sm=col=='w'?wp(sec):100-wp(sec);if(mb-sm>=12)c='great'}
   if(['inaccuracy','mistake','blunder'].includes(c)&&['mistake','blunder'].includes(prev)&&loss>=10&&mb>=60)c='miss'; /* the opponent just erred and I did not take advantage */
   if(['best','excellent','good'].includes(c)&&trapCheck(out[i].all,col,P[i],loss))c='tricky';
+  if(!(out[i-1].sf&&out[i].sf)){/* heuristics for the built-in engine only; with Stockfish the evaluation itself decides */
   {const mf=mateFix(P[i-1],P[i],h.mv,col,c,loss);c=mf[0];loss=mf[1]}
   {const hr=hangRules(P[i-1],P[i],h.mv,col,c,loss,cpGap(out[i-1],h.mv));c=hr[0];loss=hr[1]}
-  {const mt=missTactic(P[i-1],bs,h.mv,col,c,loss,prev);c=mt[0];loss=mt[1]}
+  {const mt=missTactic(P[i-1],bs,h.mv,col,c,loss,prev);c=mt[0];loss=mt[1]}}
   if(Math.abs(out[i-1].cp)>=9000&&(col=='w'?out[i-1].cp>0:out[i-1].cp<0)&&!bp&&loss>=3)c='miss';
   if(bk&&bk.has(seq.join(' '))){c='book';loss=0}
   if(legal(P[i-1]).length==1){c='forced';loss=0}
@@ -2398,15 +2399,16 @@ async function liveRate(){const g=game;if(!liveOn())return;sacBudget=3;const n=g
  if(n<1)return;const e0=await liveE(n-1,g);if(g!==game||!g.hist[n-1])return;
  const h=g.hist[n-1],col=h.col,P0=posAt(n-1),P1=posAt(n),B=wp(e0.cp),A=wp(e1.cp),mb=col=='w'?B:100-B,ma=col=='w'?A:100-A,bs=e0.best;
  let bpF=false;const bp=!!bs&&bs.f==h.mv.f&&bs.t==h.mv.t&&(bs.pr||null)==(h.mv.pr||null);let loss=bp?0:Math.max(0,mb-ma);{const rl=rootLoss(e0,h.mv,col,mb,ma,bp);loss=rl.loss;bpF=rl.bp}
- let c=bpF?'best':loss<=2?'excellent':loss<=5?'good':loss<=10?'inaccuracy':'mistake';
+ let c=bpF?'best':loss<=2?'excellent':loss<=5?'good':loss<=10?'inaccuracy':loss<=20?'mistake':'blunder';
  const pc=liveCls[n-2]&&liveCls[n-2].c,recap=n>1&&g.hist[n-2].mv.t==h.mv.t;
  {const sc=await sacCheck(P0,P1,col,mb,ma,loss,h.mv);if(sc){c='brilliant';loss=sc.loss}}
  if(c=='best'&&e0.second!=null&&!recap&&!(P0.b[h.mv.t]&&val(P0.b[h.mv.t].slice(1))>=300)&&mb<=90&&mb>=15){const sm=col=='w'?wp(e0.second):100-wp(e0.second);if(mb-sm>=12)c='great'}
  if(['inaccuracy','mistake','blunder'].includes(c)&&['mistake','blunder'].includes(pc)&&loss>=10)c='miss';
  if(posKey(P0)==posKey(newState(std(),'w'))&&bookSet().has(g.hist.slice(0,n).map(x=>uci(x.mv)).join(' ')))c='book';
+ if(!(e0.sf&&e1.sf)){
  {const mf=mateFix(P0,P1,h.mv,col,c,loss);c=mf[0];loss=mf[1]}
  {const hr=hangRules(P0,P1,h.mv,col,c,loss,cpGap(e0,h.mv));c=hr[0];loss=hr[1]}
- {const mt=missTactic(P0,bs,h.mv,col,c,loss);c=mt[0];loss=mt[1]}
+ {const mt=missTactic(P0,bs,h.mv,col,c,loss);c=mt[0];loss=mt[1]}}
  if(Math.abs(e0.cp)>=9000&&(col=='w'?e0.cp>0:e0.cp<0)&&!bp&&loss>=3)c='miss';
  if(legal(P0).length==1)c='forced';
  if(['best','excellent','good'].includes(c)&&trapCheck(e1.all,col,P1,loss))c='tricky';
