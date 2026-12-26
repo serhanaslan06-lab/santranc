@@ -1948,7 +1948,7 @@ function evBeams(side,sq){
  /* fast random wave: an SVG displacement filter whose noise is re-rolled every frame */
  let fx=document.getElementById('evWave');if(!fx){document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:fixed"><filter id="evWave" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="evWT" type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="1" seed="1"/><feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');fx=document.getElementById('evWave')}
  const wt=document.getElementById('evWT'),wv=setInterval(()=>{wt.setAttribute('seed',1+Math.floor(Math.random()*500));wt.setAttribute('baseFrequency',(.01+Math.random()*.03)+' '+(.03+Math.random()*.06))},24);
- wrap.style.filter='url(#evWave) blur(.9px)';setTimeout(()=>clearInterval(wv),140);
+ wrap.style.filter='url(#evWave) blur(.35px)';setTimeout(()=>clearInterval(wv),140);
  for(const f of [.39,.61]){const ex=av.left+av.width*f,px=tx+(f<.5?-q.width*.12:q.width*.12),L=Math.hypot(px-ex,ty-ey),a=Math.atan2(ty-ey,px-ex)*180/Math.PI,th=Math.max(10,q.width*.15);
   const im=new Image();im.src=EV_BEAM;im.draggable=false;im.style.cssText='position:absolute;left:'+ex+'px;top:'+(ey-th/2)+'px;width:'+L+'px;height:'+th+'px;transform-origin:0 50%;transform:rotate('+a+'deg)';wrap.appendChild(im);
   const D=Math.max(16,q.width*.3),d=new Image();d.src=EV_FLARE;d.style.cssText='position:absolute;left:'+(px-D/2)+'px;top:'+(ty-D/2)+'px;width:'+D+'px;height:'+D+'px';wrap.appendChild(d)}
