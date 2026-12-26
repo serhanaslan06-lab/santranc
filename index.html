@@ -1844,7 +1844,11 @@ function checkEnd(){game.legal=legal(game.s);if(game.ill&&!isBot(game.s.turn)&&!
  else if(n>=100)game.over={w:null,t:'Draw',s:'by 50-move rule'};
  else if(VAR!='zh'&&VAR!='ga'&&(!rest.length||(rest.length==1&&'NB'.includes(rest[0]))))game.over={w:null,t:'Draw',s:'by insufficient material'}}
 function san(s,m){if(m.d)return m.d+'@'+sqn(m.t);const p=s.b[m.f],t=p.slice(1);if(m.cs)return m.cs=='K'?'O-O':'O-O-O';const cap=s.b[m.t]||m.ep;
- let x=t=='P'?(cap?FILES[m.f&7]:''):((DEFS[t]||{}).g||t);if(cap)x+='x';x+=sqn(m.t);if(m.pr)x+='='+((DEFS[m.pr]||{}).g||m.pr);return x}
+ let x=t=='P'?(cap?FILES[m.f&7]:''):((DEFS[t]||{}).g||t);
+ if(t!='P'){/* two pieces of the same kind can reach the square: say which one (Nbd2, R1e2, Qh4e1) - saved games are replayed from this text */
+  let oth=[];try{oth=legal(s).filter(o=>o!==m&&!o.d&&!o.cs&&o.t==m.t&&o.f!=m.f&&s.b[o.f]==s.b[m.f])}catch(e){}
+  if(oth.length){const sf=oth.some(o=>(o.f&7)==(m.f&7)),sr=oth.some(o=>(o.f>>3)==(m.f>>3));x+=!sf?FILES[m.f&7]:!sr?String(8-(m.f>>3)):FILES[m.f&7]+String(8-(m.f>>3))}}
+ if(cap)x+='x';x+=sqn(m.t);if(m.pr)x+='='+((DEFS[m.pr]||{}).g||m.pr);return x}
 function checkFx(ns,delay){if(FOG||!inCheck(ns,ns.turn))return;const k=ns.b.indexOf(ns.turn+'K');if(k<0)return;const g=game,n=g.hist.length,sqe=sqEls[k];
  if(sqe)sqe.classList.remove('chk');
  setTimeout(()=>{if(g!==game||g.hist.length!=n)return;const q=sqEls[k],e=els[k];if(q){q.classList.add('chk','flash');setTimeout(()=>q.classList.remove('flash'),1200)}
@@ -5943,24 +5947,31 @@ const pgnDate=ts=>{const d=new Date(ts||Date.now());return d.getUTCFullYear()+'.
 const nice=ts=>{try{return new Date(ts).toLocaleDateString((typeof X.prefs==='function'?X.prefs():X.prefs||{}).lang==='tr'?'tr-TR':'en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
 
 /* ---------------- replay: SAN list -> positions (tolerant parser) ---------------- */
-function findMove(s,tok,ls){
+function findMove(s,tok,ls){const c=findMoves(s,tok,ls);return c.length===1?c[0]:null}
+function findMoves(s,tok,ls){
  ls=ls||Rules.legal(s);
  const x=tok.replace(/[+#!?]+$/,'').replace(/0/g,'O').replace(/e\.p\.$/,'');
- if(/^O-O(-O)?$/.test(x)){const k=x==='O-O'?'K':'Q';return ls.find(m=>m.cs===k)||null}
- const m=/^([KQRBN])?([a-h])?([1-8])?x?([a-h][1-8])(?:=?([QRBN]))?$/.exec(x);if(!m)return null;
+ if(/^O-O(-O)?$/.test(x)){const k=x==='O-O'?'K':'Q';return ls.filter(m=>m.cs===k)}
+ const m=/^([KQRBN])?([a-h])?([1-8])?x?([a-h][1-8])(?:=?([QRBN]))?$/.exec(x);if(!m)return [];
  const pc=m[1]||'P',dest=Rules.idx(m[4]);
  const c=ls.filter(o=>!o.cs&&o.t===dest&&s.b[o.f]&&s.b[o.f][1]===pc&&(!m[2]||(o.f&7)===F.indexOf(m[2]))&&(!m[3]||(8-(o.f>>3))===+m[3])&&((m[5]||'')===(o.pr||'')));
- return c.length===1?c[0]:null;
+ return c;
 }
 function replay(rec){
- let s;try{s=rec.fen?Rules.fromFen(rec.fen):Rules.start()}catch(e){return{states:[Rules.start()],moves:[],sans:[],err:'FEN'}}
- const states=[s],moves=[],sans=[];let err=null;
- for(const tok of rec.san||[]){
-  const ls=Rules.legal(s),m=findMove(s,tok,ls);
-  if(!m){err=tok;break}
-  sans.push(Rules.san(s,m,ls));moves.push(m);s=Rules.make(s,m);states.push(s);
- }
- return{states,moves,sans,err};
+ let s0;try{s0=rec.fen?Rules.fromFen(rec.fen):Rules.start()}catch(e){return{states:[Rules.start()],moves:[],sans:[],err:'FEN'}}
+ const toks=rec.san||[];
+ /* older saved games may lack Nbd2-style disambiguation: when a move is ambiguous, try each candidate and keep the one that lets the game continue */
+ let best={states:[s0],moves:[],sans:[],err:toks.length?toks[0]:null},steps=0;
+ const walk=(s,i,states,moves,sans)=>{
+  if(moves.length>best.moves.length)best={states:states.slice(),moves:moves.slice(),sans:sans.slice(),err:i<toks.length?toks[i]:null};
+  if(i>=toks.length)return true;if(++steps>4000)return false;
+  const ls=Rules.legal(s),c=findMoves(s,toks[i],ls);
+  for(const m of c){const sn=Rules.san(s,m,ls),ns=Rules.make(s,m);states.push(ns);moves.push(m);sans.push(sn);
+   const ok=walk(ns,i+1,states,moves,sans);states.pop();moves.pop();sans.pop();if(ok)return true}
+  if(i<toks.length&&moves.length>=best.moves.length&&!c.length)best.err=toks[i];
+  return false};
+ walk(s0,0,[s0],[],[]);
+ return best;
 }
 
 /* ---------------- PGN ---------------- */
