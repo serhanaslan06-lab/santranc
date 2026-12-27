@@ -1310,6 +1310,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="row"><input type="checkbox" id="chat" hidden><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
    <div class="row"><span>Move sound</span><select id="sndPack"><option value="classic">Classic</option><option value="soft">Soft</option><option value="crisp">Crisp</option><option value="deep">Deep</option></select></div>
    <div class="row"><label class="chk2"><input type="checkbox" id="quietBot"> Mute bot moves</label></div>
+   <div class="row"><label class="chk2"><input type="checkbox" id="tapConf"> Tap twice to confirm moves (touch screens)</label></div>
    <button class="btn" id="playb" hidden>▶ Play</button>
    <div id="status"></div>
    <div class="moves" id="moves" translate="no"></div>
@@ -1778,6 +1779,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  else if(k=='?'){try{SX.toast('Keys: F flip · H hint · Z undo · M sound · Esc clear premoves')}catch(x){}}});
 {const sp=$('sndPack'),qb=$('quietBot');try{sp.value=localStorage.getItem('cp_pack')||'classic';qb.checked=localStorage.getItem('cp_qb')=='1'}catch(e){}
  sp.onchange=()=>{try{window.SXSnd&&SXSnd.setPack(sp.value);SXSnd.unlock();SXSnd.play('mv')}catch(e){}};qb.onchange=()=>{try{localStorage.setItem('cp_qb',qb.checked?'1':'0')}catch(e){}}}
+{const tc=$('tapConf');try{tc.checked=localStorage.getItem('cp_tc')=='1'}catch(e){}tc.onchange=()=>{try{localStorage.setItem('cp_tc',tc.checked?'1':'0')}catch(e){}}}
 /* ---------- clocks ---------- */
 const fmt=ms=>{ms=Math.max(0,ms);if(ms<20000){const t=Math.floor(ms/100);return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10}
  const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -1872,7 +1874,7 @@ function newGame(){if(game&&game.loaded&&tab=='analysis')showTab('play');clearTi
  if(VAR=='960'){const g9=PREV960||gen960();PREV960=null;startB=g9.b;CF=g9.cf;sTurn='w'}
  const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
- game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';const ce=window.CoachCfg&&window.CoachCfg.elo;if(ce)game.elo={w:ce,b:ce};game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?'Coach Levy':'Coach',e:game.elo[bs],chat:true,img:lv?'evil-levy.jpg':'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
+ game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;CO.log=[];const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';const ce=window.CoachCfg&&window.CoachCfg.elo;if(ce)game.elo={w:ce,b:ce};game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?'Coach Levy':'Coach',e:game.elo[bs],chat:true,img:lv?'evil-levy.jpg':'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
  game.started=!isBot(game.s.turn);setPauseBtn(false);sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
  if(mode=='bots'){const g=game;setTimeout(()=>{if(g===game&&!g.hist.length){sayK('w','hello');setTimeout(()=>{if(g===game&&!g.hist.length)sayK('b','hello')},1700)}},600)}
  if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle&&!g.over)sayK(bc,'hello')},700)}
@@ -1930,7 +1932,8 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
 /* ---------- Coach mode: a coach (any bot picture) who judges every move with Stockfish and explains it ---------- */
 const PN={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'},PVAL={P:1,N:3,B:3,R:5,Q:9,K:0};
 const sqS=i=>FILES[i&7]+(8-(i>>3)),pnm=p=>PN[p[1]],pts=n=>n+' point'+(n==1?'':'s');
-const CO={n:0,hint:null,min:false,last:null};
+const CO={n:0,hint:null,min:false,last:null,log:[]};
+function coLog(r,g){if(r&&r.best&&!r.isBest&&r.loss>=10)CO.log.push({s:r.s,col:r.col,best:r.best,san:r.san,cls:r.cls,n:Math.ceil((g.hist.length+1)/2),loss:r.loss})}
 function coachOn(){return !!(game&&game.coach&&!game.puzzle&&game.v=='std'&&!game.fog&&!game.ill&&(game.human=='w'||game.human=='b'))}
 const sanC=(st,m)=>{const n=apply(st,m);return san(st,m)+(inCheck(n,n.turn)?(legal(n).length?'+':'#'):'')};
 function lineSan(s,u,n){const out=[];let st=s;for(const x of String(u||'').split(' ').filter(Boolean).slice(0,n||6)){const mm=fromUci(st,x);if(!mm)break;out.push(sanC(st,mm));st=apply(st,mm)}return out.join(' ')}
@@ -2045,14 +2048,14 @@ function coachLine(r){/* short plain-text verdict for the speech bubble */
  return out}
 async function coachMove(m,ms){const g=game,id=++CO.n;if(g.busy)return;
  const key=fen(g.s)+uci(m);
- if(CO.rej===key){CO.rej=null;marks=[];drawMarks();csay('Alright, your call.');doMoveRaw(m,false,ms);return}
+ if(CO.rej===key){CO.rej=null;marks=[];drawMarks();coLog(CO.rejR,g);csay('Alright, your call.');doMoveRaw(m,false,ms);return}
  g.busy=true;cthink();
  let r;try{r=await coachJudge(g.s,m)}catch(e){r=null}
  g.busy=false;if(g!==game||id!==CO.n||g.over)return;
  if(!r){doMoveRaw(m,false,ms);return}
  const bad=r.cls=='blunder'||(r.cls=='stalemate'&&r.cpB>-250),t=coachLine(r);
- if(bad){CO.rej=key;syncPieces(g.s.b);render();csay(t);try{sfx('cap')}catch(e){}return}
- CO.rej=null;if(t)csay(t,true);else hideSay(coachSide(),true);
+ if(bad){CO.rej=key;CO.rejR=r;syncPieces(g.s.b);render();csay(t);try{sfx('cap')}catch(e){}return}
+ CO.rej=null;coLog(r,g);if(t)csay(t,true);else hideSay(coachSide(),true);
  doMoveRaw(m,false,ms)}
 function coachOpp(prev,m,col){/* the coach only speaks about the opponent's move when it matters */
  if(!coachOn()||game.over)return;const g=game,s=g.s,me=g.human;CO.n++;let t='';
@@ -2251,7 +2254,7 @@ const GL={book:'<path d="M3 5.5c3-1 6-1 9 .8 3-1.8 6-1.8 9-.8V19c-3-1-6-1-9 .8-3
  miss:'<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'};
 const glyph=k=>GL[k]?`<svg viewBox="0 0 24 24" width="62%" height="62%">${GL[k]}</svg>`:`<span class="gt">${CLS[k][0]}</span>`;
 const ico=(k,px)=>`<b class="ci" style="background:${CLS[k][1]};${px?`width:${px}px;height:${px}px;font-size:${Math.round(px*.5)}px`:''}">${glyph(k)}</b>`;
-let anAr=[],marks=[],amDrag=null;
+let anAr=[],marks=[],amDrag=null,confTo=null;const tapConfOn=()=>{try{return localStorage.getItem('cp_tc')=='1'&&matchMedia('(pointer:coarse)').matches}catch(e){return false}};
 function mkPts(f,t){const[x1,y1]=pos(f),[x2,y2]=pos(t),dx=x2-x1,dy=y2-y1,a=[x1+.5,y1+.5],b=[x2+.5,y2+.5];
  if(Math.abs(dx)==2&&Math.abs(dy)==1)return[a,[x2+.5,y1+.5],b];
  if(Math.abs(dy)==2&&Math.abs(dx)==1)return[a,[x1+.5,y2+.5],b];return[a,b]}
@@ -2333,10 +2336,12 @@ function overlay(){const o=$('over');
  if(!o.hidden&&o.dataset.k==game.hist.length)return;
  const w=game.over.w,cn=w=='w'?'White':'Black',title=game.over.x?'Game ended':!w?'Draw':(game.human=='both'?cn+' Won':game.human=='bots'?cn+' Bot Won':(w==game.human?'You Won!':'You Lost'));
  o.dataset.k=game.hist.length;
- o.innerHTML=`<div class="ocard"><button class="x" data-a="x">✕</button><div class="ot">${title}</div><div class="os">${esc(game.over.t+' '+game.over.s)}</div><div class="btns"><button class="btn" data-a="new">${game.puzzle?'Next puzzle':'Play'}</button>${game.puzzle?'<button class="btn g" data-a="retry">Retry</button>':'<button class="btn g" data-a="an">Analyze</button>'}</div></div>`;
- o.hidden=false}
+ o.innerHTML=`<div class="ocard"><button class="x" data-a="x">✕</button><div class="ot">${title}</div><div class="os">${esc(game.over.t+' '+game.over.s)}</div><div class="btns"><button class="btn" data-a="new">${game.puzzle?'Next puzzle':'Play'}</button>${game.puzzle?'<button class="btn g" data-a="retry">Retry</button>':'<button class="btn g" data-a="an">Analyze</button>'}${!game.puzzle&&game.hist.length>1?'<button class="btn g" data-a="sh">Share</button>':''}${game.coach&&!game.puzzle?'<button class="btn g" data-a="cr">Coach review</button>':''}</div></div>`;
+ o.hidden=false;
+ if(!game._ge&&!game.puzzle&&game.hist.length){game._ge=1;try{window.dispatchEvent(new CustomEvent('cp:gameend',{detail:{game}}))}catch(e){}
+  if(game.coach){const k=(CO.log||[]).length;setTimeout(()=>csay(k?'Good game! I spotted '+k+' big mistake'+(k>1?'s':'')+' of yours. Press Coach review to try them again.':'Good game! I did not see any big mistakes from you.'),900)}}}
 $('ovEye').onclick=()=>{if(!game||!game.over)return;game.dismissed=!game.dismissed;boardEl.classList.add('ovre');overlay();render()};
-$('over').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a=='retry')pzRetry();else if(a.dataset.a=='new'){if(game.puzzle)startPuzzle();else playNow()}else if(a.dataset.a=='an'){let r=null;try{r=window.SX&&SX.Games&&SX.Games.captureNow&&SX.Games.captureNow()}catch(e){}location.hash='#/analysis'+(r?'/'+r.id:'')}else{game.dismissed=true;overlay()}};
+$('over').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a=='retry')pzRetry();else if(a.dataset.a=='new'){if(game.puzzle)startPuzzle();else playNow()}else if(a.dataset.a=='an'){let r=null;try{r=window.SX&&SX.Games&&SX.Games.captureNow&&SX.Games.captureNow()}catch(e){}location.hash='#/analysis'+(r?'/'+r.id:'')}else if(a.dataset.a=='sh'){let r=null;try{r=SX.Games.captureNow()}catch(e){}if(r&&SX.shareGameCard)SX.shareGameCard(r)}else if(a.dataset.a=='cr'){coachReview()}else{game.dismissed=true;overlay()}};
 /* ---------- input ---------- */
 const boardEl=$('board');let drag=null;
 function sqAt(e){const r=boardEl.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);
@@ -2362,8 +2367,8 @@ boardEl.addEventListener('pointerdown',e=>{if(pzLoad||e.button>0||!$('over').hid
  if(game.over||thinking||game.paused||isBot(game.s.turn)||game.busy)return;
  if(dropSel){const dm=game.legal.find(x=>x.d==dropSel&&x.t==i);dropSel=null;if(dm){doMove(dm,false);return}paint();refreshBars()}
  if(sel!=null&&sel!==i){const ms=game.legal.filter(m=>m.f==sel&&m.t==i);
-  if(ms.length){ms.length>1?askPromo(ms,false):doMove(ms[0],false);return}}
- const p=game.s.b[i];
+  if(ms.length){if(tapConfOn()&&confTo!==i){confTo=i;marks=[{f:sel,t:i,c:'#e8c33a'}];drawMarks();return}confTo=null;ms.length>1?askPromo(ms,false):doMove(ms[0],false);return}}
+ confTo=null;const p=game.s.b[i];
  if(p&&p[0]==game.s.turn){const was=sel===i;sel=i;paint();
   drag={from:i,el:blindAll()?null:els[i],x0:e.clientX,y0:e.clientY,moving:false,was};try{boardEl.setPointerCapture(e.pointerId)}catch(x){}}
  else{sel=null;paint()}});
@@ -2577,8 +2582,8 @@ function sanMove(s,tok){tok=tok.replace(/[+#x!?]/g,'');const ms=legal(s);
 let BOOK=null;
 
 /* ---------- review my mistakes: find the better move ---------- */
-function quizMistakes(){if(!an||!game)return;const side=(game.human=='w'||game.human=='b')?game.human:null,items=[];
- for(let i=1;i<=game.hist.length;i++){const c=an.cls[i-1],h=game.hist[i-1];if(['mistake','blunder','miss'].includes(c)&&(!side||h.col==side)){const bs=an.pos[i-1]&&an.pos[i-1].best;if(bs)items.push({s:posAt(i-1),col:h.col,best:bs,san:h.san,cls:c,n:Math.ceil(i/2)})}}
+function quizMistakes(pre){if(!pre&&(!an||!game))return;const side=(game.human=='w'||game.human=='b')?game.human:null,items=pre?pre.slice():[];
+ for(let i=1;!pre&&i<=game.hist.length;i++){const c=an.cls[i-1],h=game.hist[i-1];if(['mistake','blunder','miss'].includes(c)&&(!side||h.col==side)){const bs=an.pos[i-1]&&an.pos[i-1].best;if(bs)items.push({s:posAt(i-1),col:h.col,best:bs,san:h.san,cls:c,n:Math.ceil(i/2)})}}
  if(!items.length){try{SX.toast('No mistakes to review. Nice game!')}catch(e){}return}
  let k=0,ok=0,from=null,tries=0;const o=document.createElement('div');o.id='qzOv';o.style.cssText='position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:12px';document.body.appendChild(o);
  const W='min(86vw,60vh,440px)';
@@ -2595,7 +2600,8 @@ function quizMistakes(){if(!an||!game)return;const side=(game.human=='w'||game.h
  const show=it=>{const b=it.best,m=$('qzM');if(m){m.textContent='Better was '+['a','b','c','d','e','f','g','h'][b.f&7]+(8-(b.f>>3))+' to '+['a','b','c','d','e','f','g','h'][b.t&7]+(8-(b.t>>3));m.style.color=''}};
  const st=()=>{if(document.getElementById('qzCss'))return;const c=document.createElement('style');c.id='qzCss';c.textContent='#qzOv .qzc{background:var(--boxc,#262421);color:inherit;border:1px solid rgba(var(--accrgb,128,128,128),.5);border-radius:16px;padding:16px;max-width:96vw}#qzOv .qzp{position:absolute;inset:0}#qzOv .qzp .pp{display:block;width:100%;height:100%}#qzB>div{cursor:pointer}';document.head.appendChild(c)};
  draw()}
-$('anQuiz').onclick=quizMistakes;
+$('anQuiz').onclick=()=>quizMistakes();
+function coachReview(){const l=(CO.log||[]).slice().sort((a,b)=>b.loss-a.loss).slice(0,3);if(!l.length){try{SX.toast('No big mistakes to review. Nice game!')}catch(e){}return}quizMistakes(l)}
 function bookSet(){if(BOOK)return BOOK;BOOK=new Set();
  for(const line of BOOK_LINES){let st=newState(std(),'w');const seq=[];for(const tok of line.split(' ')){const m=sanMove(st,tok);if(!m)break;seq.push(uci(m));BOOK.add(seq.join(' '));st=apply(st,m)}}return BOOK}
 async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v=='960'))return;
@@ -2645,7 +2651,7 @@ async function analyze(){if(anBusy||!game.hist.length||!(game.v=='std'||game.v==
   $('rtW').textContent=an.rt=rt(L.w);an.rtB=rt(L.b);$('rtB').textContent=an.rtB;an.rtW=an.rt}
  const mine=c=>game.human=='both'?'':(isBot(c)?' bot':' me');
  $('clsT').innerHTML=`<div class="ch"></div><div class="ch${mine('w')}">${esc(nm('w'))}</div><div class="ch${mine('b')}">${esc(nm('b'))}</div>`+Object.keys(CLS).map(k=>`<div class="cl">${ico(k,30)}<span>${CLS[k][2]}</span></div><div class="cn${mine('w')}${cnt[k].w?'':' z'}">${cnt[k].w}</div><div class="cn${mine('b')}${cnt[k].b?'':' z'}">${cnt[k].b}</div>`).join('');
- render();goView(0);drawGraph()}
+ render();goView(0);drawGraph();try{window.dispatchEvent(new CustomEvent('cp:analysis',{detail:{an,game}}))}catch(e){}}
 function evText(cp){return Math.abs(cp)>=9000?(cp>0?'+':'-')+'M':(cp>=0?'+':'')+(cp/100).toFixed(1)}
 function updAn(){if(liveOn()&&!(an&&tab=='analysis'&&game.over)){$('evv').hidden=tab!='play'||liveLast==null;if(liveLast!=null&&tab=='play')barSet(liveLast);return}
  $('evv').hidden=!(an&&tab=='analysis'&&game.over);
@@ -4207,7 +4213,7 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
-const CHANGELOG=[["Dec 27, 2026", ["Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
+const CHANGELOG=[["Dec 27, 2026", ["Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
 "Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
 function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
 /* what's new: shown once when a newer changelog entry appears (never on a first visit) */
@@ -7248,7 +7254,7 @@ function wireAnn(box){
  const nb=box.querySelector('#annNewBtn');
  if(nb)nb.onclick=()=>{const c=box.querySelector('#annNewBox');c.innerHTML=annForm(null);bindForm(c,null,()=>{c.innerHTML='';changed();if(annRender)annRender()})};
  box.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>castVote(b.dataset.vote,+b.dataset.opt));
- box.querySelectorAll('[data-annx]').forEach(b=>b.onclick=()=>{if(confirm('Delete this post for everyone?')){b.disabled=true;delAnn(b.dataset.annx)}});
+ box.querySelectorAll('[data-annx]').forEach(b=>b.onclick=async()=>{if(await sxConfirm('Delete this post for everyone?','Delete',true)){b.disabled=true;delAnn(b.dataset.annx)}});
  box.querySelectorAll('[data-ann-edit]').forEach(b=>b.onclick=()=>{const a=ANN.find(x=>x.id===b.dataset.annEdit),card=b.closest('.sx-note-item');if(!a||!card)return;
   card.innerHTML='<div style="flex:1">'+annForm(a)+'</div>';bindForm(card,a,()=>{changed();if(annRender)annRender()})});
 }
@@ -7522,7 +7528,7 @@ X.publishPiece=async d=>{
   const mine=await F.getDocs(F.query(F.collection(f.db,'pieces'),F.where('by','==',me.uid)));
   const used={};let oldest=null;mine.forEach(s=>{const k=+s.id.split('_')[1];used[k]=1;const at=s.data().at&&s.data().at.toMillis?s.data().at.toMillis():0;if(!oldest||at<oldest.at)oldest={k,at}});
   let slot=0;for(let k=1;k<=5;k++)if(!used[k]){slot=k;break}
-  if(!slot){if(!confirm('You already have 5 published pieces. Replace your oldest one?'))return;slot=oldest.k}
+  if(!slot){if(!await sxConfirm('You already have 5 published pieces. Replace your oldest one?','Replace'))return;slot=oldest.k}
   await F.setDoc(F.doc(f.db,'pieces',me.uid+'_'+slot),{by:me.uid,byName:me.username,name:clean(d.n,24)||'Piece',g:clean(d.g,2),v:Math.max(0,Math.min(3000,Math.round(+d.v||300))),mv:mvStr(d.mv),img:img,at:F.serverTimestamp()});
   X.toast('Published to the gallery');
  }catch(e){X.toast(X.errText?X.errText(X.wrap(e)):'Could not publish')}};
@@ -7543,7 +7549,7 @@ function paintGallery(){
   return'<div class="gx-pc"><div class="gx-ph"><span class="gx-pv">'+pieceFace(d)+'</span><div class="gx-pn"><b>'+esc(d.name)+'</b><small>by <a class="u-link" href="#/user/'+encodeURIComponent(d.byName)+'">'+X.unm(d.byName)+'</a> · value '+d.v+'</small></div></div>'+mm.html+'<div class="gx-pa"><button type="button" class="sx-btn" data-use="'+i+'">Use</button><button type="button" class="sx-btn g" data-sh="'+i+'">🔗</button>'+(can?'<button type="button" class="sx-btn g" data-del="'+i+'" title="Delete">🗑</button>':'')+'</div></div>'}).join('')+'</div>';
  $$('[data-use]',g).forEach(b=>b.onclick=()=>{const d=GAL[+b.dataset.use];useDef({n:d.name,g:d.g,v:d.v,mv:mvParse(d.mv),img:d.img||''})});
  $$('[data-sh]',g).forEach(b=>b.onclick=()=>{const d=GAL[+b.dataset.sh];X.sharePiece({n:d.name,g:d.g,v:d.v,mv:mvParse(d.mv),img:d.img||''})});
- $$('[data-del]',g).forEach(b=>b.onclick=async()=>{const d=GAL[+b.dataset.del];if(!confirm('Delete "'+d.name+'" from the gallery?'))return;try{const f=await X.loadFB();await f.F.deleteDoc(f.F.doc(f.db,'pieces',d.id));GAL=GAL.filter(x=>x!==d);paintGallery();X.toast('Deleted')}catch(e){X.toast('Could not delete')}})}
+ $$('[data-del]',g).forEach(b=>b.onclick=async()=>{const d=GAL[+b.dataset.del];if(!await sxConfirm('Delete "'+d.name+'" from the gallery?','Delete',true))return;try{const f=await X.loadFB();await f.F.deleteDoc(f.F.doc(f.db,'pieces',d.id));GAL=GAL.filter(x=>x!==d);paintGallery();X.toast('Deleted')}catch(e){X.toast('Could not delete')}})}
 
 /* ---------- leaderboards ---------- */
 const LB={tab:'week',cache:{}};
@@ -7691,6 +7697,84 @@ document.addEventListener('keydown',e=>{
   if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(hi);return}if(e.key=='Tab')close();return}
  const s=document.activeElement;if(ok(s)&&(e.key=='Enter'||e.key==' '||(e.altKey&&e.key=='ArrowDown'))){e.preventDefault();open(s)}},true);
 addEventListener('scroll',e=>{if(menu&&!menu.contains(e.target)&&Date.now()-openAt>200)close()},true);addEventListener('resize',close);addEventListener('blur',close);
+})();
+</script>
+<script>
+/* ---------- polish: themed confirm, error reporter, accessibility, daily goal + achievements ---------- */
+(function(){
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{try{SX.toast(m)}catch(e){}};
+const st=document.createElement('style');st.textContent=`
+:focus-visible{outline:2px solid var(--green,#81b64c);outline-offset:2px}
+html.a-fo :focus-visible{outline:4px solid var(--green,#81b64c)!important;outline-offset:3px!important}
+html.a-rm *,html.a-rm *::before,html.a-rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+.pc-ov{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);animation:ddIn .14s ease-out}
+.pc-cd{width:min(92vw,400px);background:var(--boxc,#262421);color:inherit;border:1px solid rgba(var(--accrgb,128,128,128),.5);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pc-cd p{margin:0 0 18px;font-size:16px;line-height:1.4}.pc-cd .pc-b{display:flex;gap:10px;justify-content:flex-end}
+.pc-cd button{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--btn2c,#3c3a37);color:inherit}
+.pc-cd button.ok{background:var(--green,#81b64c);color:#fff}.pc-cd button.dg{background:#d6453b;color:#fff}
+.pc-err{position:fixed;left:12px;bottom:12px;z-index:2147481000;max-width:min(92vw,380px);background:var(--boxc,#262421);color:inherit;border:1px solid #d6453b;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px}
+.pc-err b{display:block}.pc-err small{opacity:.7}.pc-err button{font:inherit;font-weight:700;padding:7px 12px;border-radius:9px;border:0;background:var(--btn2c,#3c3a37);color:inherit;cursor:pointer;white-space:nowrap}
+.pc-ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.pc-ab{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--box2c,#2f2d2a);opacity:.45;filter:grayscale(1)}
+.pc-ab.on{opacity:1;filter:none;border:1px solid rgba(var(--accrgb,129,182,76),.55)}
+.pc-ab i{font-style:normal;font-size:24px}.pc-ab b{display:block;font-size:14px}.pc-ab small{opacity:.75;font-size:12px;line-height:1.25;display:block}
+.pc-goal{margin-top:10px;padding:14px 16px;border-radius:14px;background:var(--box2c,#2f2d2a);border:1px solid rgba(var(--accrgb,129,182,76),.3)}
+.pc-goal b{font-size:16px}.pc-goal small{display:block;opacity:.75;margin-top:2px}.pc-gb{height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}.pc-gb span{display:block;height:100%;background:var(--green,#81b64c);border-radius:6px;transition:width .4s}
+.pc-es{text-align:center;padding:26px 12px;opacity:.9}.pc-es i{font-style:normal;font-size:34px;display:block;margin-bottom:6px}.pc-es a{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:10px;background:var(--green,#81b64c);color:#fff;font-weight:800;text-decoration:none}
+`;document.head.appendChild(st);
+
+/* themed confirm */
+window.sxConfirm=(msg,okLabel,danger)=>new Promise(res=>{
+ const o=document.createElement('div');o.className='pc-ov';o.innerHTML='<div class="pc-cd" role="alertdialog" aria-modal="true"><p></p><div class="pc-b"><button type="button" class="no">Cancel</button><button type="button" class="'+(danger?'dg':'ok')+' yes"></button></div></div>';
+ o.querySelector('p').textContent=msg;o.querySelector('.yes').textContent=okLabel||'OK';document.body.appendChild(o);
+ const done=v=>{document.removeEventListener('keydown',kd,true);o.remove();res(v)},kd=e=>{if(e.key=='Escape'){e.preventDefault();e.stopPropagation();done(false)}else if(e.key=='Enter'&&document.activeElement.tagName!='BUTTON'){e.preventDefault();done(true)}};
+ document.addEventListener('keydown',kd,true);o.querySelector('.no').onclick=()=>done(false);o.querySelector('.yes').onclick=()=>done(true);o.addEventListener('pointerdown',e=>{if(e.target===o)done(false)});o.querySelector('.yes').focus()});
+
+/* error reporter */
+{const log=[];let last=0;const IGN=/ResizeObserver|Script error|Non-Error promise|Failed to fetch|NetworkError|Load failed|AbortError|firestore|auth\/|network-request|cancel|play\(\) request/i;
+ const show=d=>{if(Date.now()-last<8000)return;last=Date.now();document.querySelectorAll('.pc-err').forEach(x=>x.remove());
+  const e=document.createElement('div');e.className='pc-err';e.setAttribute('role','alert');e.innerHTML='<div><b>Something went wrong</b><small>The site may not work properly. Reloading usually fixes it.</small></div><button type="button" class="cp">Copy details</button><button type="button" class="x" aria-label="Dismiss">✕</button>';
+  e.querySelector('.x').onclick=()=>e.remove();e.querySelector('.cp').onclick=async()=>{const t=log.slice(-5).join('\n---\n')+'\n'+navigator.userAgent+'\n'+location.href;try{await navigator.clipboard.writeText(t);e.querySelector('.cp').textContent='Copied'}catch(x){e.querySelector('.cp').textContent='Could not copy'}};
+  document.body.appendChild(e);setTimeout(()=>e.remove(),15000)};
+ const add=(m,src)=>{m=String(m||'');if(IGN.test(m))return;log.push(new Date().toISOString()+' '+m+(src?'\n'+src:''));if(log.length>20)log.shift();show()};
+ addEventListener('error',e=>{if(e.target&&e.target!==window)return;add(e.message,(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+(e.error&&e.error.stack?'\n'+e.error.stack:''))});
+ addEventListener('unhandledrejection',e=>{const r=e.reason;add(r&&r.message||r,r&&r.stack)})}
+
+/* accessibility */
+const A=()=>Object.assign({z:0,rm:0,fo:0},LS('cp_a11y',{}));
+function applyA(){const a=A(),h=document.documentElement;h.style.zoom=[1,1.1,1.2][a.z]||1;h.classList.toggle('a-rm',!!a.rm);h.classList.toggle('a-fo',!!a.fo)}
+applyA();
+function a11yCard(){const pg=document.getElementById('pg-settings');if(!pg||pg.hidden||document.getElementById('pcA11y'))return;const w=pg.querySelector('.sx-wrap');if(!w||!w.children.length)return;
+ const a=A(),c=document.createElement('div');c.className='sx-card';c.id='pcA11y';c.style.marginTop='14px';
+ c.innerHTML='<h3 style="margin:0 0 10px">Accessibility</h3><div class="sx-f"><label for="pcZ">Interface size</label><select id="pcZ" class="sx-sel"><option value="0">Normal</option><option value="1">Large</option><option value="2">Extra large</option></select></div><div style="margin-top:12px"><label class="chk2"><input type="checkbox" id="pcRm"> Reduce motion (turns off most animations)</label></div><div style="margin-top:8px"><label class="chk2"><input type="checkbox" id="pcFo"> Strong focus outlines for keyboard use</label></div>';
+ w.appendChild(c);const z=c.querySelector('#pcZ'),rm=c.querySelector('#pcRm'),fo=c.querySelector('#pcFo');z.value=String(a.z);rm.checked=!!a.rm;fo.checked=!!a.fo;
+ const sv=()=>{LW('cp_a11y',{z:+z.value,rm:rm.checked?1:0,fo:fo.checked?1:0});applyA()};z.onchange=rm.onchange=fo.onchange=sv}
+
+/* achievements + daily goal */
+const ACH=[['firstWin','🏆','First win','Beat a bot'],['levy','😈','Levy slayer','Beat Evil Levy'],['coach','🧑‍🏫','Student','Finish a game with the coach'],['brill','💎','Brilliant!','Play a brilliant move (shown in analysis)'],['analysed','🔍','Reviewer','Analyse a game'],['pz1','🧩','Puzzle starter','Solve a puzzle'],['pz10','🧠','Puzzle solver','Solve 10 puzzles'],['pz50','🎓','Puzzle master','Solve 50 puzzles'],['goal','🎯','On target','Reach your daily puzzle goal'],['streak3','🔥','On fire','3 daily puzzles in a row']];
+const GOAL=5,dayNo=()=>Math.floor(Date.now()/864e5);
+const got=()=>LS('cp_ach',{});
+function ach(id){const g=got();if(g[id])return;g[id]=Date.now();LW('cp_ach',g);const a=ACH.find(x=>x[0]==id);if(a)toast('🏅 Achievement unlocked: '+a[2]);paintAch()}
+const goal=()=>{const g=LS('cp_goal',{d:0,n:0});return g.d==dayNo()?g:{d:dayNo(),n:0}};
+function paintGoal(){const g=goal(),gs=LS('cp_gs',{last:0,n:0}),alive=gs.last==dayNo()||gs.last==dayNo()-1?gs.n:0,p=Math.min(100,g.n/GOAL*100);
+ document.querySelectorAll('.pc-goal').forEach(e=>{e.innerHTML='<b>🎯 Daily goal: '+Math.min(g.n,GOAL)+' / '+GOAL+' puzzles</b>'+'<small>'+(g.n>=GOAL?'Goal reached today! ':'Solve '+(GOAL-g.n)+' more to reach it. ')+(alive?'🔥 '+alive+' day goal streak':'')+'</small><div class="pc-gb"><span style="width:'+p+'%"></span></div>'})}
+function addGoalCards(){document.querySelectorAll('#gxDaily').forEach(d=>{if(d.nextElementSibling&&d.nextElementSibling.classList.contains('pc-goal'))return;const e=document.createElement('section');e.className='pc-goal hm-sec';d.insertAdjacentElement('afterend',e);paintGoal()})}
+function paintAch(){const g=got();document.querySelectorAll('.pc-ach').forEach(e=>{e.innerHTML=ACH.map(a=>'<div class="pc-ab'+(g[a[0]]?' on':'')+'" title="'+esc(a[3])+'"><i>'+a[1]+'</i><div><b>'+esc(a[2])+'</b><small>'+esc(a[3])+'</small></div></div>').join('')})}
+function achCard(){const pg=document.getElementById('pg-profile');if(!pg||pg.hidden||document.getElementById('pcAch'))return;const s=pg.querySelector('.sx-stats');if(!s)return;
+ const c=document.createElement('div');c.className='sx-card';c.id='pcAch';c.style.marginTop='14px';c.innerHTML='<h3 style="margin:0">Achievements</h3><div class="pc-goal" style="margin-top:10px"></div><div class="pc-ach"></div>';s.insertAdjacentElement('afterend',c);paintAch();paintGoal()}
+function solved(){const n=(LS('cp_pzn',0)|0)+1;LW('cp_pzn',n);ach('pz1');if(n>=10)ach('pz10');if(n>=50)ach('pz50');
+ const g=goal();g.n++;LW('cp_goal',g);if(g.n==GOAL){ach('goal');const gs=LS('cp_gs',{last:0,n:0});gs.n=gs.last==dayNo()-1?gs.n+1:1;gs.last=dayNo();LW('cp_gs',gs);toast('🎯 Daily goal reached!')}paintGoal()}
+if(window.SX){const o=SX.puzzleSolved;SX.puzzleSolved=P=>{try{if(P&&!P.failed&&!P.shown&&!P._cnt){P._cnt=1;solved()}}catch(e){}const r=o&&o(P);try{if(SX.dstreak&&SX.dstreak()>=3)ach('streak3')}catch(e){}return r}}
+addEventListener('cp:gameend',e=>{try{const g=e.detail.game;if(g.coach)ach('coach');if(g.human!='w'&&g.human!='b')return;const won=g.over&&g.over.w===g.human;if(won){ach('firstWin');const op=g.persona&&g.persona[g.human=='w'?'b':'w'];if(op&&op.id=='evil')ach('levy')}}catch(x){}});
+addEventListener('cp:analysis',e=>{try{ach('analysed');const g=e.detail.game,an=e.detail.an;if((g.human=='w'||g.human=='b')&&an.cnt&&an.cnt.brilliant&&an.cnt.brilliant[g.human]>0)ach('brill')}catch(x){}});
+
+/* friendlier empty lists */
+function empties(){document.querySelectorAll('.an-none:not(.pc-es)').forEach(e=>{const t=e.textContent;e.classList.add('pc-es');e.innerHTML='<i>♟</i>'+esc(t)+'<br><a href="#/bots">Play a bot</a>'})}
+
+let tm=0;const run=()=>{tm=0;try{a11yCard();achCard();addGoalCards();empties()}catch(e){}};
+new MutationObserver(()=>{if(!tm)tm=setTimeout(run,250)}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(run,400));setTimeout(run,800);
 })();
 </script>
 </body></html>
