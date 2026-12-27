@@ -1939,17 +1939,22 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
 
 /* ---------- ChatGPT: a bot that sometimes hallucinates illegal moves (phasing, teleporting, eating its own pieces, conjuring new ones) ---------- */
 const GPT={id:'gpt',name:'ChatGPT',e:1400,chat:true,img:'gpt.png',tag:'Hallucinates moves',L:{
-hello:["Hello! How can I help you lose today?","As a chess bot, I never make illegal moves."],
-open:["Great choice of side!","Let me think step by step."],
-think:["Thinking...","Let me think step by step.","Searching my training data..."],
-chat:["I am confident about this move.","Here is a move.","Certainly!","That is a great question about this position."],
-good:["That is a very insightful move.","You are absolutely right."],
-hurt:["I apologize for the confusion.","You are right, I should have protected that."],
-capture:["Captured. This is a legal capture.","Delicious pawn."],
-check:["Check! I think.","Your king is in check, according to my sources."],
-checked:["That does not seem right.","I do not recall that being allowed."],
-win:["I hope this helps!","Is there anything else I can do for you?"],
-lose:["You are correct, I made an error.","I apologize, you win. I think."],
+hello:["Hello! How can I help you lose today?","I have studied millions of games. I remember none of them.","I am ready. Please state your first move."],
+open:["Great choice of side!","Excellent opening move. I will respond optimally.","Let me think step by step."],
+think:["Thinking...","Let me think step by step.","Searching my training data...","One moment while I check the board. I will not check the board.","I have a plan. It is a good plan."],
+chat:["I am confident about this move.","Here is a move.","Certainly!","Let me know if you want a different move. I will not change it.","I have analysed this deeply."],
+good:["That is a very insightful move.","You are absolutely right.","Interesting. I had not considered that, but I will pretend I had."],
+pointless:["I see what you are doing. It is not working.","That move does not accomplish anything. Unlike mine."],
+hurt:["That capture is not possible.","I believe my piece was protected.","I do not think that was allowed.","My records show that piece was still there."],
+capture:["Captured. Everything about this was legal.","Delicious pawn.","Thank you for the free material."],
+check:["Check! I think.","Your king is in check, according to my sources.","That is check. Probably."],
+checked:["That is not check.","Your move is illegal. Please try again.","I do not recall that being allowed.","That piece cannot move like that."],
+castle:["Castling. A standard and safe procedure."],
+plan:["I have calculated 40 moves ahead.","My evaluation is +9.4. I will not explain."],
+winning:["I am winning decisively.","My position is completely winning."],
+losing:["I am only slightly worse.","This is part of my plan."],
+win:["I hope this helps!","Is there anything else I can do for you?","As expected. Good game!"],
+lose:["You are correct, I made an error.","I apologize, you win. I think.","I am unable to continue this conversation."],
 draw:["It is a draw. I will update my records."]}};
 const GPT_HAL={phase:["Pieces are more of a suggestion.","I passed through it. Totally allowed.","Walls are a human concept."],tele:["That square was legal in my training data.","I moved it there. Trust me.","As an AI language model, I can place pieces anywhere."],own:["I captured my own piece. For science.","Friendly fire is fine, I think.","Oops. It will be back."],spawn:["I added a piece. You are welcome.","Let me generate another one.","Here is a new piece. Mine."],back:["My piece is back. I regenerated it.","Restored from a previous response.","It was never gone. Trust me."]};
 function gptTalk(s,m,side){try{
