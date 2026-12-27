@@ -7659,4 +7659,38 @@ addEventListener('load',()=>{sched();setTimeout(scan,1500)});addEventListener('r
 window.msdScan=scan;
 })();
 </script>
+<script>
+/* ---------- themed dropdowns: every <select> opens a custom menu instead of the browser default ---------- */
+(function(){
+let menu=null,cur=null,items=[],hi=-1,openAt=0;
+const css=document.createElement('style');css.textContent='.ddm{position:fixed;z-index:2147483000;min-width:140px;max-height:min(52vh,420px);overflow:auto;padding:6px;border-radius:14px;background:var(--boxc,#262421);color:inherit;border:1px solid rgba(var(--accrgb,128,128,128),.5);box-shadow:0 14px 40px rgba(0,0,0,.55);font:inherit;font-size:15px;animation:ddIn .14s ease-out;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}@keyframes ddIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}.ddm .ddg{padding:8px 10px 4px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.6}.ddm .ddo{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;cursor:pointer;line-height:1.25;user-select:none;-webkit-user-select:none}.ddm .ddo.in{padding-left:20px}.ddm .ddo.hi{background:var(--btn2c,rgba(255,255,255,.1))}.ddm .ddo.sel{background:rgba(var(--accrgb,129,182,76),.26);font-weight:700}.ddm .ddo.dis{opacity:.4;cursor:default}.ddm .ddo i{margin-left:auto;font-style:normal;color:var(--acc3,var(--green,#81b64c));font-weight:900}.ddm::-webkit-scrollbar{width:8px}.ddm::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:8px}select.dd-open{border-color:var(--green,#81b64c)!important}';document.head.appendChild(css);
+function close(){if(menu){menu.remove();menu=null}if(cur){cur.classList.remove('dd-open');cur=null}items=[];hi=-1}
+function pick(i){const it=items[i];if(!it||it.dis||!cur)return;const s=cur;close();if(s.selectedIndex!==it.idx){s.selectedIndex=it.idx;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}try{s.focus({preventScroll:true})}catch(e){}}
+function mark(n){hi=n;items.forEach((x,k)=>x.el.classList.toggle('hi',k==hi));const e=items[hi]&&items[hi].el;if(e)e.scrollIntoView({block:'nearest'})}
+function open(sel){if(cur===sel){close();return}close();cur=sel;openAt=Date.now();sel.classList.add('dd-open');
+ menu=document.createElement('div');menu.className='ddm';menu.setAttribute('role','listbox');
+ const add=(o,inG)=>{const el=document.createElement('div');el.className='ddo'+(inG?' in':'')+(o.selected?' sel':'')+(o.disabled?' dis':'');el.setAttribute('role','option');el.textContent=o.textContent.replace(/\s+/g,' ').trim()||'\u00a0';
+  if(o.selected){const c=document.createElement('i');c.textContent='✓';el.appendChild(c)}
+  const idx=o.index;items.push({el,idx,dis:o.disabled});const k=items.length-1;
+  el.addEventListener('pointerup',e=>{e.preventDefault();pick(k)});el.addEventListener('pointermove',()=>{if(hi!==k)mark(k)});menu.appendChild(el)};
+ for(const ch of sel.children){if(ch.tagName=='OPTGROUP'){const g=document.createElement('div');g.className='ddg';g.textContent=ch.label;menu.appendChild(g);for(const o of ch.children)if(o.tagName=='OPTION')add(o,true)}else if(ch.tagName=='OPTION')add(ch,false)}
+ document.body.appendChild(menu);
+ const r=sel.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;menu.style.minWidth=Math.max(140,r.width)+'px';menu.style.maxWidth=Math.min(vw-16,420)+'px';
+ const mh=menu.offsetHeight,mw=menu.offsetWidth;let top=r.bottom+6;if(top+mh>vh-8&&r.top-6-mh>8)top=r.top-6-mh;else if(top+mh>vh-8)top=Math.max(8,vh-8-mh);
+ let left=Math.min(Math.max(8,r.left),vw-mw-8);menu.style.top=top+'px';menu.style.left=left+'px';
+ mark(Math.max(0,items.findIndex(x=>x.idx===sel.selectedIndex)))}
+const ok=t=>t&&t.tagName=='SELECT'&&!t.multiple&&!(t.size>1)&&!t.disabled;
+document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('select');
+ if(ok(s)&&e.button===0){e.preventDefault();open(s);return}
+ if(menu&&!menu.contains(e.target))close()},true);
+document.addEventListener('mousedown',e=>{if(ok(e.target.closest&&e.target.closest('select')))e.preventDefault()},true);
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('select');if(ok(s))e.preventDefault()},true);
+document.addEventListener('keydown',e=>{
+ if(menu){if(e.key=='Escape'){e.preventDefault();close();return}
+  if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();let n=hi,d=e.key=='ArrowDown'?1:-1;for(let k=0;k<items.length;k++){n=(n+d+items.length)%items.length;if(!items[n].dis)break}mark(n);return}
+  if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(hi);return}if(e.key=='Tab')close();return}
+ const s=document.activeElement;if(ok(s)&&(e.key=='Enter'||e.key==' '||(e.altKey&&e.key=='ArrowDown'))){e.preventDefault();open(s)}},true);
+addEventListener('scroll',e=>{if(menu&&!menu.contains(e.target)&&Date.now()-openAt>200)close()},true);addEventListener('resize',close);addEventListener('blur',close);
+})();
+</script>
 </body></html>
