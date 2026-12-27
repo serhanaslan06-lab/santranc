@@ -291,6 +291,8 @@ body[data-gt=play]:not(.fs) #playfoot #pause[hidden]{display:none}
 body[data-gt=play]:not(.fs) #playfoot #newg{display:none!important}
 body[data-gt=play]:not(.fs) #playfoot.pf-idle #newg{display:block!important;flex:1 1 100%;order:-1;margin:6px 6px 4px!important;padding:14px;font-size:18px}
 body[data-gt=play]:not(.fs) #t-play{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:min(82vh,calc(var(--vvh,100vh) - 44px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--boxs,#262421);border-radius:18px 18px 0 0;padding:14px 16px calc(64px + env(safe-area-inset-bottom));display:flex!important;flex-direction:column;gap:10px;transform:translate3d(0,105%,0);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s .45s;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
+#shTabs [data-go=coach]{display:none}body.cosess #shTabs [data-go=coach]{display:block}body.cosess #shTabs [data-go=setup],body.cosess #shTabs [data-go=pieces]{display:none}.co-h{display:none}
+body[data-gt=play]:not(.fs) #t-coach:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:min(82vh,calc(var(--vvh,100vh) - 44px));overflow-y:auto;overscroll-behavior:contain;background:var(--boxs,#262421);border-radius:18px 18px 0 0;padding:14px 16px calc(70px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.55)}body[data-gt=play]:not(.fs) #t-coach .co-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:19px}
 body[data-gt=play]:not(.fs) #t-play>*{flex-shrink:0}
 @supports(height:100dvh){body[data-gt=play]:not(.fs) #t-play{max-height:min(82dvh,calc(var(--vvh,100dvh) - 44px))}}
 body.opts[data-gt=play]:not(.fs) #t-play{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.25,1),visibility 0s}
@@ -1337,7 +1339,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    </div>
    <div class="small" id="anHint">Play a game (or a few moves), then analyze it. Moves are rated by Stockfish.</div>
   </div>
-  <div class="body" id="t-coach" hidden><div id="coDet"></div></div>
+  <div class="body" id="t-coach" hidden><div class="co-h"><b>Coach notes</b><button type="button" id="coX" class="btn g s">Close</button></div><div id="coDet"></div></div>
   <div class="body" id="t-setup" hidden>
    <h4>Pick a piece, then click squares to place it</h4>
    <div class="pal" id="palw"></div><div class="pal" id="palb"></div>
@@ -2730,8 +2732,8 @@ function setupErr(){const wk=setup.filter(p=>p=='wK').length,bk=setup.filter(p=>
  if(setup.some((p,i)=>p&&p[1]=='P'&&(i<8||i>55)))return"Pawns can't be on the first or last rank.";
  if(!$('illegal').checked&&$('variant').value!='fog'){const sv=FOG;FOG=false;const c=inCheck(newState(setup,setupTurn),setupTurn=='w'?'b':'w');FOG=sv;if(c)return'Illegal position: the side not to move is in check.'}return''}
 function updSetup(){const e=setupErr(),box=$('err');if(box.textContent!==e){box.textContent=e;if(e){box.style.animation='none';void box.offsetWidth;box.style.animation=''}}box.hidden=!e;$('start').disabled=!!e}
-function showTab(t){const was=tab;document.body.dataset.gt=t;if(t!='play')document.body.classList.remove('opts');if(typeof PD!=='undefined'&&PD.active&&t!='pieces')pdExit();tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t==t));document.body.classList.toggle('anmode',t=='analysis'&&!!(game&&game.loaded));
- for(const x of['play','analysis','coach','setup','puzzle','pieces'])$('t-'+x).hidden=x!=t;$('playfoot').hidden=t!='play';if(was=='puzzle'&&t!='puzzle'&&game&&game.puzzle){cancelPz();newGame();game.idle=true;game.started=false}if(t=='puzzle'&&was!='puzzle'&&!(game&&game.puzzle)&&!window.__pzDeep&&!/[?&]p=[-KQRBNPkqrbnp]{64}/.test(location.hash))startPuzzle();sel=null;
+function showTab(t){const was=tab;document.body.dataset.gt=t=='coach'?'play':t;if(t!='play')document.body.classList.remove('opts');if(typeof PD!=='undefined'&&PD.active&&t!='pieces')pdExit();tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t==t));document.body.classList.toggle('anmode',t=='analysis'&&!!(game&&game.loaded));
+ for(const x of['play','analysis','coach','setup','puzzle','pieces'])$('t-'+x).hidden=x!=t;$('playfoot').hidden=t!='play'&&t!='coach';if(was=='puzzle'&&t!='puzzle'&&game&&game.puzzle){cancelPz();newGame();game.idle=true;game.started=false}if(t=='puzzle'&&was!='puzzle'&&!(game&&game.puzzle)&&!window.__pzDeep&&!/[?&]p=[-KQRBNPkqrbnp]{64}/.test(location.hash))startPuzzle();sel=null;
  if((t=='setup')!==(was=='setup')){if(t=='setup'){syncPieces(setup);updSetup()}else syncPieces((view==null?game.s:posAt(view)).b)}
  render()}
 document.querySelectorAll('.tab').forEach(e=>e.onclick=()=>showTab(e.dataset.t));
@@ -2786,13 +2788,13 @@ $('newg').onclick=playNow;
  $('mvPrev').innerHTML=svg('chev','mv-ic');$('mvNext').innerHTML=svg('chev2','mv-ic');
  const sh=document.createElement('div');sh.className='sh-h';sh.innerHTML='<b>Options</b><button type="button" id="shX" aria-label="Close">'+svg('x','mv-ic')+'</button>';
  const ac=document.createElement('div');ac.className='sh-acts';ac.innerHTML=[['shNew','play','New game'],['shFlip','flip','Flip board'],['shFs','fs','Full screen'],['shDraw','draw','Offer draw'],['shAn','an','Analyze game']].map(a=>'<button type="button" id="'+a[0]+'">'+svg(a[1])+'<span>'+a[2]+'</span></button>').join('');
- const tb=document.createElement('div');tb.id='shTabs';tb.innerHTML='<button type="button" class="on" data-go="play">Play</button><button type="button" data-go="setup">Setup</button><button type="button" data-go="pieces">Pieces</button>';
+ const tb=document.createElement('div');tb.id='shTabs';tb.innerHTML='<button type="button" class="on" data-go="play">Play</button><button type="button" data-go="coach">Coach</button><button type="button" data-go="setup">Setup</button><button type="button" data-go="pieces">Pieces</button>';
  const tp=$('t-play');tp.prepend(ac);tp.prepend(tb);tp.prepend(sh);
  const bk=document.createElement('div');bk.id='optBack';document.body.appendChild(bk);
  const close=()=>document.body.classList.remove('opts');
- $('optBtn').onclick=()=>document.body.classList.toggle('opts');bk.onclick=close;$('shX').onclick=close;
+ $('optBtn').onclick=()=>document.body.classList.toggle('opts');bk.onclick=()=>{close();if(tab=='coach')showTab('play')};$('shX').onclick=close;
  document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});window.addEventListener('hashchange',close);
- tb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='play')return;close();showTab(b.dataset.go);window.scrollTo(0,0)});
+ tb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='play')return;close();showTab(b.dataset.go);window.scrollTo(0,0)});{const cx=$('coX');if(cx)cx.onclick=()=>showTab('play')}
  $('shNew').onclick=()=>{close();playNow()};$('shFlip').onclick=()=>{close();$('flipb').click()};$('shFs').onclick=()=>{close();$('fsBtn').click()};
  $('shDraw').onclick=()=>{close();$('drawb').click()};$('shAn').onclick=()=>{close();const t=document.querySelector('.tab[data-t="analysis"]');if(t)t.click()};
  $('hintBtn').onclick=async()=>{const g=game,b=$('hintBtn');if(coachOn()){coachAdvice();return}if(!g||g.over||g.idle||thinking||g.human=='both'||g.human=='bots'||isBot(g.s.turn)||view!=null||!(g.v=='std'||g.v=='960')||g.fog||g.ill)return;
