@@ -199,7 +199,11 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 .moves div{padding:5px 10px;color:#ddd;font-weight:600;border-radius:4px;cursor:default}.moves .n{color:#777;background:var(--box3c,#2b2926);font-weight:400}
 .moves .cur{background:#42403c;color:#fff}.moves.rv div:not(.n){cursor:pointer}.moves.rv div:not(.n):hover{background:var(--box3c,#3a3835)}
 .moves b{display:inline-block;min-width:16px;height:16px;border-radius:50%;color:#fff;font-size:10px;line-height:16px;text-align:center;margin-left:5px;vertical-align:1px}
-.pal{display:flex;flex-wrap:wrap;gap:4px}
+.st-sec h4{margin:14px 0 8px}.st-opp{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.st-ob{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px 8px;border:2px solid transparent;border-radius:12px;background:var(--box2c,#262421);color:inherit;font:inherit;cursor:pointer;min-width:0;transition:background .12s,border-color .12s,transform .12s}.st-ob:hover{background:var(--box3c,#33312d);transform:translateY(-1px)}.st-ob.on{border-color:var(--green);background:rgba(var(--accrgb,129,182,76),.16)}.st-ob .st-av{width:48px;height:48px;border-radius:11px;overflow:hidden;display:block;background:var(--box3c,#33312d)}.st-ob .st-av img,.st-ob .st-av svg{width:100%;height:100%;display:block;object-fit:cover}.st-ob b{font-size:12.5px;line-height:1.15;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.pal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.pal>*{min-width:0}
+@media(max-width:980px){.bp-bg{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!important}.bp-bc b{white-space:normal!important;line-height:1.15;font-size:11.5px!important;text-align:center;overflow-wrap:anywhere}}
+@media(max-width:420px){.bp-ob{gap:7px!important;padding:0 10px!important;font-size:14px!important}.bp-ob>svg:first-child{display:none}}
+
 .pb{width:48px;height:48px;background:var(--btnc,#3c3a37);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,transform .12s}
 .pb:hover{background:var(--btn2c,#4b4946);transform:translateY(-1px)}.pb.on{outline:2px solid var(--green);background:var(--btn2c,#4b4946)}.pb .pp{width:38px;height:38px;display:block}
 
@@ -802,7 +806,7 @@ body.pzmode .tab:not([data-t="puzzle"]){display:none}
  #anOut:not([hidden]){display:flex;flex-direction:column}
  #anOut .an-nav{order:-4;margin-bottom:6px}#anOut #anNote{order:-3;margin-bottom:6px}#anOut .acc{order:-2}#anOut .cls{order:-1}
  #t-setup:not([hidden]){display:flex;flex-direction:column}
- #t-setup #start{order:-6}#t-setup #err{order:-5}#t-setup>.row:has(#stm){order:-4}
+ #t-setup #start{order:-6}#t-setup #err{order:-5}#t-setup>.row:has(#stm){order:-4}#t-setup>#stOppSec{order:-3}
 }
 /* narrow phones: let the (wider) logo shrink so it never runs into the messages / profile buttons */
 @media(max-width:430px){
@@ -1348,7 +1352,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="btns"><button class="btn g" id="std">Standard</button><button class="btn g" id="clr">Clear</button><button class="btn g" id="inv">Invert pieces</button></div>
    <div class="btns"><button class="btn g" id="rnd">🎲 Random legal position</button></div>
    <div class="btns"><button class="btn g" id="sflip">Flip board</button><button class="btn g" id="flipX">Flip board X</button><button class="btn g" id="flipY">Flip board Y</button></div>
-   <div class="row"><span>Play against</span><select id="stOpp"></select></div>
+   <div class="st-sec" id="stOppSec"><h4>Play against</h4><div class="st-opp" id="stOppG"></div></div>
    <div id="err" hidden></div>
    <button class="btn" id="start">Start game from this position</button>
    <div class="small">Each side needs exactly one king. Castling works when a king and rook are on their original squares. Custom pieces switch the bot to the built-in engine (Stockfish only knows standard chess).</div>
@@ -2845,7 +2849,7 @@ $('flipY').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++)n[(7-(
 $('inv').onclick=()=>{setup=setup.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null);syncPieces(setup);updSetup()};
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
-$('stOpp').onchange=e=>{const v=e.target.value;if(v=='e'){SEL.tab='eng';SEL.ob=null}else{const o=OTHERBOTS[+v.slice(1)];SEL.tab='evil';SEL.ob=o;const va=$('variant');if(va.value!='std'){va.value='std';va.dispatchEvent(new Event('change'))}}syncSel()};
+$('stOppG').onclick=e=>{const bt=e.target.closest('.st-ob');if(!bt)return;const v=bt.dataset.v;if(v=='e'){SEL.tab='eng';SEL.ob=null}else{const o=OTHERBOTS[+v.slice(1)];SEL.tab='evil';SEL.ob=o;const va=$('variant');if(va.value!='std'){va.value='std';va.dispatchEvent(new Event('change'))}}stOppSync();syncSel()};
 {const _sh=showTab;showTab=function(t){const r=_sh.apply(this,arguments);if(t=='setup')stOppSync();return r}}
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
 $('start').onclick=()=>{if(setupErr()){updSetup();return}setupTurn=$('stm').value=='b'?'b':'w';showTab('play');window.__useSetup=true;playNow()};
@@ -2922,7 +2926,8 @@ function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100)
  return{elo:el,persona:pe}}
 function resolveMode(){return $('who').value}
 function rollSide(){if(SEL.tab=='vs')return;if(SEL.as=='r')$('who').value=Math.random()<.5?'w':'b';setFlip($('who').value=='b')}
-function stOppSync(){const e=document.getElementById('stOpp');if(!e)return;if(!e.options.length)e.innerHTML='<option value="e">Engine</option>'+OTHERBOTS.map((b,i)=>'<option value="o'+i+'">'+b.name+'</option>').join('');e.value=SEL.tab=='evil'&&SEL.ob?'o'+OTHERBOTS.indexOf(SEL.ob):SEL.tab=='evil'?'o0':'e';if(!e.value)e.value='e'}
+function stOppSync(){const g=document.getElementById('stOppG');if(!g)return;if(!g.children.length){const av=b=>b.img?'<img src="'+b.img+'" alt="" draggable="false">':'';g.innerHTML='<button type="button" class="st-ob" data-v="e"><span class="st-av">'+ENG_AV+'</span><b>Engine</b></button>'+OTHERBOTS.map((b,k)=>'<button type="button" class="st-ob" data-v="o'+k+'"><span class="st-av">'+av(b)+'</span><b>'+b.name+'</b></button>').join('')}
+ const cur=SEL.tab=='evil'?'o'+Math.max(0,OTHERBOTS.indexOf(SEL.ob||EVIL)):'e';g.querySelectorAll('.st-ob').forEach(x=>x.classList.toggle('on',x.dataset.v==cur))}
 function syncSel(){const m=SEL.tab=='vs'?SEL.vs.mode:(SEL.as=='b'?'b':'w');$('who').value=m;uiMode();
  if(game&&!game.puzzle&&(game.idle||!game.hist.length)){const cfg=curCfg(m);game.persona=cfg.persona;$('who').dispatchEvent(new Event('change'));game.persona=cfg.persona;game.elo=cfg.elo;render()}
  saveSel()}
