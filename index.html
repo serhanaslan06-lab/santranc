@@ -1956,6 +1956,11 @@ losing:["I am only slightly worse.","This is part of my plan."],
 win:["I hope this helps!","Is there anything else I can do for you?","As expected. Good game!"],
 lose:["You are correct, I made an error.","I apologize, you win. I think.","I am unable to continue this conversation."],
 draw:["It is a draw. I will update my records."]}};
+const DICE={id:'dice',name:'Dice',e:100,chat:false,img:'dice.svg',tag:'Completely random',L:{}};
+function diceMate1(r,by){/* does the side to move in r have a mate in 1? by = that side */try{const opp=by=='w'?'b':'w';for(const o of legal(r)){const r2=apply(r,o);if(inCheck(r2,opp)&&!legal(r2).length)return true}}catch(e){}return false}
+function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.turn,opp=side=='w'?'b':'w';
+ let pool=ms;if(chance(.4)&&diceMate1({b:s.b,turn:opp,ep:-1,cr:s.cr},opp)){const safe=ms.filter(m=>!diceMate1(apply(s,m),opp));if(safe.length&&safe.length<ms.length)pool=safe}
+ return pick(pool)}
 const GPT_HAL={phase:["Pieces are more of a suggestion.","I passed through it. Totally allowed.","Walls are a human concept."],tele:["That square was legal in my training data.","I moved it there. Trust me.","As an AI language model, I can place pieces anywhere."],own:["I captured my own piece. For science.","Friendly fire is fine, I think.","Oops. It will be back."],spawn:["I added a piece. You are welcome.","Let me generate another one.","Here is a new piece. Mine."],back:["My piece is back. I regenerated it.","Restored from a previous response.","It was never gone. Trust me."]};
 function gptTalk(s,m,side){try{
  const opp=side=='w'?'b':'w',ns=apply(s,m),b=ns.b,NM={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'},sq=i=>FILES[i&7]+(8-(i>>3));
@@ -2315,7 +2320,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfEnsure();
-  const st0=g.sc[side];let m=await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
+  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
   let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
@@ -6235,7 +6240,7 @@ const botsPage=(kind)=>{
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const opts='<option value="e">Engine</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const OTHER=[EVIL,GPT];/* more bots go here: {id,name,elo,tag,img} */
+ const OTHER=[EVIL,GPT,DICE];/* more bots go here: {id,name,elo,tag,img} */
  const card=b=>'<button type="button" class="bp-bc" data-i="'+OTHER.indexOf(b)+'" aria-label="'+esc(b.name)+'"><span class="bp-bv">'+(b.img?'<img src="'+esc(b.img)+'" alt="" draggable="false">':'<i>'+esc(b.name.slice(0,1))+'</i>')+'</span><b>'+esc(b.name)+'</b><small>'+esc(b.tag||'')+'</small><span class="bp-be">'+b.e+'</span></button>';
  const others=(VS||!OTHER.length)?'':'<div class="bp-right"><h2 class="bp-oh">Other bots</h2><div class="bp-bg" id="bpOg">'+OTHER.map(card).join('')+'</div><div class="bp-note" id="bpNote" hidden></div></div>';
  box.innerHTML='<div class="bp'+(VS||!OTHER.length?'':' bp2')+'"><div class="bp-split"><div class="bp-left">'+
