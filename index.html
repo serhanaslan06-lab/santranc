@@ -1349,7 +1349,6 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="btns"><button class="btn g" id="rnd">🎲 Random legal position</button></div>
    <div class="btns"><button class="btn g" id="swap">⇄ Swap white &amp; black</button><button class="btn g" id="sflip">Flip board</button></div>
    <div id="err" hidden></div>
-   <div class="row"><span>Endgame practice</span><select id="egSel"><option value="">Choose…</option><option value="8/8/8/4k3/8/8/3Q4/4K3">King + Queen vs King</option><option value="8/8/8/4k3/8/8/3R4/4K3">King + Rook vs King</option><option value="8/8/8/4k3/8/8/3BB3/4K3">Two Bishops vs King</option><option value="8/8/8/4k3/8/8/3BN3/4K3">Bishop + Knight vs King</option><option value="8/8/8/4k3/8/4K3/4P3/8">King + Pawn vs King</option><option value="1K1k4/1P6/8/8/8/8/r7/2R5">Lucena position</option><option value="8/8/8/8/8/5k2/6p1/5K2">Defend: K vs K + pawn (as White)</option></select></div>
    <button class="btn" id="start">Start game from this position</button>
    <div class="small">Each side needs exactly one king. Castling works when a king and rook are on their original squares. Custom pieces switch the bot to the built-in engine (Stockfish only knows standard chess).</div>
   </div>
@@ -2837,8 +2836,6 @@ $('swap').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++){const 
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
-$('egSel').onchange=()=>{const f=$('egSel').value;if(!f)return;const b=[];for(const row of f.split('/'))for(const ch of row){if(/\d/.test(ch))for(let k=0;k<+ch;k++)b.push(null);else b.push((ch===ch.toUpperCase()?'w':'b')+ch.toUpperCase())}
- if(b.length!=64)return;const defend=/Defend/.test($('egSel').selectedOptions[0].textContent);setup=b;setupTurn='w';$('stm').value='w';syncPieces(setup);updSetup();if(!$('start').disabled)$('start').click();$('egSel').value=''};
 $('start').onclick=()=>{if(setupErr()){updSetup();return}showTab('play');playNow()};
 function playNow(){rollSide();newGame();game.started=true;game.idle=false;render();maybeBot();armIdle()}
 $('newg').onclick=playNow;
