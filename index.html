@@ -1344,10 +1344,10 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
   <div class="body" id="t-setup" hidden>
    <h4>Pick a piece, then click squares to place it</h4>
    <div class="pal" id="palw"></div><div class="pal" id="palb"></div>
-   <div class="row"><span>Side to move</span><select id="stm"><option value="w">White</option><option value="b">Black</option></select></div>
-   <div class="btns"><button class="btn g" id="std">Standard</button><button class="btn g" id="clr">Clear</button><button class="btn g" id="mir">Mirror W→B</button><button class="btn g" id="mir2">Mirror B→W</button></div>
+   <div class="row"><span>Who starts</span><select id="stm"><option value="w">White starts</option><option value="b">Black starts</option></select></div>
+   <div class="btns"><button class="btn g" id="std">Standard</button><button class="btn g" id="clr">Clear</button><button class="btn g" id="inv">Invert pieces</button></div>
    <div class="btns"><button class="btn g" id="rnd">🎲 Random legal position</button></div>
-   <div class="btns"><button class="btn g" id="swap">⇄ Swap white &amp; black</button><button class="btn g" id="sflip">Flip board</button></div>
+   <div class="btns"><button class="btn g" id="sflip">Flip board</button></div>
    <div id="err" hidden></div>
    <button class="btn" id="start">Start game from this position</button>
    <div class="small">Each side needs exactly one king. Castling works when a king and rook are on their original squares. Custom pieces switch the bot to the built-in engine (Stockfish only knows standard chess).</div>
@@ -2830,9 +2830,7 @@ function randomPosition(){const saved=FOG;FOG=false;try{
 $('rnd').onclick=()=>{const r=randomPosition();if(!r)return;setup=r.b;setupTurn=r.turn;$('stm').value=r.turn;syncPieces(setup);updSetup()};
 $('std').onclick=()=>{setup=std();syncPieces(setup);updSetup()};
 $('clr').onclick=()=>{setup=Array(64).fill(null);syncPieces(setup);updSetup()};
-const mirSide=(from)=>{const to=from=='w'?'b':'w',n=setup.map(p=>p&&p[0]==from?p:null),m2=setup.map(p=>p&&p[0]==from?p:null);for(let i=0;i<64;i++)if(setup[i]&&setup[i][0]==from){const r=i>>3,c=i&7,d=(7-r)*8+c;if(!n[d])n[d]=to+setup[i].slice(1)}setup=n;syncPieces(setup);updSetup()};
-$('mir').onclick=()=>mirSide('w');$('mir2').onclick=()=>mirSide('b');
-$('swap').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++){const p=setup[i];if(!p)continue;const r=i>>3,c=i&7;n[(7-r)*8+c]=(p[0]=='w'?'b':'w')+p.slice(1)}setup=n;syncPieces(setup);updSetup();setFlip(!flip)};
+$('inv').onclick=()=>{setup=setup.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null);syncPieces(setup);updSetup()};
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
