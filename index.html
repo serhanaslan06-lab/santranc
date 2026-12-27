@@ -1347,7 +1347,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="row"><span>Who starts</span><select id="stm"><option value="w">White starts</option><option value="b">Black starts</option></select></div>
    <div class="btns"><button class="btn g" id="std">Standard</button><button class="btn g" id="clr">Clear</button><button class="btn g" id="inv">Invert pieces</button></div>
    <div class="btns"><button class="btn g" id="rnd">🎲 Random legal position</button></div>
-   <div class="btns"><button class="btn g" id="sflip">Flip board</button></div>
+   <div class="btns"><button class="btn g" id="sflip">Flip board</button><button class="btn g" id="flipX">Flip board X</button><button class="btn g" id="flipY">Flip board Y</button></div>
    <div id="err" hidden></div>
    <button class="btn" id="start">Start game from this position</button>
    <div class="small">Each side needs exactly one king. Castling works when a king and rook are on their original squares. Custom pieces switch the bot to the built-in engine (Stockfish only knows standard chess).</div>
@@ -2830,6 +2830,8 @@ function randomPosition(){const saved=FOG;FOG=false;try{
 $('rnd').onclick=()=>{const r=randomPosition();if(!r)return;setup=r.b;setupTurn=r.turn;$('stm').value=r.turn;syncPieces(setup);updSetup()};
 $('std').onclick=()=>{setup=std();syncPieces(setup);updSetup()};
 $('clr').onclick=()=>{setup=Array(64).fill(null);syncPieces(setup);updSetup()};
+$('flipX').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++)n[(i>>3)*8+(7-(i&7))]=setup[i];setup=n;syncPieces(setup);updSetup()};
+$('flipY').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++)n[(7-(i>>3))*8+(i&7)]=setup[i];setup=n;syncPieces(setup);updSetup()};
 $('inv').onclick=()=>{setup=setup.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null);syncPieces(setup);updSetup()};
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
