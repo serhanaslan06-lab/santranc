@@ -6309,7 +6309,7 @@ const coachPage=()=>{
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>Plain and patient</small>'],['evil','<span class="bp-bv"><img src="'+esc(EVIL.img)+'" alt="" draggable="false"></span><b>'+esc(EVIL.name)+'</b><small>'+esc(EVIL.tag||'')+'</small>'],['gpt','<span class="bp-bv"><img src="'+esc(GPT.img)+'" alt="" draggable="false"></span><b>'+esc(GPT.name)+'</b><small>Confident explanations</small>']];/* more coaches go here */
+ const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>Plain and patient</small>']].concat(OTHERBOTS.map((b,k)=>['o'+k,'<span class="bp-bv"><img src="'+esc(b.img)+'" alt="" draggable="false"></span><b>'+esc(b.name)+'</b><small>Same coaching</small>']));/* every bot in OTHERBOTS is a coach automatically */
  box.innerHTML='<div class="bp cp"><div class="bp-split"><div class="bp-left">'+
   '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Coach</h1><span class="bp-sp"></span></div>'+
   '<div class="bp-note" id="cpNote">Your coach plays against you and tells you in the speech bubble what is good or bad about every move and why. Blunders and stalemates are stopped so you can try again. Press Hint any time for advice. Standard chess only.</div>'+
@@ -6325,9 +6325,9 @@ const coachPage=()=>{
  g('cpEN').onchange=e=>setE(e.target.value);g('cpER').oninput=e=>{g('cpEN').value=e.target.value;box.querySelectorAll('[data-e]').forEach(x=>x.textContent=e.target.value)};g('cpER').onchange=e=>setE(e.target.value);
  g('cpCards').onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;st.who=b.dataset.w;paint()};
  g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
- g('cpGo').onclick=()=>{SEL.tab=st.who=='eng'?'eng':'evil';SEL.ob=st.who=='evil'?EVIL:st.who=='gpt'?GPT:null;const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
+ g('cpGo').onclick=()=>{SEL.tab=st.who=='eng'?'eng':'evil';SEL.ob=st.who=='eng'?null:(OTHERBOTS[+String(st.who).slice(1)]||EVIL);const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
   window.CoachSess=true;syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
- SEL.tab=st.who=='eng'?'eng':'evil';SEL.ob=st.who=='evil'?EVIL:st.who=='gpt'?GPT:null;syncSel();paint();
+ SEL.tab=st.who=='eng'?'eng':'evil';SEL.ob=st.who=='eng'?null:(OTHERBOTS[+String(st.who).slice(1)]||EVIL);syncSel();paint();
 };
 X.R.coach=coachPage;
 
