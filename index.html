@@ -1875,7 +1875,7 @@ function applyBlind(){const v=$('blind').value,L=$('pcs');L.classList.remove('bl
 /* ---------- game state ---------- */
 function newGame(){if(game&&game.loaded&&tab=='analysis')showTab('play');clearTimeout(idleT);hideAllSay();moods={w:null,b:null};pre=[];marks=[];view=null;an=null;resetAnalysisUI();
  const mode=resolveMode(),cfg=curCfg(mode);
- const vv=$('variant').value;VAR=vv=='fog'?'std':vv;CF={kf:4,qr:0,kr:7};let startB=setup.slice(),sTurn=setupTurn;dropSel=null;
+ const vv=$('variant').value;VAR=vv=='fog'?'std':vv;CF={kf:4,qr:0,kr:7};const useS=window.__useSetup;window.__useSetup=false;let startB=useS?setup.slice():std(),sTurn=useS?setupTurn:'w';dropSel=null;
  if(VAR=='960'){const g9=PREV960||gen960();PREV960=null;startB=g9.b;CF=g9.cf;sTurn='w'}
  const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
@@ -2836,7 +2836,7 @@ $('inv').onclick=()=>{setup=setup.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null);
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
-$('start').onclick=()=>{if(setupErr()){updSetup();return}showTab('play');playNow()};
+$('start').onclick=()=>{if(setupErr()){updSetup();return}setupTurn=$('stm').value=='b'?'b':'w';showTab('play');window.__useSetup=true;playNow()};
 function playNow(){rollSide();newGame();game.started=true;game.idle=false;render();maybeBot();armIdle()}
 $('newg').onclick=playNow;
 {const FS={api:false};const note=m=>{try{window.SX&&SX.toast&&SX.toast(m)}catch(e){}};
@@ -3174,7 +3174,7 @@ function* puzzleGen(N){const sv=[VAR,FOG,CF];VAR='std';FOG=false;CF={kf:4,qr:0,k
  finally{VAR=sv[0];FOG=sv[1];CF=sv[2]}return out||fb}
 let pzGen=null,pzLoad=false;
 function pzNewGame(b){const sv=[$('who').value,$('variant').value,$('illegal').checked,setup,setupTurn,tcSel];
- $('who').value='w';$('variant').value='std';$('illegal').checked=false;setup=b.slice();setupTurn='w';tcSel=null;
+ $('who').value='w';$('variant').value='std';$('illegal').checked=false;setup=b.slice();setupTurn='w';tcSel=null;window.__useSetup=true;
  try{newGame();game.persona={w:null,b:null}}finally{$('who').value=sv[0];$('variant').value=sv[1];$('illegal').checked=sv[2];setup=sv[3];setupTurn=sv[4];tcSel=sv[5]}}
 function pzBusy(on){pzLoad=on;for(const id of['pzNew','pzRetry','pzUndo','pzSol','pzN'])$(id).disabled=on;const o=$('idleov');o.classList.toggle('ld',on);
  if(on)o.innerHTML='<div class="ldt">Loading<span>.</span><span>.</span><span>.</span></div>';else o.innerHTML='';render()}
