@@ -1924,6 +1924,7 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
    setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
  let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
+ if(m.hal=='own'&&s.b[m.t]){game.gpt=game.gpt||{gh:[]};game.gpt.gh.push({pc:s.b[m.t][1],at:game.hist.length+1,due:game.hist.length+3+Math.floor(Math.random()*6)})}
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
  if(c){if(c.run){c[mover]-=now-c.t;if(c[mover]<=0){c[mover]=0;flag(mover);return}}if(game.hist.some(e=>e.col==mover))c[mover]+=c.inc}
  animMove(m,mover,instant?0:(ms||(isBot(mover)?560:230)),!!cap);
@@ -1935,6 +1936,48 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
  if(game.over){pre=[];refreshPre();setTimeout(endFx,instant?60:(isBot(mover)?650:320));const w=game.over.w;for(const cc of['w','b'])if(isBot(cc))sayK(cc,!w?'draw':w==cc?'win':'lose')}
  else{if(liveOn())setTimeout(liveRate,120);if(game.v=='sh'&&shDue())shufSoon(mover,instant,ms);else maybeBot();armIdle();if(pre.length&&!isBot(game.s.turn)&&isBot(mover))setTimeout(runPre,0);
   if(game.human=='both'){const g=game,n=g.hist.length;setTimeout(()=>{if(g!==game||g.hist.length!=n||g.over)return;if($('autoflip').checked)setFlip(g.s.turn=='b');g.coverOK=false;render()},500)}}}
+
+/* ---------- ChaGPT: a bot that sometimes hallucinates illegal moves (phasing, teleporting, eating its own pieces, conjuring new ones) ---------- */
+const GPT={id:'gpt',name:'ChaGPT',e:1400,chat:true,img:'gpt.svg',tag:'Hallucinates moves',L:{
+hello:["Hello! How can I help you lose today?","As a chess bot, I never make illegal moves."],
+open:["Great choice of side!","Let me think step by step."],
+think:["Thinking...","Let me think step by step.","Searching my training data..."],
+chat:["I am confident about this move.","Here is a move.","Certainly!","That is a great question about this position."],
+good:["That is a very insightful move.","You are absolutely right."],
+hurt:["I apologize for the confusion.","You are right, I should have protected that."],
+capture:["Captured. This is a legal capture.","Delicious pawn."],
+check:["Check! I think.","Your king is in check, according to my sources."],
+checked:["That does not seem right.","I do not recall that being allowed."],
+win:["I hope this helps!","Is there anything else I can do for you?"],
+lose:["You are correct, I made an error.","I apologize, you win. I think."],
+draw:["It is a draw. I will update my records."]}};
+const GPT_HAL={phase:["Pieces are more of a suggestion.","I passed through it. Totally allowed.","Walls are a human concept."],tele:["That square was legal in my training data.","I moved it there. Trust me.","As an AI language model, I can place pieces anywhere."],own:["I captured my own piece. For science.","Friendly fire is fine, I think.","Oops. It will be back."],spawn:["I added a piece. You are welcome.","Let me generate another one.","Here is a new piece. Mine."],back:["My piece is back. I regenerated it.","Restored from a previous response.","It was never gone. Trust me."]};
+function gptPlan(g,side,best){try{
+ const s=g.s,opp=side=='w'?'b':'w',n=g.hist.length;g.gpt=g.gpt||{gh:[]};g.gpt.gh=g.gpt.gh.filter(x=>x.at<=n);
+ if(best&&best.t!=null&&!best.d){const r0=apply(s,best);if(inCheck(r0,opp)&&!legal(r0).length)return null}
+ const ok=m=>{try{const r=apply(s,m);return r.b.includes('wK')&&r.b.includes('bK')&&!inCheck(r,side)&&legal(r).length>0}catch(e){return false}};
+ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const mine=[],emp=[];for(let i=0;i<64;i++){const p=s.b[i];if(!p)emp.push(i);else if(p[0]==side)mine.push(i)}
+ const okT=t=>!s.b[t]||(s.b[t][0]==opp&&s.b[t][1]!='K');
+ const reach=(ty,i,t,col)=>{const dr=(t>>3)-(i>>3),dc=(t&7)-(i&7),ar=Math.abs(dr),ac=Math.abs(dc);if(!ar&&!ac)return false;
+  return ty=='N'?(ar*ac==2):ty=='B'?ar==ac:ty=='R'?(!ar||!ac):ty=='Q'?(ar==ac||!ar||!ac):ty=='K'?Math.max(ar,ac)==1:ty=='P'?(dr==(col=='w'?-1:1)&&ac==1):false};
+ const real=legal(s),isReal=(f,t)=>real.some(x=>x.f==f&&x.t==t);
+ const pawnOK=t=>(t>>3)>=1&&(t>>3)<=6;
+ const spawnFrom=(d,tries)=>{for(const t of shuf(emp.slice()).slice(0,tries)){if(d=='P'&&!pawnOK(t))continue;const m={d,t,hal:'spawn'};if(ok(m))return m}return null};
+ const gh=g.gpt.gh.find(x=>n>=x.due);
+ if(gh&&Math.random()<.65){const m=spawnFrom(gh.pc,20);if(m){m.hal='back';g.gpt.gh.splice(g.gpt.gh.indexOf(gh),1);return{m,line:pick(GPT_HAL.back)}}}
+ if(Math.random()>.22||n<2)return null;
+ const mk={
+  phase:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty!='B'&&ty!='R'&&ty!='Q')continue;for(let t=0;t<64;t++)if(okT(t)&&reach(ty,i,t,side)&&!isReal(i,t))c.push({f:i,t,hal:'phase'})}
+   const caps=c.filter(m=>s.b[m.t]);return shuf(caps.length&&Math.random()<.55?caps:c)},
+  tele:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty=='K'||ty=='P')continue;for(let t=0;t<64;t++)if(okT(t)&&!reach(ty,i,t,side)&&!isReal(i,t))c.push({f:i,t,hal:'tele'})}
+   const caps=c.filter(m=>s.b[m.t]);return shuf(caps.length&&Math.random()<.4?caps:c)},
+  own:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty=='K')continue;for(const t of mine)if(t!=i&&s.b[t][1]!='K'&&reach(ty,i,t,side))c.push({f:i,t,hal:'own'})}return shuf(c)},
+  spawn:()=>{const o=[];for(let k=0;k<14;k++){const r=Math.random(),d=r<.3?'P':r<.55?'N':r<.8?'B':r<.95?'R':'Q';const m=spawnFrom(d,3);if(m)o.push(m)}return o}};
+ const bag=[];for(const[k,w]of[['phase',30],['tele',25],['own',15],['spawn',30]])for(let i=0;i<w;i++)bag.push(k);
+ const order=[];while(bag.length){const k=bag[Math.floor(Math.random()*bag.length)];order.push(k);for(let i=bag.length-1;i>=0;i--)if(bag[i]==k)bag.splice(i,1)}
+ for(const k of order){const c=mk[k]();for(const m of c.slice(0,25))if(ok(m)){m.hal=k=='spawn'?'spawn':m.hal;return{m,line:pick(GPT_HAL[k])}}}
+ return null}catch(e){return null}}
 /* ---------- Coach mode: a coach (any bot picture) who judges every move with Stockfish and explains it ---------- */
 const PN={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'},PVAL={P:1,N:3,B:3,R:5,Q:9,K:0};
 const sqS=i=>FILES[i&7]+(8-(i>>3)),pnm=p=>PN[p[1]],pts=n=>n+' point'+(n==1?'':'s');
@@ -2246,6 +2289,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfEnsure();
   const st0=g.sc[side];let m=await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
+  let gptHal=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
   setTimeout(async()=>{if(g!==game){thinking=false;render();maybeBot();return}
@@ -2265,6 +2309,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
     if(hold>0){await evSl(hold);if(g!==game||g.over||g.paused||g.s.turn!==side){thinking=false;render();if(g!==game)maybeBot();return}}
     thinking=false;doMove(m,false);if(!spoke&&!game.over)hideSay(side);return}
    thinking=false;doMove(m,false);
+   if(gptHal&&!game.over){say(side,gptHal.line);return}
    if(k&&chance(ch)&&!game.over)sayK(side,k);else{if(!game.over)hideSay(side);mood(side,null,0)}
   },left)},320)}
 const posAt=k=>k>=game.hist.length?game.s:game.hist[k].s;
@@ -2826,7 +2871,7 @@ const saveSel=()=>{try{localStorage.setItem('cs_botsel',JSON.stringify({tab:SEL.
 function chatOn(c){const p=game&&game.persona&&game.persona[c];return !!(p&&p.chat)}
 function linesFor(c,k){const p=game.persona&&game.persona[c];if(!p)return LINES[k];const o=(p.L&&p.L[k])||[],a=(ARCH[p.a]&&ARCH[p.a][k])||[],pool=o.concat(a,o);return pool.length?pool:LINES[k]}
 function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100));let el,pe={w:null,b:null};
- if(SEL.tab=='evil'){const bs=mode=='w'?'b':'w';pe[bs]=EVIL;el={w:EVIL.e,b:EVIL.e}}
+ if(SEL.tab=='evil'){const bs=mode=='w'?'b':'w',O=SEL.ob||EVIL;pe[bs]=O;el={w:O.e,b:O.e}}
  else if(SEL.tab=='char'&&BOTS.length){const b=BOTS[SEL.char]||BOTS[0],bs=mode=='w'?'b':'w';pe[bs]=b;el={w:b.e,b:b.e}}
  else if(SEL.tab=='eng')el={w:ev('eloN'),b:ev('eloN')};
  else if(mode=='bots'){const w=SEL.vs.w==='e'?null:BOTS[SEL.vs.w],b=SEL.vs.b==='e'?null:BOTS[SEL.vs.b];pe={w,b};el={w:w?w.e:ev('eloN'),b:b?b.e:ev('eloN2')}}
@@ -4236,7 +4281,7 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
-const CHANGELOG=[["Dec 27, 2026", ["New Coach tab beside Play during coach games: a detailed explanation of every move (what it does, eval before and after, the engine best move and why). Setup and Pieces are hidden in coach mode. Coach no longer calls a trade a free pawn.", "Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
+const CHANGELOG=[["Dec 27, 2026", ["New bot: ChaGPT (Bots tab, other bots). It plays like a normal bot but now and then hallucinates: phases through pieces, teleports, eats its own pieces (they come back later) or conjures new ones. Allow illegal moves option removed.", "New Coach tab beside Play during coach games: a detailed explanation of every move (what it does, eval before and after, the engine best move and why). Setup and Pieces are hidden in coach mode. Coach no longer calls a trade a free pawn.", "Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
 "Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
 function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
 /* what's new: shown once when a newer changelog entry appears (never on a first visit) */
@@ -6163,7 +6208,7 @@ const botsPage=(kind)=>{
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const opts='<option value="e">Engine</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const OTHER=[EVIL];/* more bots go here: {id,name,elo,tag,img} */
+ const OTHER=[EVIL,GPT];/* more bots go here: {id,name,elo,tag,img} */
  const card=b=>'<button type="button" class="bp-bc" data-i="'+OTHER.indexOf(b)+'" aria-label="'+esc(b.name)+'"><span class="bp-bv">'+(b.img?'<img src="'+esc(b.img)+'" alt="" draggable="false">':'<i>'+esc(b.name.slice(0,1))+'</i>')+'</span><b>'+esc(b.name)+'</b><small>'+esc(b.tag||'')+'</small><span class="bp-be">'+b.e+'</span></button>';
  const others=(VS||!OTHER.length)?'':'<div class="bp-right"><h2 class="bp-oh">Other bots</h2><div class="bp-bg" id="bpOg">'+OTHER.map(card).join('')+'</div><div class="bp-note" id="bpNote" hidden></div></div>';
  box.innerHTML='<div class="bp'+(VS||!OTHER.length?'':' bp2')+'"><div class="bp-split"><div class="bp-left">'+
@@ -6199,7 +6244,7 @@ const botsPage=(kind)=>{
  g('bpTc').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;const t=document.querySelector('#tcg [data-tc="'+b.dataset.tc+'"]');if(t)t.click();paint()};
  g('bpVar').onchange=e=>{const v=g('variant');v.value=e.target.value;v.dispatchEvent(new Event('change'));paint()};
  {const og=g('bpOg'),eng=g('bpEng'),note=g('bpNote'),h1=box.querySelector('.bp-top h1');
-  const pickBot=o=>{SEL.tab=o?'evil':'eng';if(o){const v=g('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}}
+  const pickBot=o=>{SEL.tab=o?'evil':'eng';SEL.ob=o||null;if(o){const v=g('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}}
    if(og)og.querySelectorAll('.bp-bc').forEach((x,i)=>x.classList.toggle('on',!!o&&OTHER[i]===o));if(eng)eng.classList.toggle('off',!!o);
    if(h1)h1.textContent=o?'Play '+o.name:'Play the Engine';if(note){note.hidden=!o;note.textContent=o?'Standard chess only. '+(o.tag||'')+'':''}syncSel();paint()};
   if(og)og.onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;const o=OTHER[+b.dataset.i];pickBot(SEL.tab=='evil'&&b.classList.contains('on')?null:o)};
@@ -6231,7 +6276,7 @@ const coachPage=()=>{
  g('cpEN').onchange=e=>setE(e.target.value);g('cpER').oninput=e=>{g('cpEN').value=e.target.value;box.querySelectorAll('[data-e]').forEach(x=>x.textContent=e.target.value)};g('cpER').onchange=e=>setE(e.target.value);
  g('cpCards').onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;st.who=b.dataset.w;paint()};
  g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
- g('cpGo').onclick=()=>{SEL.tab=st.who=='evil'?'evil':'eng';const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
+ g('cpGo').onclick=()=>{SEL.tab=st.who=='evil'?'evil':'eng';SEL.ob=st.who=='evil'?EVIL:null;const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
   window.CoachSess=true;syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
  SEL.tab=st.who=='evil'?'evil':'eng';syncSel();paint();
 };
