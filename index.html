@@ -1348,6 +1348,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="btns"><button class="btn g" id="std">Standard</button><button class="btn g" id="clr">Clear</button><button class="btn g" id="inv">Invert pieces</button></div>
    <div class="btns"><button class="btn g" id="rnd">🎲 Random legal position</button></div>
    <div class="btns"><button class="btn g" id="sflip">Flip board</button><button class="btn g" id="flipX">Flip board X</button><button class="btn g" id="flipY">Flip board Y</button></div>
+   <div class="row"><span>Play against</span><select id="stOpp"></select></div>
    <div id="err" hidden></div>
    <button class="btn" id="start">Start game from this position</button>
    <div class="small">Each side needs exactly one king. Castling works when a king and rook are on their original squares. Custom pieces switch the bot to the built-in engine (Stockfish only knows standard chess).</div>
@@ -1957,6 +1958,15 @@ lose:["You are correct, I made an error.","I apologize, you win. I think.","I am
 draw:["It is a draw. I will update my records."]}};
 const DICE={id:'dice',name:'Dice',e:100,chat:false,img:'dice.svg',tag:'Completely random',L:{}};
 function diceMate1(r,by){/* does the side to move in r have a mate in 1? by = that side */try{const opp=by=='w'?'b':'w';for(const o of legal(r)){const r2=apply(r,o);if(inCheck(r2,opp)&&!legal(r2).length)return true}}catch(e){}return false}
+const CASINO={id:'casino',name:'Casino Dice',e:100,chat:false,img:'casino.svg',tag:'Legal or illegal, who knows',L:{}};
+function casinoPick(g,side){try{const s=g.s,opp=side=='w'?'b':'w',real=legal(s);
+ const ok=m=>{try{const r=apply(s,m);return r.b.includes('wK')&&r.b.includes('bK')&&!inCheck(r,side)}catch(e){return false}};
+ if(Math.random()<.5&&real.length)return pick(real);
+ const mine=[],emp=[],tg=[];for(let i=0;i<64;i++){const p=s.b[i];if(p&&p[0]==side)mine.push(i);if(!p)emp.push(i);if(!p||p[1]!='K')tg.push(i)}
+ for(let k=0;k<60;k++){let m;if(Math.random()<.25&&emp.length){const d=pick(['P','N','B','R','Q']),t=pick(emp);if(d=='P'&&((t>>3)<1||(t>>3)>6))continue;m={d,t,hal:'spawn'}}
+  else{const f=pick(mine),pc=s.b[f],t=pick(tg);if(t==f)continue;if(pc[1]=='P'&&(t<8||t>55))continue;m={f,t,hal:'tele'}}
+  if(ok(m))return m}
+ return real.length?pick(real):null}catch(e){const l=legal(g.s);return l.length?pick(l):null}}
 function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.turn,opp=side=='w'?'b':'w';
  let pool=ms;if(chance(.4)&&diceMate1({b:s.b,turn:opp,ep:-1,cr:s.cr},opp)){const safe=ms.filter(m=>!diceMate1(apply(s,m),opp));if(safe.length&&safe.length<ms.length)pool=safe}
  return pick(pool)}
@@ -2319,7 +2329,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfEnsure();
-  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
+  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
   let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
@@ -2835,6 +2845,8 @@ $('flipY').onclick=()=>{const n=Array(64).fill(null);for(let i=0;i<64;i++)n[(7-(
 $('inv').onclick=()=>{setup=setup.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null);syncPieces(setup);updSetup()};
 $('sflip').onclick=()=>setFlip(!flip);
 $('illegal').addEventListener('change',()=>updSetup());$('blind').addEventListener('change',()=>updSetup());
+$('stOpp').onchange=e=>{const v=e.target.value;if(v=='e'){SEL.tab='eng';SEL.ob=null}else{const o=OTHERBOTS[+v.slice(1)];SEL.tab='evil';SEL.ob=o;const va=$('variant');if(va.value!='std'){va.value='std';va.dispatchEvent(new Event('change'))}}syncSel()};
+{const _sh=showTab;showTab=function(t){const r=_sh.apply(this,arguments);if(t=='setup')stOppSync();return r}}
 $('stm').onchange=e=>{setupTurn=e.target.value;updSetup()};
 $('start').onclick=()=>{if(setupErr()){updSetup();return}setupTurn=$('stm').value=='b'?'b':'w';showTab('play');window.__useSetup=true;playNow()};
 function playNow(){rollSide();newGame();game.started=true;game.idle=false;render();maybeBot();armIdle()}
@@ -2894,6 +2906,7 @@ $('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performa
 function uiMode(){const m=$('who').value;
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
 /* ---------- opponent picker (characters / engine / versus) ---------- */
+const OTHERBOTS=[EVIL,GPT,DICE,CASINO];
 let SEL={tab:'eng',char:0,as:'w',vs:{mode:'bots',w:'e',b:'e'}};
 try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o){SEL.tab='eng';if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
@@ -2909,6 +2922,7 @@ function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100)
  return{elo:el,persona:pe}}
 function resolveMode(){return $('who').value}
 function rollSide(){if(SEL.tab=='vs')return;if(SEL.as=='r')$('who').value=Math.random()<.5?'w':'b';setFlip($('who').value=='b')}
+function stOppSync(){const e=document.getElementById('stOpp');if(!e)return;if(!e.options.length)e.innerHTML='<option value="e">Engine</option>'+OTHERBOTS.map((b,i)=>'<option value="o'+i+'">'+b.name+'</option>').join('');e.value=SEL.tab=='evil'&&SEL.ob?'o'+OTHERBOTS.indexOf(SEL.ob):SEL.tab=='evil'?'o0':'e';if(!e.value)e.value='e'}
 function syncSel(){const m=SEL.tab=='vs'?SEL.vs.mode:(SEL.as=='b'?'b':'w');$('who').value=m;uiMode();
  if(game&&!game.puzzle&&(game.idle||!game.hist.length)){const cfg=curCfg(m);game.persona=cfg.persona;$('who').dispatchEvent(new Event('change'));game.persona=cfg.persona;game.elo=cfg.elo;render()}
  saveSel()}
@@ -6238,7 +6252,7 @@ const botsPage=(kind)=>{
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const opts='<option value="e">Engine</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const OTHER=[EVIL,GPT,DICE];/* more bots go here: {id,name,elo,tag,img} */
+ const OTHER=OTHERBOTS;/* more bots go here: {id,name,elo,tag,img} */
  const card=b=>'<button type="button" class="bp-bc" data-i="'+OTHER.indexOf(b)+'" aria-label="'+esc(b.name)+'"><span class="bp-bv">'+(b.img?'<img src="'+esc(b.img)+'" alt="" draggable="false">':'<i>'+esc(b.name.slice(0,1))+'</i>')+'</span><b>'+esc(b.name)+'</b><small>'+esc(b.tag||'')+'</small><span class="bp-be">'+b.e+'</span></button>';
  const others=(VS||!OTHER.length)?'':'<div class="bp-right"><h2 class="bp-oh">Other bots</h2><div class="bp-bg" id="bpOg">'+OTHER.map(card).join('')+'</div><div class="bp-note" id="bpNote" hidden></div></div>';
  box.innerHTML='<div class="bp'+(VS||!OTHER.length?'':' bp2')+'"><div class="bp-split"><div class="bp-left">'+
