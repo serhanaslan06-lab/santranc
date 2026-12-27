@@ -267,6 +267,7 @@ body[data-gt=play]:not(.fs) #topbar.hero .av{width:120px;height:120px;flex:none;
 body[data-gt=play]:not(.fs) #topbar.hero .av.pa>svg{border-radius:0}
 body[data-gt=play]:not(.fs) #topbar.hero .nm,body[data-gt=play]:not(.fs) #topbar.hero .capt,body[data-gt=play]:not(.fs) #topbar.hero .vx{display:none}
 body[data-gt=play]:not(.fs) #topbar.hero .say{display:block!important;position:relative;right:auto;top:auto;transform:none;max-width:none;flex:1;order:1;margin-bottom:20px;min-height:56px;padding:14px 16px;border-radius:14px;font-size:21px;font-weight:800;line-height:1.28;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+body[data-gt=play]:not(.fs) #topbar.hero .say.cs{font-size:var(--csz,15px)!important;font-weight:600!important;line-height:1.3!important;padding:9px 12px!important;min-height:0!important;margin-bottom:12px!important;min-width:0}body[data-gt=play]:not(.fs) #topbar.hero:has(.say.cs) .av{width:78px;height:78px}body[data-gt=play]:not(.fs) #topbar.hero:has(.say.cs){min-height:84px}body.cslong[data-gt=play]:not(.fs) #topbar.hero:has(.say.cs) .av{width:60px;height:60px}body.cslong[data-gt=play]:not(.fs) #topbar.hero:has(.say.cs) .clk{font-size:13px;padding:3px 6px}
 body[data-gt=play]:not(.fs) #topbar.hero .say::before{left:-8px;top:auto;bottom:14px;margin:0;border-width:8px}
 body[data-gt=play]:not(.fs) #topbar.hero .clk{order:2;align-self:flex-start;min-width:0;font-size:16px;padding:5px 8px}
 body[data-gt=play]:not(.fs) #mvStrip{display:flex;align-items:center;gap:4px;width:var(--bs);height:48px;margin-top:4px}
@@ -2020,7 +2021,7 @@ function coachOppDetail(prev,m,t){try{const n=Math.ceil(game.hist.length/2);let 
 function coSync(){const on=coachOn(),b=document.body;b.classList.toggle('cosess',on||/^#\/coach/.test(location.hash));const t=document.getElementById('tabCoach');if(t){t.hidden=!on;if(tab=='coach')delete t.dataset.new}if(!on&&tab=='coach')showTab('play');else if(on&&(tab=='setup'||tab=='pieces'))showTab('play')}
 setInterval(()=>{try{coSync()}catch(e){}},500);
 function coachSide(){return game.human=='w'?'b':'w'}
-function csay(text,hold){if(!game||!game.coach)return;say(coachSide(),text,true);CO.holdUntil=hold?Date.now()+Math.min(5000,1300+text.length*38):0}
+function csay(text,hold){if(!game||!game.coach)return;const L=String(text).length,px=L<=45?17:L<=90?15:L<=150?14:13;document.querySelectorAll('.bar .say').forEach(e=>e.style.setProperty('--csz',px+'px'));document.body.classList.toggle('cslong',L>90);say(coachSide(),text,true);CO.holdUntil=hold?Date.now()+Math.min(5000,1300+text.length*38):0}
 function cthink(){const c=coachSide(),b=barOf(c).querySelector('.say');clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.add('on','dots');b.classList.remove('cs');b.innerHTML='<i></i><i></i><i></i>'}
 function coachLine(r){/* short plain-text verdict for the speech bubble */
  const {s,s2,m,col,opp}=r,oppN=opp=='w'?'White':'Black',what=moveWhat(s,m,game.hist.length);
