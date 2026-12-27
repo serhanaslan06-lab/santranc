@@ -241,7 +241,7 @@ body:not(.fs) #playfoot .btns,body:not(.fs) .btns{flex-wrap:nowrap;gap:6px}body:
 .bp-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:var(--boxs,#262421);box-shadow:0 -10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
 @media(min-width:981px){.bp-bar{left:var(--sb,0px)}}
 .bp-bar>*{width:100%;max-width:560px;margin:0 auto}
-@media(min-width:981px){.sx-wrap,.sx-narrow,.hm,.bp,.bp.bp2{margin-left:0!important;margin-right:auto!important}}
+@media(min-width:981px){.sx-wrap,.sx-narrow,.hm,.bp,.bp.bp2{margin-left:clamp(0px,6vw,90px)!important;margin-right:auto!important}}
 .bp-r1{display:flex;gap:9px;align-items:stretch}
 .bp-ob{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 12px;height:56px;border-radius:12px;border:0;background:var(--btnc,#3c3a37);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-align:left}.bp-ob span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bp-ob svg:last-child{transition:transform .2s}.bp-ob.open svg:last-child{transform:rotate(180deg)}
 .bp-sd{display:flex;gap:7px;flex:none}.bp-sd[hidden]{display:none}.bp-sd button{width:56px;height:56px;border-radius:10px;border:3px solid transparent;background:#ecebe7;color:#222;cursor:pointer;display:grid;place-items:center;padding:0;font-size:26px;text-shadow:none}.bp-sd button:nth-child(3){background:#2a2926;color:#fff}.bp-sd button.on{border-color:var(--green)}.bp-sd b{font-size:30px;color:#222}
