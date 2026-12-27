@@ -1869,7 +1869,7 @@ function newGame(){if(game&&game.loaded&&tab=='analysis')showTab('play');clearTi
  if(VAR=='960'){const g9=PREV960||gen960();PREV960=null;startB=g9.b;CF=g9.cf;sTurn='w'}
  const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
- game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?'Coach Levy':'Coach',e:game.elo[bs],chat:true,img:lv?'evil-levy.jpg':'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
+ game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';const ce=window.CoachCfg&&window.CoachCfg.elo;if(ce)game.elo={w:ce,b:ce};game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?'Coach Levy':'Coach',e:game.elo[bs],chat:true,img:lv?'evil-levy.jpg':'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
  game.started=!isBot(game.s.turn);setPauseBtn(false);sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
  if(mode=='bots'){const g=game;setTimeout(()=>{if(g===game&&!g.hist.length){sayK('w','hello');setTimeout(()=>{if(g===game&&!g.hist.length)sayK('b','hello')},1700)}},600)}
  if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle&&!g.over)sayK(bc,'hello')},700)}
@@ -2284,6 +2284,7 @@ const capV=c=>game.hist.filter(e=>e.col==c&&e.cap).reduce((a,e)=>a+val(e.cap),0)
 function capHTML(c){const o=c=='w'?'b':'w',l=game.hist.filter(e=>e.col==c&&e.cap).map(e=>e.cap).sort((a,b)=>val(b)-val(a)),d=Math.round((capV(c)-capV(o))/100);
  return`${l.map(t=>ph(o+t)).join('')}${d>0?`<span class="adv">+${d}</span>`:''}`}
 function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
+ {const a=document.querySelector('#rowOpp a');if(a){a.setAttribute('href',game.coach?'#/coach':'#/bots');a.textContent=game.coach?'Change coach':'Change strength'}}
  {const o=$('oppTxt');if(o){const pc=game.persona&&(game.persona.w||game.persona.b);o.textContent=game.human=='both'?'Human vs Human':game.human=='bots'?'Bot vs Bot':'Opponent: '+(pc?pc.name+' · '+pc.e:'Engine '+game.elo[game.human=='w'?'b':'w'])}}
  for(const[id,c]of[['topbar',top],['botbar',bottom]]){const bar=$(id),av=bar.querySelector('.av'),bot=isBot(c);
   const pp=game.persona,pc=pp&&pp[c];
@@ -6170,29 +6171,28 @@ const botsPage=(kind)=>{
 X.R.bots=()=>botsPage('bots');X.R.versus=()=>botsPage('versus');
 /* ---------- Coach page ---------- */
 const coachPage=()=>{
- const box=document.getElementById('pg-coach'),st=window.CoachCfg||(window.CoachCfg={who:'eng'}),g=id=>box.querySelector('#'+id);
+ const box=document.getElementById('pg-coach'),st=window.CoachCfg||(window.CoachCfg={who:'eng',elo:1200}),g=id=>box.querySelector('#'+id);
+ if(!st.elo)st.elo=1200;
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const cards=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>You pick the strength</small><span class="bp-be">Elo</span>'],['evil','<span class="bp-bv"><img src="'+esc(EVIL.img)+'" alt="" draggable="false"></span><b>'+esc(EVIL.name)+'</b><small>'+esc(EVIL.tag||'')+'</small><span class="bp-be">'+EVIL.e+'</span>']];
- box.innerHTML='<div class="bp bp2"><div class="bp-split"><div class="bp-left">'+
+ const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>Plain and patient</small>'],['evil','<span class="bp-bv"><img src="'+esc(EVIL.img)+'" alt="" draggable="false"></span><b>'+esc(EVIL.name)+'</b><small>'+esc(EVIL.tag||'')+'</small>']];/* more coaches go here */
+ box.innerHTML='<div class="bp"><div class="bp-split"><div class="bp-left">'+
   '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Coach</h1><span class="bp-sp"></span></div>'+
-  '<div class="bp-hero bp-eh"><span class="bp-hav" id="cpAv"></span></div><div class="bp-nm"><b id="cpNm"></b><span id="cpEl"></span></div>'+
-  '<div class="bp-card" id="cpEng"><div class="bp-row"><span>Strength (Elo)</span><input type="number" id="cpEN" min="100" max="3200"></div><input type="range" id="cpER" min="100" max="3200" step="50"></div>'+
-  '</div><div class="bp-right"><h2 class="bp-oh">Choose your coach</h2><div class="bp-bg" id="cpCards">'+cards.map(c=>'<button type="button" class="bp-bc" data-w="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
-  '<div class="bp-note" id="cpNote">Your coach plays against you. After every move the coach tells you in the speech bubble what is good or bad and why. Blunders and stalemates are stopped so you can try again. Press Hint any time for advice. Standard chess only.</div></div></div>'+
-  '<div class="bp-bar"><div class="bp-r1"><span class="bp-sd" id="bpSd"><button type="button" data-s="w" aria-label="Play as White">'+king('w')+'</button><button type="button" data-s="r" aria-label="Random side"><b>?</b></button><button type="button" data-s="b" aria-label="Play as Black">'+king('b')+'</button></span></div><button type="button" class="bp-play" id="cpGo">Play</button></div></div>';
+  '<div class="bp-note" id="cpNote">Your coach plays against you and tells you in the speech bubble what is good or bad about every move and why. Blunders and stalemates are stopped so you can try again. Press Hint any time for advice. Standard chess only.</div>'+
+  '<h2 class="bp-oh">Choose your coach</h2><div class="bp-bg" id="cpCards">'+COACHES.map(c=>'<button type="button" class="bp-bc" data-w="'+c[0]+'">'+c[1]+'<span class="bp-be" data-e></span></button>').join('')+'</div>'+
+  '</div></div>'+
+  '<div class="bp-bar"><div class="bp-card"><div class="bp-row"><span>Coach strength (Elo)</span><input type="number" id="cpEN" min="100" max="3200"></div><input type="range" id="cpER" min="100" max="3200" step="50"></div>'+
+  '<div class="bp-r1"><span class="bp-sd" id="bpSd"><button type="button" data-s="w" aria-label="Play as White">'+king('w')+'</button><button type="button" data-s="r" aria-label="Random side"><b>?</b></button><button type="button" data-s="b" aria-label="Play as Black">'+king('b')+'</button></span></div><button type="button" class="bp-play" id="cpGo">Play</button></div></div>';
  const paint=()=>{
-  const ev=st.who=='evil',e=clamp(document.getElementById('eloN').value);
-  g('cpAv').innerHTML=ev?'<img src="'+esc(EVIL.img)+'" alt="" draggable="false">':ENG_AV;g('cpNm').textContent=ev?EVIL.name:'Engine';g('cpEl').textContent=ev?EVIL.e:e;
-  g('cpEng').hidden=ev;g('cpEN').value=e;g('cpER').value=e;
-  box.querySelectorAll('#cpCards .bp-bc').forEach(x=>x.classList.toggle('on',x.dataset.w==st.who));
+  g('cpEN').value=st.elo;g('cpER').value=st.elo;
+  box.querySelectorAll('#cpCards .bp-bc').forEach(x=>{x.classList.toggle('on',x.dataset.w==st.who);x.querySelector('[data-e]').textContent=st.elo});
   box.querySelectorAll('#bpSd button').forEach(x=>x.classList.toggle('on',x.dataset.s==SEL.as))};
- const setE=v=>{v=clamp(v);const a=document.getElementById('eloN');a.value=v;a.dispatchEvent(new Event('change'));syncSel();paint()};
- g('cpEN').onchange=e=>setE(e.target.value);g('cpER').oninput=e=>{g('cpEN').value=e.target.value;g('cpEl').textContent=e.target.value};g('cpER').onchange=e=>setE(e.target.value);
- g('cpCards').onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;st.who=b.dataset.w;SEL.tab=st.who=='evil'?'evil':'eng';syncSel();paint()};
+ const setE=v=>{st.elo=clamp(v);paint()};
+ g('cpEN').onchange=e=>setE(e.target.value);g('cpER').oninput=e=>{g('cpEN').value=e.target.value;box.querySelectorAll('[data-e]').forEach(x=>x.textContent=e.target.value)};g('cpER').onchange=e=>setE(e.target.value);
+ g('cpCards').onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;st.who=b.dataset.w;paint()};
  g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
- g('cpGo').onclick=()=>{SEL.tab=st.who=='evil'?'evil':'eng';const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
+ g('cpGo').onclick=()=>{SEL.tab=st.who=='evil'?'evil':'eng';const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
   window.CoachSess=true;syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
  SEL.tab=st.who=='evil'?'evil':'eng';syncSel();paint();
 };
