@@ -1309,7 +1309,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <div class="small" id="varNote" hidden></div>
    <div class="row"><span>Blind mode</span><select id="blind"><option value="off">Off</option><option value="all">Hide all pieces</option><option value="opp">Hide opponent's pieces</option></select></div>
    <div class="small" id="fogNote" hidden>Fog of war = capture-the-king rules (applies to the next new game): no checks and no checkmate, so you can leave your king attacked – the game ends when a king is captured. The bot only knows the squares it has seen and guesses the rest. In Human vs Human, a cover screen hides the board between turns.</div>
-   <div class="row" id="rowIll"><label class="chk2"><input type="checkbox" id="illegal"> Allow illegal moves (next game)</label></div>
+   <input type="checkbox" id="illegal" hidden>
    <div class="row" id="rowLive"><label class="chk2"><input type="checkbox" id="live"> Live evaluation (rate my moves + eval bar)</label></div>
    <div class="row" id="rowAF" hidden><label class="chk2"><input type="checkbox" id="autoflip"> Auto-flip board each move</label></div>
    <div class="row"><input type="checkbox" id="chat" hidden><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
