@@ -1270,14 +1270,14 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
  <a class="sx-nl sx-playnav" href="#/online" data-r="online" id="sxPlayNav"><i>⚔</i><span class="sx-nt" data-i18n="nv_online">Online</span></a>
  <a class="sx-nl" href="#/bots" data-r="bots"><i>♟</i><span class="sx-nt" data-i18n="nv_bot">Bots</span></a>
  <a class="sx-nl" href="#/versus" data-r="versus"><i>🤖</i><span class="sx-nt">Versus</span></a>
- <a class="sx-nl" href="#/coach" data-r="coach"><i>🎯</i><span class="sx-nt">Coach</span></a>
+ <a class="sx-nl" href="#/coach" data-r="coach"><i>🧑</i><span class="sx-nt">Coach</span></a>
  <a class="sx-nl" href="#/puzzles" data-r="puzzles"><i>🧩</i><span class="sx-nt" data-i18n="nv_puzzles">Puzzles</span></a>
  <a class="sx-nl" href="#/analysis" data-r="analysis"><i>📊</i><span class="sx-nt" data-i18n="nv_analysis">Analysis</span></a>
  <a class="sx-nl" href="#/leaders" data-r="leaders"><i>🏆</i><span class="sx-nt">Leaders</span></a>
  <a class="sx-nl" href="#/gallery" data-r="gallery"><i>🎨</i><span class="sx-nt">Gallery</span></a>
  <a class="sx-nl" href="#/staff" data-r="staff" id="sxStaffNav" hidden><i>🛡</i><span class="sx-nt">Staff</span></a>
  <a class="sx-nl" href="#/friends" data-r="friends" id="sxSideFriends"><i>👥</i><span class="sx-nt" data-i18n="nv_friends">Friends</span></a>
- <a class="sx-nl" href="#/play" data-tab="setup"><i>🎯</i><span class="sx-nt" data-i18n="nv_setup">Setup</span></a>
+ <a class="sx-nl" href="#/play" data-tab="setup"><i>🏰</i><span class="sx-nt" data-i18n="nv_setup">Setup</span></a>
  <a class="sx-nl" href="#/play" data-tab="pieces"><i>✨</i><span class="sx-nt" data-i18n="nv_pieces">Pieces</span></a>
  <span id="sxBadge" hidden style="display:none!important"></span>
  <a class="sx-nl" href="#/info" data-r="info"><i>ℹ</i><span class="sx-nt" data-i18n="nv_info">Info</span></a>
@@ -6680,6 +6680,8 @@ const I={
  first:'<path d="M19 5v14L9 12zM5 5v14"/>',last:'<path d="M5 5v14l10-7zM19 5v14"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
  download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ person:'<circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" fill="currentColor"/>',
+ rookol:'<path d="M6.5 20.5h11M7.5 20.5l.8-4.5h7.4l.8 4.5M8.3 16l.9-6h5.6l.9 6M7.3 10h9.4M7.5 10V4.5h2.3v2h1.4v-2h1.6v2h1.4v-2h2.3V10"/>',
  target:F+'<circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
  sparkles:'<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -6715,7 +6717,7 @@ const I={
  p_n:'<path d="M7 20h11M8 20c0-4 1-6 3-8-2 .5-4 1-5 3l-2-2 6-8c3-1 7 1 7 6 0 3-1 6-1 9"/>',
  p_p:'<circle cx="12" cy="6.5" r="2.6"/><path d="M10 10.5h4l.8 4.5H9.2zM7 20h10M8.5 17.5h7"/>'
 };
-const M={'🏆':'trophy','🎨':'palette','ℹ':'info','🙂':'smile','😎':'cool','🤔':'think','😏':'smirk','😮':'wow','😵':'dizzy','😋':'yum','😈':'devil','🤩':'star','😬':'grimace','😐':'neutral','🥱':'sleepy','🤨':'brow','🤪':'zany','🤓':'nerd','🤖':'robot','🐣':'chick','🦊':'fox','🐼':'panda','🦁':'lion','🐯':'tiger','🐸':'frog','🦉':'owl','🚀':'rocket','👑':'crown','💬':'chat','🔍':'search','🔧':'wrench','🔗':'link','⚔':'swords','🧩':'puzzle','🌐':'globe','📷':'camera','📊':'chart','👥':'users','👤':'user','⏮':'first','⏭':'last','🗑':'trash','⬇':'download','🎯':'target','✨':'sparkles','⛶':'full','🎲':'dice','⛔':'ban','👁':'eye','⇅':'swapv','⇄':'swaph','⚙':'gear','☰':'menu','🏠':'home','✏':'pencil','👋':'wave','⏰':'alarm','⏱':'timer','⚑':'flag','🏳':'flag','🔔':'bell','🖼':'image','🔊':'volume','🔒':'lock','➕':'plus','🔑':'key','⚡':'bolt','📈':'trend','⏹':'stop','♔':'p_k','♚':'p_k','♕':'p_q','♛':'p_q','♖':'p_r','♜':'p_r','♗':'p_b','♝':'p_b','♘':'p_n','♞':'p_n','♙':'p_p','♟':'p_p'};
+const M={'🧑':'person','🏰':'rookol','🏆':'trophy','🎨':'palette','ℹ':'info','🙂':'smile','😎':'cool','🤔':'think','😏':'smirk','😮':'wow','😵':'dizzy','😋':'yum','😈':'devil','🤩':'star','😬':'grimace','😐':'neutral','🥱':'sleepy','🤨':'brow','🤪':'zany','🤓':'nerd','🤖':'robot','🐣':'chick','🦊':'fox','🐼':'panda','🦁':'lion','🐯':'tiger','🐸':'frog','🦉':'owl','🚀':'rocket','👑':'crown','💬':'chat','🔍':'search','🔧':'wrench','🔗':'link','⚔':'swords','🧩':'puzzle','🌐':'globe','📷':'camera','📊':'chart','👥':'users','👤':'user','⏮':'first','⏭':'last','🗑':'trash','⬇':'download','🎯':'target','✨':'sparkles','⛶':'full','🎲':'dice','⛔':'ban','👁':'eye','⇅':'swapv','⇄':'swaph','⚙':'gear','☰':'menu','🏠':'home','✏':'pencil','👋':'wave','⏰':'alarm','⏱':'timer','⚑':'flag','🏳':'flag','🔔':'bell','🖼':'image','🔊':'volume','🔒':'lock','➕':'plus','🔑':'key','⚡':'bolt','📈':'trend','⏹':'stop','♔':'p_k','♚':'p_k','♕':'p_q','♛':'p_q','♖':'p_r','♜':'p_r','♗':'p_b','♝':'p_b','♘':'p_n','♞':'p_n','♙':'p_p','♟':'p_p'};
 const rx=new RegExp('('+Object.keys(M).map(k=>k.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')).join('|')+')\\uFE0F?','g');
 const rxs=new RegExp('(?:'+Object.keys(M).map(k=>k.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')).join('|')+')\\uFE0F?\\s?','g');
 const svg=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(I[n]||'')+'</svg>';
