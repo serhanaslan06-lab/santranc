@@ -1880,7 +1880,7 @@ function newGame(){if(game&&game.loaded&&tab=='analysis')showTab('play');clearTi
  if(VAR=='960'){const g9=PREV960||gen960();PREV960=null;startB=g9.b;CF=g9.cf;sTurn='w'}
  const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
- game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;CO.log=[];CO.det=[];coRender();const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';const ce=window.CoachCfg&&window.CoachCfg.elo;if(ce)game.elo={w:ce,b:ce};game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?'Coach Levy':'Coach',e:game.elo[bs],chat:true,img:lv?'evil-levy.jpg':'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
+ game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;CO.log=[];CO.det=[];coRender();const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';const ce=window.CoachCfg&&window.CoachCfg.elo;if(ce)game.elo={w:ce,b:ce};game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?((SEL.ob||EVIL)===EVIL?'Coach Levy':(SEL.ob||EVIL).name):'Coach',e:game.elo[bs],chat:true,img:lv?(SEL.ob||EVIL).img:'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
  game.started=!isBot(game.s.turn);setPauseBtn(false);sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
  if(mode=='bots'){const g=game;setTimeout(()=>{if(g===game&&!g.hist.length){sayK('w','hello');setTimeout(()=>{if(g===game&&!g.hist.length)sayK('b','hello')},1700)}},600)}
  if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle&&!g.over)sayK(bc,'hello')},700)}
@@ -1938,7 +1938,7 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
   if(game.human=='both'){const g=game,n=g.hist.length;setTimeout(()=>{if(g!==game||g.hist.length!=n||g.over)return;if($('autoflip').checked)setFlip(g.s.turn=='b');g.coverOK=false;render()},500)}}}
 
 /* ---------- ChaGPT: a bot that sometimes hallucinates illegal moves (phasing, teleporting, eating its own pieces, conjuring new ones) ---------- */
-const GPT={id:'gpt',name:'ChaGPT',e:1400,chat:true,img:'gpt.svg',tag:'Hallucinates moves',L:{
+const GPT={id:'gpt',name:'ChaGPT',e:1400,chat:true,img:'gpt.png',tag:'Hallucinates moves',L:{
 hello:["Hello! How can I help you lose today?","As a chess bot, I never make illegal moves."],
 open:["Great choice of side!","Let me think step by step."],
 think:["Thinking...","Let me think step by step.","Searching my training data..."],
@@ -1952,6 +1952,28 @@ win:["I hope this helps!","Is there anything else I can do for you?"],
 lose:["You are correct, I made an error.","I apologize, you win. I think."],
 draw:["It is a draw. I will update my records."]}};
 const GPT_HAL={phase:["Pieces are more of a suggestion.","I passed through it. Totally allowed.","Walls are a human concept."],tele:["That square was legal in my training data.","I moved it there. Trust me.","As an AI language model, I can place pieces anywhere."],own:["I captured my own piece. For science.","Friendly fire is fine, I think.","Oops. It will be back."],spawn:["I added a piece. You are welcome.","Let me generate another one.","Here is a new piece. Mine."],back:["My piece is back. I regenerated it.","Restored from a previous response.","It was never gone. Trust me."]};
+function gptTalk(s,m,side){try{
+ const opp=side=='w'?'b':'w',ns=apply(s,m),b=ns.b,NM={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'},sq=i=>FILES[i&7]+(8-(i>>3));
+ const pc=b[m.t];if(!pc)return null;const ty=pc[1],nm=NM[ty];
+ const att=[];{const r=m.t>>3,c=m.t&7,add=(rr,cc)=>{if(rr>=0&&rr<8&&cc>=0&&cc<8){const q=rr*8+cc;if(b[q]&&b[q][0]==opp&&b[q][1]!='K')att.push(q);return !b[q]}return false};
+  const ray=ds=>{for(const[dr,dc]of ds){let rr=r+dr,cc=c+dc;while(add(rr,cc)){rr+=dr;cc+=dc}}};
+  if(ty=='N')for(const[dr,dc]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(r+dr,c+dc);
+  else if(ty=='K')for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc);
+  else if(ty=='P'){const d=side=='w'?-1:1;add(r+d,c-1);add(r+d,c+1)}
+  else{if(ty!='R')ray([[1,1],[1,-1],[-1,1],[-1,-1]]);if(ty!='B')ray([[1,0],[-1,0],[0,1],[0,-1]])}}
+ const enemy=[],mineP=[];for(let i=0;i<64;i++){const p=b[i];if(!p||p[1]=='K'||i==m.t)continue;(p[0]==opp?enemy:mineP).push(i)}
+ const T=['pawn','knight','bishop','rook','queen'],rs=()=>sq(Math.floor(Math.random()*64));
+ const fake=()=>Math.random()<.55&&enemy.length?(q=>({n:NM[b[q][1]],s:sq(q)}))(pick(enemy)):{n:pick(T),s:rs()};
+ const real=()=>att.length&&Math.random()<.6?(q=>({n:NM[b[q][1]],s:sq(q)}))(pick(att)):fake();
+ const A=real(),B2=fake(),own=mineP.length?(q=>({n:NM[b[q][1]],s:sq(q)}))(pick(mineP)):{n:'pawn',s:rs()};
+ const F=[()=>`This move attacks your ${A.n} on ${A.s} and your ${B2.n} on ${B2.s}.`,
+  ()=>`My ${nm} on ${sq(m.t)} attacks your ${A.n} on ${A.s}, and protects my ${own.n} on ${own.s}.`,
+  ()=>`This forks your ${A.n} and your ${B2.n}, and it defends my ${own.n}.`,
+  ()=>`This puts pressure on your ${A.n} on ${A.s} while developing my ${nm}.`,
+  ()=>`Now my ${nm} attacks ${A.s} and ${B2.s}, and threatens checkmate in ${2+Math.floor(Math.random()*3)}.`,
+  ()=>`This pins your ${A.n} to your ${B2.n}, and my ${own.n} on ${own.s} is protected.`,
+  ()=>`This move controls the centre, attacks your ${A.n} on ${A.s} and prepares to castle.`];
+ let t=pick(F)();if(Math.random()<.2)t+=' Hope this helps!';return t}catch(e){return null}}
 function gptPlan(g,side,best){try{
  const s=g.s,opp=side=='w'?'b':'w',n=g.hist.length;g.gpt=g.gpt||{gh:[]};g.gpt.gh=g.gpt.gh.filter(x=>x.at<=n);
  if(best&&best.t!=null&&!best.d){const r0=apply(s,best);if(inCheck(r0,opp)&&!legal(r0).length)return null}
@@ -2289,7 +2311,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfEnsure();
   const st0=g.sc[side];let m=await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
-  let gptHal=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}}
+  let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
   setTimeout(async()=>{if(g!==game){thinking=false;render();maybeBot();return}
@@ -2309,7 +2331,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
     if(hold>0){await evSl(hold);if(g!==game||g.over||g.paused||g.s.turn!==side){thinking=false;render();if(g!==game)maybeBot();return}}
     thinking=false;doMove(m,false);if(!spoke&&!game.over)hideSay(side);return}
    thinking=false;doMove(m,false);
-   if(gptHal&&!game.over){say(side,gptHal.line);return}
+   if(gptSay&&!game.over){const L=gptSay.length;document.querySelectorAll('.bar .say').forEach(e=>e.style.setProperty('--csz',(L<=60?17:L<=100?15:14)+'px'));document.body.classList.toggle('cslong',L>90);say(side,gptSay,true);const gg=game;setTimeout(()=>{if(game===gg&&lastSay[side]===gptSay)hideSay(side)},9000);return}
    if(k&&chance(ch)&&!game.over)sayK(side,k);else{if(!game.over)hideSay(side);mood(side,null,0)}
   },left)},320)}
 const posAt=k=>k>=game.hist.length?game.s:game.hist[k].s;
@@ -6260,7 +6282,7 @@ const coachPage=()=>{
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>Plain and patient</small>'],['evil','<span class="bp-bv"><img src="'+esc(EVIL.img)+'" alt="" draggable="false"></span><b>'+esc(EVIL.name)+'</b><small>'+esc(EVIL.tag||'')+'</small>']];/* more coaches go here */
+ const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>Plain and patient</small>'],['evil','<span class="bp-bv"><img src="'+esc(EVIL.img)+'" alt="" draggable="false"></span><b>'+esc(EVIL.name)+'</b><small>'+esc(EVIL.tag||'')+'</small>'],['gpt','<span class="bp-bv"><img src="'+esc(GPT.img)+'" alt="" draggable="false"></span><b>'+esc(GPT.name)+'</b><small>Confident explanations</small>']];/* more coaches go here */
  box.innerHTML='<div class="bp cp"><div class="bp-split"><div class="bp-left">'+
   '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Coach</h1><span class="bp-sp"></span></div>'+
   '<div class="bp-note" id="cpNote">Your coach plays against you and tells you in the speech bubble what is good or bad about every move and why. Blunders and stalemates are stopped so you can try again. Press Hint any time for advice. Standard chess only.</div>'+
@@ -6276,9 +6298,9 @@ const coachPage=()=>{
  g('cpEN').onchange=e=>setE(e.target.value);g('cpER').oninput=e=>{g('cpEN').value=e.target.value;box.querySelectorAll('[data-e]').forEach(x=>x.textContent=e.target.value)};g('cpER').onchange=e=>setE(e.target.value);
  g('cpCards').onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;st.who=b.dataset.w;paint()};
  g('bpSd').onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL.as=b.dataset.s;syncSel();paint()};
- g('cpGo').onclick=()=>{SEL.tab=st.who=='evil'?'evil':'eng';SEL.ob=st.who=='evil'?EVIL:null;const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
+ g('cpGo').onclick=()=>{SEL.tab=st.who=='eng'?'eng':'evil';SEL.ob=st.who=='evil'?EVIL:st.who=='gpt'?GPT:null;const n=document.getElementById('eloN');if(n){n.value=st.elo;n.dispatchEvent(new Event('change'))}const v=document.getElementById('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}const il=document.getElementById('illegal');if(il&&il.checked){il.checked=false;il.dispatchEvent(new Event('change'))}
   window.CoachSess=true;syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
- SEL.tab=st.who=='evil'?'evil':'eng';syncSel();paint();
+ SEL.tab=st.who=='eng'?'eng':'evil';SEL.ob=st.who=='evil'?EVIL:st.who=='gpt'?GPT:null;syncSel();paint();
 };
 X.R.coach=coachPage;
 
