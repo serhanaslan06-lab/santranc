@@ -2012,22 +2012,22 @@ function coachLine(r){/* short plain-text verdict for the speech bubble */
  if(bad){
   const head=r.cls=='blunder'?'Blunder! ':r.cls=='inaccuracy'?'Inaccuracy. ':'Mistake. ';
   const newH=r.mhA.filter(h=>!r.mhB.some(x=>x.sq==h.sq&&x.gain>=h.gain)&&h.sq!=m.t),moved=r.mhA.find(h=>h.sq==m.t),stay=r.mhA.find(h=>r.mhB.some(x=>x.sq==h.sq)&&h.sq!=m.f&&h.sq!=m.t);
-  let why='';
+  let why='';const capv=100*(m.ep?1:(s.b[m.t]?(PVAL[s.b[m.t][1]]||0):0));
   if(r.mateReply)why='It allows checkmate with '+sanC(s2,r.mateReply)+'.';
   else if(r.mateA!=null&&r.mateA>0)why='It lets '+oppN+' force checkmate in '+r.mateA+'.';
   else if(r.missedMate)why='You had checkmate in '+r.missedMate+'.';
-  else if(moved)why='Your '+pnm(moved.pc)+' can be captured on '+sqS(m.t)+(moved.def?', and the trade costs you material.':' and nothing protects it.');
+  else if(moved&&moved.gain>capv+60)why='Your '+pnm(moved.pc)+' can be captured on '+sqS(m.t)+(moved.def?', and the trade costs you material.':' and nothing protects it.');
   else if(newH.length)why='This leaves your '+cn(newH[0])+' '+(newH[0].def?'under attack.':'unprotected and attacked.');
   else if(stay)why='You ignored a threat: your '+cn(stay)+' can be captured.';
   else{const miss=r.ohB.find(h=>!h.def&&h.sq!=m.t);
-   if(miss&&r.loss>=4)why='You missed a free '+cn(miss)+'.';
+   if(miss&&r.loss>=4&&r.best&&r.best.t==miss.sq){let trade=false;try{trade=hangList(apply(s,r.best),col).length>0}catch(e){}why=trade?'Taking the '+cn(miss)+' was stronger.':'You missed a free '+cn(miss)+'.'}
    else if(r.lineA&&r.loss>=10)why='The reply '+r.lineA.split(' ')[0]+' hurts you.';
    else{const t=s.b[m.f][1],earlier=game.hist.some(e=>e.col==col&&e.mv.t==m.f&&t!='P');
     if(r.phase=='opening'&&earlier)why='You moved the same piece twice in the opening; develop a new one instead.';
     else if(t=='Q'&&game.hist.length<12)why='Bringing the queen out early lets them attack it with tempo.';
     else if(t=='K'&&r.phase!='endgame')why='Moving the king by hand loses your castling rights.';
     else why='There is a clearly stronger move here.'}}
-  let out=head+why+tryS;if(out.length>230)out=head+why+(best?' Try '+best+'.':'');
+  let out=head+why+(/^Taking the/.test(why)?(best?' Try '+best+'.':''):tryS);if(out.length>230)out=head+why+(best?' Try '+best+'.':'');
   if(r.cls=='blunder'||r.cls=='stalemate')out+=' Play it again if you insist.';
   return out}
  const f=[];
