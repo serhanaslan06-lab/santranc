@@ -1768,7 +1768,7 @@ async function think(s,elo,clockMs){const ms=legal(s);if(!ms.length)return null;
   const mt=ms.find(m=>{const n=apply(s,m);return inCheck(n,n.turn)&&!legal(n).length});
   if(mt&&chance(Math.min(.99,.78+(elo-900)*.0006))){lastScore=9900;sfFb('bot',s,'mate in 1');return mt}}
  if(elo<1200&&chance((1200-elo)/1700)){lastScore=evalS(s);sfFb('bot',s,'weak bot: deliberate random move');return pick(ms)}
- if(sfOK(s)&&await sfReady(2500)){try{const r=await sfGo(fen(s),{...eloParams(elo,cap),kind:'bot'});
+ if(sfOK(s)&&await sfReady(1500)){try{const r=await sfGo(fen(s),{...eloParams(elo,cap),kind:'bot'});
    if(r&&r.best){const m=fromUci(s,r.best,ms);if(m){lastScore=scoreCp(r);return m}}}catch(e){}}
  sfFb('bot',s);TCAP=cap;let m=null;try{m=botMove(s,eloLv(elo))}catch(e){}TCAP=1e9;return m}
 
@@ -2313,8 +2313,10 @@ async function evilReact(g,side,last,r){
  if(loss>=100){sayK(side,'pointless');return true}
  if(loss<=20&&g.hist.length>=3&&chance(.6)){sayK(side,'good');return true}
  return false}
+let botT0=0,botG=null;
+setInterval(()=>{/* stuck-turn watchdog: a bot turn pending for over 25s is reset and retried */try{if(thinking&&botG===game&&Date.now()-botT0>25000&&!game.over&&!game.paused){thinking=false;botT0=Date.now();try{render()}catch(e){}maybeBot()}}catch(e){}},3000);
 function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.started||!isBot(side)||thinking||game.paused||view!=null||game.busy)return;
- const g=game;thinking=true;mood(side,'🤔',0);render();const t0=Date.now();
+ const g=game;thinking=true;botT0=Date.now();botG=g;mood(side,'🤔',0);render();const t0=Date.now();
  setTimeout(async()=>{
   await animIdle();
   if(g!==game||g.over||g.paused){thinking=false;render();if(g===game)return;maybeBot();return}
@@ -2334,7 +2336,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   else if(last&&last.cap&&val(last.cap)>=100&&r.cls!='blunder'&&chance(.7)){sayK(side,'hurt');said=true}
   if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
-  await sfEnsure();
+  await sfReady(1200);/* never wait on the engine download for long: fall back to the built-in bot */
   const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):await Promise.race([think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),new Promise(r=>setTimeout(()=>r('TO'),14000))]);if(m==='TO'){/* watchdog: never think for more than ~14s */TCAP=500;try{m=botMove(g.s,2)}catch(e){m=null}TCAP=1e9;if(!m){const l=legal(g.s);m=l.length?pick(l):null}}const score=lastScore;
   let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
