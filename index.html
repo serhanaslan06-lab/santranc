@@ -1709,7 +1709,8 @@ const SF={state:'off',hasElo:true,eMin:1320,eMax:3190,w:null,p:null,chain:Promis
 const sfFb=(kind,s,why)=>{const k=kind=='an'?'an':'bot';SF.st.fb[k]++;SF.st.lastFb={kind:k,at:Date.now(),why:why||(!sfOK(s)?(game&&game.v!='std'?'variant: '+game.v:game&&game.fog?'fog of war':game&&game.ill?'illegal-moves mode':'custom pieces'):'Stockfish '+SF.state)}};
 window.SFDebug=()=>({state:SF.state,worker:!!SF.w,workers:(SF.ws||[]).length,...SF.st});
 window.SFTest=async()=>{if(!await sfReady(15000))return null;const r=await sfGo('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',{movetime:600,mpv:1,kind:'test'});return r?SF.st.last:null};
-const sfOK=s=>std_only(s)&&(!game||(game.v=='std'&&!game.fog&&!game.ill));
+const sfSane=s=>{let k={w:0,b:0},p={w:0,b:0},n={w:0,b:0};for(let i=0;i<64;i++){const x=s.b[i];if(!x)continue;n[x[0]]++;if(x[1]=='K')k[x[0]]++;if(x[1]=='P'){p[x[0]]++;if(i<8||i>55)return false}}return k.w==1&&k.b==1&&p.w<=8&&p.b<=8&&n.w<=16&&n.b<=16};
+const sfOK=s=>std_only(s)&&sfSane(s)&&(!game||(game.v=='std'&&!game.fog&&!game.ill));
 const useSF=()=>SF.state=='ok';
 function sfTag(){const e=document.getElementById('sfTag');if(e)e.textContent=SF.state=='ok'?'Engine: Stockfish 16.1':SF.state=='loading'?'Engine: loading Stockfish…':'Engine: built-in'}
 function sfEnsure(){
@@ -2012,13 +2013,13 @@ function gptPlan(g,side,best){try{
  const spawnFrom=(d,tries)=>{for(const t of shuf(emp.slice()).slice(0,tries)){if(d=='P'&&!pawnOK(t))continue;const m={d,t,hal:'spawn'};if(ok(m))return m}return null};
  const gh=g.gpt.gh.find(x=>n>=x.due);
  if(gh&&Math.random()<.65){const m=spawnFrom(gh.pc,20);if(m){m.hal='back';g.gpt.gh.splice(g.gpt.gh.indexOf(gh),1);return{m,line:pick(GPT_HAL.back)}}}
- if(Math.random()>.22||n<2)return null;
+ if(Math.random()>(window.__gptP||.22)||n<2)return null;
  const mk={
   phase:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty!='B'&&ty!='R'&&ty!='Q')continue;for(let t=0;t<64;t++)if(okT(t)&&reach(ty,i,t,side)&&!isReal(i,t))c.push({f:i,t,hal:'phase'})}
    const caps=c.filter(m=>s.b[m.t]);return shuf(caps.length&&Math.random()<.55?caps:c)},
   tele:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty=='K'||ty=='P')continue;for(let t=0;t<64;t++)if(okT(t)&&!reach(ty,i,t,side)&&!isReal(i,t))c.push({f:i,t,hal:'tele'})}
    const caps=c.filter(m=>s.b[m.t]);return shuf(caps.length&&Math.random()<.4?caps:c)},
-  own:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty=='K')continue;for(const t of mine)if(t!=i&&s.b[t][1]!='K'&&reach(ty,i,t,side))c.push({f:i,t,hal:'own'})}return shuf(c)},
+  own:()=>{const c=[];for(const i of mine){const ty=s.b[i][1];if(ty=='K')continue;for(const t of mine)if(t!=i&&s.b[t][1]!='K'&&reach(ty,i,t,side)&&!(ty=='P'&&(t<8||t>55)))c.push({f:i,t,hal:'own'})}return shuf(c)},
   spawn:()=>{const o=[];for(let k=0;k<14;k++){const r=Math.random(),d=r<.3?'P':r<.55?'N':r<.8?'B':r<.95?'R':'Q';const m=spawnFrom(d,3);if(m)o.push(m)}return o}};
  const bag=[];for(const[k,w]of[['phase',30],['tele',25],['own',15],['spawn',30]])for(let i=0;i<w;i++)bag.push(k);
  const order=[];while(bag.length){const k=bag[Math.floor(Math.random()*bag.length)];order.push(k);for(let i=bag.length-1;i>=0;i--)if(bag[i]==k)bag.splice(i,1)}
@@ -2334,7 +2335,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfEnsure();
-  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):await think(g.fog?botBoard(g,side):g.s,g.elo[side],clock);const score=lastScore;
+  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):await Promise.race([think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),new Promise(r=>setTimeout(()=>r('TO'),14000))]);if(m==='TO'){/* watchdog: never think for more than ~14s */TCAP=500;try{m=botMove(g.s,2)}catch(e){m=null}TCAP=1e9;if(!m){const l=legal(g.s);m=l.length?pick(l):null}}const score=lastScore;
   let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
