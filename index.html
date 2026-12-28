@@ -19,11 +19,38 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .nm{white-space:nowrap}
 .capt{display:flex;align-items:center;margin-left:4px;font-weight:600;font-size:13px;color:#989795;height:22px;padding-left:6px}
 .rk,.fl{transition:opacity .55s ease}#sq.shuf .rk,#sq.shuf .fl{opacity:0;transition:opacity .2s ease}
-.pocket{--ps:calc(var(--bs)/8*.6);position:absolute;left:calc(var(--ps)*-1 - 18px);width:var(--ps);display:flex;flex-direction:column;gap:4px;padding:4px;background:var(--boxc,#262421);border-radius:9px;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pocket{--ps:calc(var(--bs)/8*.6);position:absolute;left:calc(var(--ps)*-1 - 18px);width:var(--ps);display:flex;flex-direction:column;gap:5px;padding:6px;background:var(--boxc,#262421);border:1px solid rgba(var(--accrgb,129,182,76),.22);border-radius:12px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.32)}
 #pockT{top:44px}#pockB{bottom:44px}
 .pi{position:relative;width:var(--ps);height:var(--ps);border-radius:8px;cursor:grab;background:var(--box3c,#33312d);transition:background .12s,opacity .15s;touch-action:none}.pi:hover{background:#3d3a36}.pi.z{opacity:.25;cursor:default}.pi.on{background:rgba(var(--accrgb,129,182,76),.6)}.pi .pp{display:block;width:100%;height:100%;pointer-events:none}
 .pi i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:12px;font-weight:800;background:#000c;color:#fff;border-radius:9px;padding:1px 6px;pointer-events:none}
 #dragp .pp{display:block;width:100%;height:100%}
+/* Card bot: hands on the side, theme-coloured */
+.pocket.cdp{--cw:calc(var(--bs)/8*.78);--ps:var(--cw);width:var(--cw);gap:6px;padding:7px;border-radius:13px;border:1px solid rgba(var(--accrgb,129,182,76),.25);align-items:stretch}
+.cdc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--cw)*.06);width:var(--cw);height:calc(var(--cw)*1.22);padding:2px 1px;border:1.5px solid rgba(var(--accrgb,129,182,76),.5);border-radius:calc(var(--cw)*.16);background:var(--box3c,#33312d);color:var(--green,#81b64c);cursor:pointer;transition:transform .12s,background .12s,box-shadow .12s,opacity .15s;font:inherit;box-sizing:border-box;overflow:hidden}
+.cdc .cdi{display:block;width:calc(var(--cw)*.46);height:calc(var(--cw)*.46)}.cdc .cdi svg{display:block;width:100%;height:100%}
+.cdc b{max-width:100%;font-size:max(9px,calc(var(--cw)*.17));line-height:1.05;font-weight:800;color:inherit;text-align:center;white-space:nowrap;overflow:hidden}
+.cdc b{color:var(--cdtx,#e9e8e6)}
+.cdc:hover:not(.e):not(.z){transform:translateY(-2px);box-shadow:0 5px 12px rgba(0,0,0,.35)}
+.cdc.e{border-style:dashed;border-color:rgba(255,255,255,.14);background:transparent;opacity:.55;cursor:default}
+.cdc.z{opacity:.42}
+.cdc.on{background:rgba(var(--accrgb,129,182,76),.55);box-shadow:0 0 0 2px var(--green,#81b64c)}.cdc.on b{color:#fff}
+.cdc.tg{box-shadow:0 0 0 2px var(--green,#81b64c);animation:glowp 1.3s ease-in-out infinite}
+.cdraw{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;border:0;border-radius:calc(var(--cw)*.16);padding:6px 2px;background:var(--btnc,var(--green,#81b64c));color:#fff;font-family:inherit;font-weight:800;font-size:max(11px,calc(var(--cw)*.21));line-height:1.1;cursor:pointer;box-sizing:border-box}
+.cdraw small{font-size:max(8px,calc(var(--cw)*.135));opacity:.92;font-weight:700;text-align:center;line-height:1.1;white-space:normal}
+.cdraw:hover:not(:disabled){filter:brightness(1.1)}.cdraw:disabled{opacity:.38;cursor:not-allowed}
+.cdn{text-align:center;font-weight:800;font-size:12px;color:#989795}
+#cdBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:8px;max-width:94%;box-sizing:border-box;padding:7px 8px 7px 12px;border-radius:12px;background:var(--box3c,#33312d);border:1px solid rgba(var(--accrgb,129,182,76),.6);color:#fff;font:700 13px/1.25 "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#cdBar[hidden]{display:none}#cdMsg{min-width:0;overflow-wrap:anywhere}
+#cdBar button{flex:none;border:0;border-radius:8px;padding:6px 10px;font-family:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;background:var(--btnc,var(--green,#81b64c));color:#fff}#cdBar #cdNo{background:var(--box2c,#262421)}
+.cdm{position:absolute;z-index:3;width:30%;height:30%;display:grid;place-items:center;border-radius:50%;background:var(--box3c,#33312d);border:1.5px solid var(--green,#81b64c);color:var(--green,#81b64c);pointer-events:none;font-style:normal}
+.cdm svg{width:68%;height:68%}.cdm b{font-size:calc(var(--bs)/8*.17);line-height:1;font-weight:900;color:var(--green,#81b64c)}
+.cdm.lk{right:2px;top:2px}.cdm.ar{left:2px;top:2px}.cdm.ib{right:2px;bottom:2px;width:36%;border-radius:9px}
+.sq.cdfc::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--green,#81b64c);pointer-events:none;z-index:2}
+.sq.cdfx::before{content:"";position:absolute;inset:0;background:rgba(var(--accrgb,129,182,76),.55);animation:fade .9s;z-index:2;pointer-events:none}
+@media(max-width:900px){.pocket.cdp{--cw:calc(var(--bs)/8*.8);flex-direction:row;align-items:stretch;gap:5px;padding:4px;width:var(--bs);justify-content:center}.cdraw{width:auto;padding:4px 10px;min-width:calc(var(--cw)*1.5);justify-content:center}.cdn{align-self:center}.cdc.e{opacity:.4}body.hasPk #app{--bs:max(200px,min(calc(100vw - 40px),calc(100dvh - 88px - 74px - 170px - 24px - 56px)))!important}}
+@media(orientation:landscape) and (max-height:520px){.pocket.cdp{--cw:calc(var(--bs)/8*.6)}}
+@media(min-width:901px){body.hasPk:not(.fs) #app{--bs:max(300px,min(calc(100vh - 120px - var(--hh,0px)),calc((100vw - 514px - var(--sb,0px))/1.1),760px))!important}body.hasPk:not(.fs) #app:has(#topbar.hero){--bs:max(300px,min(calc(100vh - 184px - var(--hh,0px)),calc((100vw - 514px - var(--sb,0px))/1.1),760px))!important}body.hasPk:not(.fs) #left{padding-left:calc(var(--bs)/8*.82 + 34px)}body.hasPk:not(.fs) .pocket{left:0}}
+
 .vx{display:flex;gap:6px;align-items:center;margin-left:10px}.pk{position:relative;width:32px;height:32px;cursor:pointer;border-radius:7px;transition:background .12s}.pk:hover{background:rgba(255,255,255,.14)}.pk.on{background:rgba(var(--accrgb,129,182,76),.5)}.pk .pp{display:block;width:100%;height:100%}.pk i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:11px;font-weight:800;background:#000b;color:#fff;border-radius:8px;padding:0 5px}.cks{font-size:13px;font-weight:800;color:#f7c631;letter-spacing:.5px}
 .capt .pp{display:inline-block;width:20px;height:20px;margin-right:-8px}.capt .adv{margin-left:12px}
 .clk{margin-left:auto;min-width:96px;text-align:right;background:var(--box2c,#21201d);color:#989795;font:700 22px/1 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:5px;transition:background .15s,color .15s}
@@ -1296,7 +1323,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
 <div id="app">
  <div id="left" style="position:relative"><div id="pockT" class="pocket" hidden></div><div id="pockB" class="pocket" hidden></div><div id="evv" hidden><div class="evw"></div><span></span></div>
   <div class="bar" id="topbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
-  <div id="board" translate="no"><div id="sq"></div><div id="pcs"></div><div id="ghost"></div><canvas id="fog" width="160" height="160" style="display:none"></canvas><svg id="arrows" viewBox="0 0 8 8"></svg><div id="fx"></div><div id="idleov" hidden></div><div id="over" hidden></div><button type="button" id="ovEye" aria-label="Hide or show result"></button><div id="cover" hidden></div><div id="pdo" hidden></div><div id="ldg" hidden><b>Loading<i>.</i><i>.</i><i>.</i></b></div></div>
+  <div id="board" translate="no"><div id="sq"></div><div id="pcs"></div><div id="ghost"></div><canvas id="fog" width="160" height="160" style="display:none"></canvas><svg id="arrows" viewBox="0 0 8 8"></svg><div id="fx"></div><div id="cdBar" hidden><span id="cdMsg"></span><button type="button" id="cdOk" hidden></button><button type="button" id="cdNo" hidden>Cancel</button></div><div id="idleov" hidden></div><div id="over" hidden></div><button type="button" id="ovEye" aria-label="Hide or show result"></button><div id="cover" hidden></div><div id="pdo" hidden></div><div id="ldg" hidden><b>Loading<i>.</i><i>.</i><i>.</i></b></div></div>
   <div class="bar" id="botbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
   <div id="mvStrip"><button type="button" id="mvPrev" aria-label="Back"></button><div id="mvSlot"></div><button type="button" id="mvNext" aria-label="Forward"></button></div>
  </div>
@@ -1502,7 +1529,8 @@ function gen(s,col,att){
 function attacked(s,sq,by){return gen(s,by,true).some(m=>m.t==sq)}
 function inCheck(s,col){if(FOG||VAR=='ga')return false;const k=s.b.indexOf(col+'K');return k<0?false:attacked(s,k,col=='w'?'b':'w')}
 function crOff(cr,q){for(const[w,base]of[['w',56],['b',0]]){if(q==base+CF.kf){cr[w+'K']=false;cr[w+'Q']=false}if(q==base+CF.kr)cr[w+'K']=false;if(q==base+CF.qr)cr[w+'Q']=false}}
-function apply(s,m){const b=s.b.slice(),cr=Object.assign({},s.cr),mover=s.turn,opp=mover=='w'?'b':'w';let ep=-1,pk=s.pk,pm=s.pm;
+function apply(s,m){return s.cd?cdApply(s,m):apply0(s,m)}
+function apply0(s,m){const b=s.b.slice(),cr=Object.assign({},s.cr),mover=s.turn,opp=mover=='w'?'b':'w';let ep=-1,pk=s.pk,pm=s.pm;
  if(m.d){b[m.t]=mover+m.d;if(pk){pk={w:Object.assign({},pk.w),b:Object.assign({},pk.b)};pk[mover][m.d]--}if(pm){pm=pm.slice();pm[m.t]=false}}
  else{const p=b[m.f],col=p[0],capd=b[m.t]||(m.ep?opp+'P':null);
   if(pk&&capd&&capd[1]!='K'){pk={w:Object.assign({},pk.w),b:Object.assign({},pk.b)};const ty=(pm&&pm[m.t]&&!m.ep)?'P':capd[1];pk[col][ty]=(pk[col][ty]||0)+1}
@@ -1513,8 +1541,8 @@ function apply(s,m){const b=s.b.slice(),cr=Object.assign({},s.cr),mover=s.turn,o
   crOff(cr,m.f);crOff(cr,m.t)}
  const r={b,turn:opp,ep,cr};if(pk)r.pk=pk;if(pm)r.pm=pm;
  if(s.ck){r.ck={w:s.ck.w,b:s.ck.b};if(inCheck(r,opp))r.ck[mover]++}return r}
-function legal(s){const g=gen(s,s.turn,false);if(VAR=='ga')return g;return FOG?g:g.filter(m=>!inCheck(apply(s,m),s.turn))}
-const posKey=s=>s.b.join(',')+s.turn+s.ep+Object.values(s.cr).join('')+(s.pk?JSON.stringify(s.pk):'')+(s.ck?s.ck.w+'_'+s.ck.b:'');
+function legal(s){const g=gen(s,s.turn,false);if(VAR=='ga')return g;if(s.cd)return cdLegal(s,g);return FOG?g:g.filter(m=>!inCheck(apply(s,m),s.turn))}
+const posKey=s=>s.b.join(',')+s.turn+s.ep+Object.values(s.cr).join('')+(s.pk?JSON.stringify(s.pk):'')+(s.ck?s.ck.w+'_'+s.ck.b:'')+(s.cd?JSON.stringify(s.cd):'');
 /* UCI helpers (standard chess only) */
 const uci=m=>m.d?m.d+'@'+sqn(m.t):sqn(m.f)+sqn(m.t)+(m.pr?m.pr.toLowerCase():'');
 const std_only=s=>!s.b.some(p=>p&&p[1]=='X');
@@ -1526,19 +1554,19 @@ function fromUci(s,u,ms){ms=ms||legal(s);const f=u.slice(0,2),t=u.slice(2,4),pr=
 /* built-in engine */
 function evalS(s){if(VAR=='ga'){let g=0;for(let i=0;i<64;i++){const p=s.b[i];if(!p)continue;const v=(p[1]=='K'?300:val(p[1])+20)+(p[1]=='P'?((p[0]=='w'?6-(i>>3):(i>>3)-1)*-6):0);g+=p[0]==s.turn?-v:v}return g}let sc=0;for(let i=0;i<64;i++){const p=s.b[i];if(!p)continue;const t=p.slice(1),r=i>>3,c=i&7;
  let v=val(t)+(7-Math.abs(c-3.5)-Math.abs(r-3.5))*(t=='P'?4:t=='K'?0:5);
- if(t=='P')v+=(p[0]=='w'?6-r:r-1)*8;sc+=p[0]==s.turn?v:-v}if(s.pk){const o=s.turn=='w'?'b':'w';for(const t in s.pk[s.turn])sc+=s.pk[s.turn][t]*val(t)*.85;for(const t in s.pk[o])sc-=s.pk[o][t]*val(t)*.85}if(s.ck){const o=s.turn=='w'?'b':'w';sc+=(s.ck[s.turn]-s.ck[o])*90}return sc}
+ if(t=='P')v+=(p[0]=='w'?6-r:r-1)*8;sc+=p[0]==s.turn?v:-v}if(s.cd)sc+=cdEvalBonus(s);if(s.pk){const o=s.turn=='w'?'b':'w';for(const t in s.pk[s.turn])sc+=s.pk[s.turn][t]*val(t)*.85;for(const t in s.pk[o])sc-=s.pk[o][t]*val(t)*.85}if(s.ck){const o=s.turn=='w'?'b':'w';sc+=(s.ck[s.turn]-s.ck[o])*90}return sc}
 let dl=0,lastScore=0;
 function order(ms,s){const k=m=>(s.b[m.t]?val(s.b[m.t].slice(1))*10-val(s.b[m.f].slice(1)):0)+(m.pr?800:0);const ks=new Map(ms.map(m=>[m,k(m)]));ms.sort((a,b)=>ks.get(b)-ks.get(a))}
 function qs(s,a,b,d){if(Date.now()>dl)throw 0;if(s.ck&&(s.ck.w>=3||s.ck.b>=3))return -100000;if(VAR=='ga')return evalS(s);if(FOG&&!s.b.includes(s.turn+'K'))return -100000;const st=evalS(s);if(st>=b)return b;if(d<=0)return st;if(st>a)a=st;
- const ms=legal(s).filter(m=>s.b[m.t]||m.ep||m.pr);order(ms,s);for(const m of ms){const v=-qs(apply(s,m),-b,-a,d-1);if(v>=b)return b;if(v>a)a=v}return a}
+ const ms=legal(s).filter(m=>s.b[m.t]||m.ep||m.pr);order(ms,s);for(const m of ms){const ch=apply(s,m),v=ch.turn===s.turn?qs(ch,a,b,d-1):-qs(ch,-b,-a,d-1);if(v>=b)return b;if(v>a)a=v}return a}
 function nega(s,d,a,b){if(Date.now()>dl)throw 0;if(s.ck&&(s.ck.w>=3||s.ck.b>=3))return -100000-d;if(FOG&&!s.b.includes(s.turn+'K'))return -100000-d;if(d==0)return qs(s,a,b,4);const ms=legal(s);if(!ms.length)return VAR=='ga'?100000+d:inCheck(s,s.turn)?-100000-d:0;order(ms,s);
- let best=-1e9;for(const m of ms){const v=-nega(apply(s,m),d-1,-b,-a);if(v>best)best=v;if(best>a)a=best;if(a>=b)break}return best}
+ let best=-1e9;for(const m of ms){const ch=apply(s,m),v=ch.turn===s.turn?nega(ch,d-1,a,b):-nega(ch,d-1,-b,-a);if(v>best)best=v;if(best>a)a=best;if(a>=b)break}return best}
 const eloLv=e=>e<400?1:e<700?2:e<1100?2:e<1600?3:e<2200?4:5;
 function botMove(s,lv){let ms=legal(s);lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
  const maxD=Math.min([0,0,1,2,3,6][lv],VAR=='zh'?3:9),T=Math.min(TCAP,[0,0,500,1500,2500,3500][lv]),noise=[0,0,90,30,8,0][lv];
  dl=Date.now()+T;order(ms,s);let best=ms[0];
  for(let d=1;d<=maxD;d++){let sc=[];try{for(const m of ms){const ch=apply(s,m),rm=legal(ch);let v;
-   if(FOG&&!ch.b.includes(ch.turn+'K'))v=1e6;else if(ch.ck&&ch.ck[s.turn]>=3)v=1e6;else if(!rm.length)v=VAR=='ga'?-1e6:(inCheck(ch,ch.turn)?1e6:0);else v=-nega(ch,d-1,-1e9,1e9);sc.push([v,m])}}catch(e){break}
+   if(FOG&&!ch.b.includes(ch.turn+'K'))v=1e6;else if(ch.ck&&ch.ck[s.turn]>=3)v=1e6;else if(!rm.length)v=VAR=='ga'?-1e6:(inCheck(ch,ch.turn)?1e6:0);else v=ch.turn===s.turn?nega(ch,d-1,-1e9,1e9):-nega(ch,d-1,-1e9,1e9);sc.push([v,m])}}catch(e){break}
   sc.sort((a,b)=>b[0]-a[0]);ms=sc.map(x=>x[1]);lastScore=sc[0][0];
   let bs=-1e9;for(const[v,m]of sc){const w=v+(Math.random()-.5)*2*noise;if(w>bs){bs=w;best=m}}
   if(sc[0][0]>=1e6)break}
@@ -1856,7 +1884,7 @@ function animMove(m,col,dur,isCap){
  if(m.pr)setTimeout(()=>{el.innerHTML=ph(col+m.pr)},dur*.8);
  setTimeout(()=>{if(!(quietBot()&&isBot(col)))sfx(m.cs?'castle':m.pr?'promo':isCap?'cap':'mv')},dur*.85)}
 /* ---------- premoves ---------- */
-const canPre=()=>game&&!coachOn()&&game.v!='sh'&&!game.over&&!game.paused&&view==null&&game.started&&(game.human=='w'||game.human=='b')&&game.s.turn!==game.human&&tab=='play';
+const canPre=()=>game&&!game.card&&!coachOn()&&game.v!='sh'&&!game.over&&!game.paused&&view==null&&game.started&&(game.human=='w'||game.human=='b')&&game.s.turn!==game.human&&tab=='play';
 function vboard(){const b=game.s.b.slice();for(const p of pre){const pc=b[p.f];if(!pc)continue;const base=pc[0]=='w'?56:0;
  if(pc[1]=='K'&&p.f==base+CF.kf&&(p.t>>3)==(p.f>>3)&&(Math.abs(p.t-p.f)>=2||b[p.t]==pc[0]+'R')){const K=p.t>p.f,rs=base+(K?CF.kr:CF.qr),kd=base+(K?6:2),rd=base+(K?5:3);b[p.f]=null;b[rs]=null;b[kd]=pc;b[rd]=pc[0]+'R';continue}
  b[p.t]=(pc[1]=='P'&&(p.t<8||p.t>55))?pc[0]+(p.pr||'Q'):pc;b[p.f]=null}return b}
@@ -1887,6 +1915,7 @@ function newGame(){if(game&&game.loaded&&tab=='analysis')showTab('play');clearTi
  const fogOnly=vv=='fog'&&(VAR=='std'||VAR=='960'),illOn=$('illegal').checked&&(VAR=='std'||VAR=='960');FOG=fogOnly||illOn;game={v:VAR,idle:false,busy:false,fog:fogOnly,ill:illOn,init:startB.slice(),mem:{},s:newState(startB,sTurn),hist:[],over:null,last:null,human:mode,elo:cfg.elo,persona:cfg.persona,sc:{},legal:[],dismissed:false,paused:false,
   clk:tcSel?{w:tcSel.m*60000,b:tcSel.m*60000,inc:tcSel.inc*1000,t:0,run:false}:null};
  game.coach=false;if(window.CoachSess&&(mode=='w'||mode=='b')&&game.v=='std'&&!game.fog&&!game.ill){game.coach=true;CO.log=[];CO.det=[];coRender();const bs=mode=='w'?'b':'w',lv=SEL.tab=='evil';const ce=window.CoachCfg&&window.CoachCfg.elo;if(ce)game.elo={w:ce,b:ce};game.persona={w:null,b:null};game.persona[bs]={id:'coach',name:lv?((SEL.ob||EVIL)===EVIL?'Coach Levy':(SEL.ob||EVIL).name):'Coach',e:game.elo[bs],chat:true,img:lv?(SEL.ob||EVIL).img:'data:image/svg+xml;utf8,'+encodeURIComponent(ENG_AV)}}
+ {const pp=cfg.persona||{};game.card=false;if((mode=='w'||mode=='b')&&((pp.w&&pp.w.id=='card')||(pp.b&&pp.b.id=='card'))&&VAR=='std'&&!game.fog&&!game.ill){game.card=true;game.v='cd';game.coach=false;game.s.cd=cdNew();CD.sel=null;CD.toast=''}}
  game.started=!isBot(game.s.turn);setPauseBtn(false);sel=null;$('over').hidden=true;$('over').dataset.k='';checkEnd();clearFx();syncPieces(game.s.b);enterAnim();applyBlind();sfEnsure();showVarNote();if(mode=='both'&&$('autoflip').checked)setFlip(game.s.turn=='b');render();
  if(mode=='bots'){const g=game;setTimeout(()=>{if(g===game&&!g.hist.length){sayK('w','hello');setTimeout(()=>{if(g===game&&!g.hist.length)sayK('b','hello')},1700)}},600)}
  if(mode=='w'||mode=='b'){const g=game,bc=mode=='w'?'b':'w';if(game.s.turn!==bc)setTimeout(()=>{if(g===game&&!g.hist.length&&!g.puzzle&&!g.over)sayK(bc,'hello')},700)}
@@ -1899,19 +1928,19 @@ function wildMove(s){const col=s.turn;let best=null,bs=-1e9;dl=Date.now()+1200;
  try{for(let i=0;i<64;i++){const p=s.b[i];if(!p||p[0]!=col)continue;for(let t=0;t<64;t++){const q=s.b[t];if(t==i||(q&&(q[0]==col||q[1]=='K')))continue;
   const m={f:i,t};if(p[1]=='P'&&(t<8||t>55))m.pr='Q';const sc=-qs(apply(s,m),-1e9,1e9,2);if(sc>bs){bs=sc;best=m}}}}catch(e){}
  return best}
-function checkEnd(){game.legal=legal(game.s);if(game.ill&&!isBot(game.s.turn)&&!game.legal.some(x=>x.d))game.legal=game.legal.concat(teleMoves(game.s,game.s.turn,game.legal));game.over=null;
+function checkEnd(){if(game.card){const n=cdNorm(game.s);if(n!==game.s){if(n.turn!==game.s.turn&&game.hist.length)game.hist[game.hist.length-1].end=true;game.s=n}}game.legal=legal(game.s);if(game.ill&&!isBot(game.s.turn)&&!game.legal.some(x=>x.d))game.legal=game.legal.concat(teleMoves(game.s,game.s.turn,game.legal));game.over=null;
  if(game.s.ck){for(const c of['w','b'])if(game.s.ck[c]>=3){game.over={w:c,t:(c=='w'?'White':'Black')+' wins',s:'by giving three checks'};game.legal=[];return}}
  if(VAR=='ga'&&!game.legal.length){const t=game.s.turn;game.over={w:t,t:(t=='w'?'White':'Black')+' wins',s:game.s.b.some(p=>p&&p[0]==t)?'by stalemate':'by losing all pieces'};return}
  if((game.fog||game.ill)&&(!game.s.b.includes('wK')||!game.s.b.includes('bK'))){const w=game.s.b.includes('wK')?'w':'b';game.over={w,t:(w=='w'?'White':'Black')+' wins',s:'by capturing the king'};game.legal=[];return}
  if(!game.legal.length){const t=game.s.turn;
   if(inCheck(game.s,t)){const w=t=='w'?'b':'w';game.over={w,t:(w=='w'?'White':'Black')+' wins',s:'by checkmate'}}
-  else game.over={w:null,t:'Draw',s:'by stalemate'};return}
+  else if(!(game.card&&cdAnyUse(game.s,game.hist)))game.over={w:null,t:'Draw',s:'by stalemate'};return}
  const H=game.hist,k=posKey(game.s);let reps=1;for(const e of H)if(posKey(e.s)==k)reps++;
  let n=0;for(let i=H.length-1;i>=0;i--){if(H[i].cap||H[i].mv.d||H[i].s.b[H[i].mv.f][1]=='P')break;n++}
  const rest=game.s.b.filter(p=>p&&p[1]!='K').map(p=>p[1]);
  if(reps>=3)game.over={w:null,t:'Draw',s:'by repetition'};
  else if(n>=100)game.over={w:null,t:'Draw',s:'by 50-move rule'};
- else if(VAR!='zh'&&VAR!='ga'&&(!rest.length||(rest.length==1&&'NB'.includes(rest[0]))))game.over={w:null,t:'Draw',s:'by insufficient material'}}
+ else if(VAR!='zh'&&VAR!='ga'&&!game.card&&(!rest.length||(rest.length==1&&'NB'.includes(rest[0]))))game.over={w:null,t:'Draw',s:'by insufficient material'}}
 function san(s,m){if(m.d)return m.d+'@'+sqn(m.t);const p=s.b[m.f],t=p.slice(1);if(m.cs)return m.cs=='K'?'O-O':'O-O-O';const cap=s.b[m.t]||m.ep;
  let x=t=='P'?(cap?FILES[m.f&7]:''):((DEFS[t]||{}).g||t);
  if(t!='P'){/* two pieces of the same kind can reach the square: say which one (Nbd2, R1e2, Qh4e1) - saved games are replayed from this text */
@@ -1929,12 +1958,12 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
   else if(P.failed||P.left<=0){if(!P.failed)pzRate(false);P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
    setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
- let sn=san(s,m);const cap=s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null);
+ let sn=san(s,m);const hitA=game.card?cdHit(s,m):null;if(hitA)sn+=' (armor)';const cap=hitA?null:(s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null));
  if(m.hal=='own'&&s.b[m.t]){game.gpt=game.gpt||{gh:[]};game.gpt.gh.push({pc:s.b[m.t][1],at:game.hist.length+1,due:game.hist.length+3+Math.floor(Math.random()*6)})}
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
  if(c){if(c.run){c[mover]-=now-c.t;if(c[mover]<=0){c[mover]=0;flag(mover);return}}if(game.hist.some(e=>e.col==mover))c[mover]+=c.inc}
- animMove(m,mover,instant?0:(ms||(isBot(mover)?560:230)),!!cap);
- const ns=apply(s,m);game.hist.push({s,mv:m,san:sn,cap,col:mover});game.s=ns;game.last=[m.d?m.t:m.f,m.t];dropSel=null;if(!(isBot(mover)&&sel!=null&&sel!==m.f&&sel!==m.t&&s.b[sel]&&s.b[sel]===ns.b[sel]&&s.b[sel][0]!==mover))sel=null;checkEnd();
+ if(!hitA)animMove(m,mover,instant?0:(ms||(isBot(mover)?560:230)),!!cap);
+ const ns=apply(s,m);game.hist.push({s,mv:m,san:sn,cap,col:mover,end:ns.turn!==mover});game.s=ns;game.last=[m.d?m.t:m.f,m.t];if(hitA){syncPieces(ns.b);cdFxSq([m.t]);cdToast('Armor! The capturing piece is lost')}dropSel=null;if(!(isBot(mover)&&sel!=null&&sel!==m.f&&sel!==m.t&&s.b[sel]&&s.b[sel]===ns.b[sel]&&s.b[sel][0]!==mover))sel=null;checkEnd();
  if(c&&game.hist.length>=2){c.run=true;c.t=now}
  const e=game.hist[game.hist.length-1];if(game.over&&game.over.s=='by checkmate')e.san+='#';else if(inCheck(ns,ns.turn))e.san+='+';
  render();checkFx(ns,instant?0:(isBot(mover)?940:600));
@@ -1976,6 +2005,260 @@ function casinoPick(g,side){try{const s=g.s,opp=side=='w'?'b':'w',real=legal(s);
 function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.turn,opp=side=='w'?'b':'w';
  let pool=ms;if(chance(.4)&&diceMate1({b:s.b,turn:opp,ep:-1,cr:s.cr},opp)){const safe=ms.filter(m=>!diceMate1(apply(s,m),opp));if(safe.length&&safe.length<ms.length)pool=safe}
  return pick(pool)}
+/* ---------- CARD bot: both players draw cards that bend the rules ---------- */
+const CARD={id:'card',name:'Card',e:1500,chat:false,img:'card.svg',tag:'Draws cards that bend the rules',nocoach:true,L:{}};
+const CD_ALL=['mirror','portal','skip','lock','armor','double','idouble','steal','spawner','undo','trash'];
+const CD_INFO={
+ mirror:{n:'Mirror',d:'Swaps the two armies: every piece flips colour on its own square.'},
+ portal:{n:'Portal',d:'Swap any two pieces (no kings). Neither king may end up in check.'},
+ skip:{n:'Skip',d:'Skips your turn.'},
+ lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on its next turn, but it can still be captured.'},
+ armor:{n:'Armor',d:'Armor one of your pieces (no king) for one turn. If it is captured, the capturing piece is lost, the armor breaks and your piece stays.'},
+ double:{n:'Double',d:'Move twice this turn. If the first move gives check, your turn ends and the card is wasted.'},
+ idouble:{n:'Inv. Double',d:'Mark one of your pieces. Whenever it moves it must move twice in a row, until it has done so.'},
+ steal:{n:'Steal',d:'Use one of your opponent cards. It is deleted from their hand afterwards.'},
+ spawner:{n:'Spawner',d:'A random piece of your colour appears on an empty square you pick (never a king).'},
+ undo:{n:'Undo',d:'Rewind the board to the start of your last turn (your opponent reply is undone too). Cards used since stay deleted.'},
+ trash:{n:'Trash',d:'Delete a card from your hand: this one, or another one.'}};
+const cdOp=c=>c=='w'?'b':'w';
+const cdNew=()=>({h:{w:[],b:[]},lk:[],ar:[],ib:[],dbl:null,fc:null});
+const cdPush=(cd,o)=>Object.assign({},cd,o);
+const cdSeq=s=>!!(s.cd&&((s.cd.fc&&s.cd.fc.s==s.turn)||(s.cd.dbl&&s.cd.dbl.s==s.turn&&s.cd.dbl.l==1)));
+const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice();r.splice(i,1);return r};
+/* move every marker (lock / armor / inverted double / forced piece) with its piece; fn(q) gives the new square, or -1 when the piece is gone */
+function cdMap(cd,fn){const f=q=>q<0?-1:fn(q);
+ return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
+/* a turn ends: locks on the mover and armor of the other side have done their one turn */
+const cdPass=(cd,t)=>cdPush(cd,{dbl:null,fc:null,lk:cd.lk.filter(x=>x.s!=t),ar:cd.ar.filter(x=>x.s==t)});
+/* an enemy capture that hits an armored piece */
+function cdHit(s,m){if(!s.cd||m.d||m.cs||!s.cd.ar.length)return null;const q=m.ep?(m.f>>3)*8+(m.t&7):m.t,p=s.b[q];if(!p||p[0]==s.turn)return null;return s.cd.ar.find(a=>a.q==q&&a.s!=s.turn)||null}
+function cdLegal(s,g){const cd=s.cd,t=s.turn;let ms=g;
+ if(cd.fc&&cd.fc.s==t)ms=ms.filter(m=>!m.d&&m.f==cd.fc.q);
+ const L=cd.lk.filter(x=>x.s==t);
+ if(L.length)ms=ms.filter(m=>{if(m.d)return true;if(m.cs){const base=t=='w'?56:0;if(L.some(x=>x.q==base+(m.cs=='K'?CF.kr:CF.qr)))return false}return!L.some(x=>x.q==m.f)});
+ const A=cd.ar.filter(x=>x.s!=t);
+ if(A.length)ms=ms.filter(m=>{if(m.d||m.cs)return true;const p=s.b[m.f];return p[1]!='K'||!A.some(a=>a.q==m.t)});/* a king can never be the piece that is lost */
+ return ms.filter(m=>!inCheck(apply(s,m),t))}
+function cdApply(s,m){const mover=s.turn,opp=cdOp(mover),cd=s.cd,hit=cdHit(s,m);let r,mk,dest=-1,mkd=false;
+ if(hit){const b=s.b.slice(),cr=Object.assign({},s.cr);b[m.f]=null;crOff(cr,m.f);r={b,turn:opp,ep:-1,cr};
+  mk=cdMap(cd,q=>q==m.f?-1:q);mk=cdPush(mk,{ar:mk.ar.filter(a=>!(a.q==hit.q&&a.s==hit.s)),fc:null})}
+ else{mkd=!m.d&&cd.ib.includes(m.f);r=apply0(s,m);let fn;
+  if(m.cs){const base=mover=='w'?56:0,rs=base+(m.cs=='K'?CF.kr:CF.qr),kd=base+(m.cs=='K'?6:2),rd=base+(m.cs=='K'?5:3);dest=kd;fn=q=>q==m.f?kd:q==rs?rd:q}
+  else{dest=m.t;const eq=m.ep?(m.f>>3)*8+(m.t&7):-1;fn=q=>q==m.t||q==eq?-1:q==m.f?m.t:q}
+  mk=cdMap(cd,fn)}
+ let dbl=cd.dbl&&cd.dbl.s==mover?cd.dbl:null,fc=cd.fc&&cd.fc.s==mover?cd.fc:null,stay=false,nd=null,nfc=null,ib=mk.ib;
+ if(!hit){
+  if(fc){ib=ib.filter(q=>q!=dest)}/* the forced second move is done */
+  else if(dbl&&dbl.l==2){stay=true;nd={s:mover,l:1};if(mkd)nfc={s:mover,q:dest}}
+  else if(dbl){/* second move of a double */}
+  else if(mkd){stay=true;nfc={s:mover,q:dest}}
+  if(stay&&inCheck(r,opp))stay=false}/* a check ends the turn (the double is wasted, an inverted mark stays) */
+ let cd2=cdPush(mk,{ib,dbl:nd,fc:nfc});const ep0=r.ep;
+ if(stay){r.turn=mover;r.ep=-1;r.cd=cd2;if(!legal(r).length){stay=false;r.turn=opp;r.ep=ep0}}
+ if(!stay)cd2=cdPass(cdPush(cd2,{dbl:null,fc:null}),mover);
+ r.cd=cd2;return r}
+/* game-level clean-up: armor breaks by itself when capturing it is the only way out; a lock that leaves nothing to move is lifted */
+function cdNorm(s){if(!s.cd)return s;const t=s.turn,o=cdOp(t);let r=s;
+ const A=r.cd.ar.filter(x=>x.s!=t);
+ if(A.length){const r2=Object.assign({},r,{cd:cdPush(r.cd,{ar:r.cd.ar.filter(x=>x.s==t)})}),m2=legal(r2);if(m2.length&&m2.every(m=>cdHit(r,m)))r=r2}
+ if(!legal(r).length&&!inCheck(r,t)&&r.cd.lk.some(x=>x.s==t)&&!cdFirstUse(r,null)){r=Object.assign({},r,{turn:o,ep:-1,cd:cdPass(r.cd,t)})}
+ return r}
+/* ---- card effects ---- */
+const cdPromoRow=q=>(q>>3)==0||(q>>3)==7;
+function cdEff(s,a,hist){const t=s.turn,o=cdOp(t),cd=s.cd,b=s.b;let r;
+ switch(a.c){
+ case'mirror':{const nb=b.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null),fl=x=>({q:x.q,s:cdOp(x.s)});
+  r=Object.assign({},s,{b:nb,cr:{wK:false,wQ:false,bK:false,bQ:false},ep:-1,cd:cdPush(cd,{lk:cd.lk.map(fl),ar:cd.ar.map(fl)})});return{r,keep:true}}
+ case'portal':{const x=a.a,y=a.b;if(x==null||y==null||x==y||x<0||y<0||x>63||y>63)return null;const px=b[x],py=b[y];
+  if(!px||!py||px[1]=='K'||py[1]=='K')return null;if((px[1]=='P'&&cdPromoRow(y))||(py[1]=='P'&&cdPromoRow(x)))return null;
+  const nb=b.slice(),cr=Object.assign({},s.cr);nb[x]=py;nb[y]=px;crOff(cr,x);crOff(cr,y);
+  r=Object.assign({},s,{b:nb,cr,ep:-1,cd:cdMap(cd,q=>q==x?y:q==y?x:q)});return{r,keep:true}}
+ case'skip':r=Object.assign({},s,{turn:o,ep:-1,cd:cdPass(cd,t)});return{r,keep:false}
+ case'lock':{const p=b[a.q];if(!p||p[0]!=o||p[1]=='K'||cd.lk.some(x=>x.q==a.q))return null;r=Object.assign({},s,{cd:cdPush(cd,{lk:cd.lk.concat([{q:a.q,s:o}])})});return{r,keep:true}}
+ case'armor':{const p=b[a.q];if(!p||p[0]!=t||p[1]=='K'||cd.ar.some(x=>x.q==a.q))return null;r=Object.assign({},s,{cd:cdPush(cd,{ar:cd.ar.concat([{q:a.q,s:t}])})});return{r,keep:true}}
+ case'double':if(cd.dbl)return null;r=Object.assign({},s,{cd:cdPush(cd,{dbl:{s:t,l:2}})});return{r,keep:true}
+ case'idouble':{const p=b[a.q];if(!p||p[0]!=t||cd.ib.includes(a.q))return null;r=Object.assign({},s,{cd:cdPush(cd,{ib:cd.ib.concat([a.q])})});return{r,keep:true}}
+ case'spawner':{const q=a.q;if(q==null||b[q]||!'QRBNP'.includes(a.p||'?')||(a.p=='P'&&cdPromoRow(q)))return null;const nb=b.slice();nb[q]=t+a.p;r=Object.assign({},s,{b:nb,ep:-1});return{r,keep:true}}
+ case'undo':{if(!hist)return null;const i=cdUndoIdx(hist,t);if(i<0)return null;const base=hist[i].s;r=Object.assign({},base,{cd:cdPush(base.cd,{})});return{r,keep:true,cut:i}}
+ case'trash':r=Object.assign({},s);return{r,keep:true,free:true}}
+ return null}
+/* where the previous full turn of side t started in the history (-1 when there is none) */
+function cdUndoIdx(hist,t){let i=hist.length-1;while(i>=0&&!hist[i].end)i--;while(i>=0&&hist[i].col!=t)i--;if(i<0)return-1;let j=i;while(j>=0&&hist[j].col==t){if(j<i&&hist[j].end)break;j--}return j+1}
+function cdOK(r,t,keep){const o=cdOp(t);if(!r.b.includes('wK')||!r.b.includes('bK'))return false;if(inCheck(r,t)||inCheck(r,o))return false;return legal(r).length>0}
+/* use a card (or draw): returns the new state, or null when the action is not allowed */
+function cdUse(s,a,hist){const cd=s.cd;if(!cd)return null;const t=s.turn,o=cdOp(t);if(inCheck(s,t)||cdSeq(s))return null;
+ const Ht=cd.h[t],Ho=cd.h[o],nh={w:cd.h.w,b:cd.h.b};let e;
+ if(a.c=='draw'){if(Ht.length>=3||!CD_INFO[a.k])return null;nh[t]=Ht.concat([a.k]);e={r:Object.assign({},s,{turn:o,ep:-1,cd:cdPass(cd,t)}),keep:false}}
+ else if(a.c=='steal'){if(!Ht.includes('steal')||!a.in||a.in.c!=a.k||!Ho.includes(a.k)||a.k=='steal'||a.k=='trash')return null;e=cdEff(s,a.in,hist);nh[t]=cdRm(Ht,'steal');nh[o]=cdRm(Ho,a.k)}
+ else{if(!Ht.includes(a.c))return null;e=cdEff(s,a,hist);nh[t]=cdRm(Ht,a.c);if(a.c=='trash'&&a.x){if(!nh[t].includes(a.x))return null;nh[t]=cdRm(nh[t],a.x)}}
+ if(!e||!e.r)return null;const r=e.r;r.cd=cdPush(r.cd,{h:nh});
+ if(!e.free&&!cdOK(r,t,e.keep))return null;
+ if(e.cut!=null)r.cut=e.cut;return r}
+/* candidate actions of one card (not yet checked) */
+function cdCand(s,k,hist){const t=s.turn,o=cdOp(t),b=s.b,out=[];
+ switch(k){
+ case'mirror':case'skip':case'double':case'undo':out.push({c:k});break;
+ case'lock':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==o&&b[q][1]!='K')out.push({c:k,q});break;
+ case'armor':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t&&b[q][1]!='K')out.push({c:k,q});break;
+ case'idouble':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t)out.push({c:k,q});break;
+ case'portal':{const P=[];for(let q=0;q<64;q++)if(b[q]&&b[q][1]!='K')P.push(q);for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)out.push({c:k,a:P[i],b:P[j]});break}
+ case'spawner':for(let q=0;q<64;q++)if(!b[q])for(const p of['Q','R','B','N','P'])if(!(p=='P'&&cdPromoRow(q)))out.push({c:k,q,p});break;
+ case'trash':{out.push({c:k,x:null});const seen=new Set();for(const x of cdRm(s.cd.h[t],'trash'))if(!seen.has(x)){seen.add(x);out.push({c:k,x})}break}
+ case'steal':{const seen=new Set();for(const kk of s.cd.h[o]){if(seen.has(kk)||kk=='steal'||kk=='trash')continue;seen.add(kk);for(const x of cdCand(s,kk,hist))out.push({c:'steal',k:kk,in:x})}break}}
+ return out}
+/* every valid action of side to move; opts.first stops at the first one; opts.lim samples big families */
+function cdActs(s,hist,opts){opts=opts||{};const t=s.turn,out=[];if(!s.cd||inCheck(s,t)||cdSeq(s))return out;
+ const seen=new Set();
+ for(const k of s.cd.h[t]){if(seen.has(k))continue;seen.add(k);
+  let c=cdCand(s,k,hist);if(opts.lim&&c.length>opts.lim){c=c.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).slice(0,opts.lim).map(x=>x[1])}
+  else if(opts.first)c=c.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  for(const a of c){const r=cdUse(s,a,hist);if(r){delete r.cut;a._r=r;out.push(a);if(opts.first)return out}}}
+ return out}
+const cdFirstUse=(s,hist)=>cdActs(s,hist,{first:true}).length>0;
+const cdAnyUse=(s,hist)=>{try{return cdFirstUse(s,hist)}catch(e){return false}};
+/* which cards of the hand can be used right now (cached per position) */
+const cdUseMemo=new WeakMap();
+function cdUsable(s,hist){if(!s.cd)return{};const n=hist?hist.length:0,m=cdUseMemo.get(s);if(m&&m.n===n)return m.u;const u={};
+ if(!inCheck(s,s.turn)&&!cdSeq(s)){for(const k of new Set(s.cd.h[s.turn]))u[k]=cdKindFirst(s,k,hist)}
+ cdUseMemo.set(s,{n,u});return u}
+function cdKindFirst(s,k,hist){let c=cdCand(s,k,hist);if(c.length>40)c=c.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);for(const a of c){if(cdUse(s,a,hist))return true}return false}
+const cdSq=q=>'abcdefgh'[q&7]+(8-(q>>3));
+function cdSan(s,a){const n=k=>CD_INFO[k].n;
+ if(a.c=='draw')return'Drew a card';
+ if(a.c=='steal'){const x=a.in;return'Steal '+n(a.k)+(x.q!=null?' '+cdSq(x.q):x.a!=null?' '+cdSq(x.a)+'-'+cdSq(x.b):'')}
+ if(a.c=='portal')return'Portal '+cdSq(a.a)+'\u2194'+cdSq(a.b);
+ if(a.c=='trash')return'Trash'+(a.x?' ('+n(a.x)+')':'');
+ return n(a.c)+(a.q!=null?' '+cdSq(a.q):'')}
+/* ---- search support: the bot sees the cards too ---- */
+function cdEvalBonus(s){const o=cdOp(s.turn),cd=s.cd;let v=(cd.h[s.turn].length-cd.h[o].length)*26;if(cd.dbl)v+=cd.dbl.s==s.turn?35:-35;return v}
+/* ---- the bot ---- */
+function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side),seq=cdSeq(s);
+ const mv=m=>({cdMove:1,m});
+ const pickMove=(st,lv)=>{TCAP=800;let m=null;try{m=botMove(st,lv)}catch(e){}TCAP=1e9;if(!m){const l=legal(st);m=l.length?pick(l):null}return m};
+ const hasMoves=legal(s).length>0;let best=null,v0=-1e9,m0=null;
+ if(hasMoves){m0=pickMove(s,3);v0=lastScore;best={m:m0,v:v0}}
+ if(inChk||seq)return m0;
+ const T0=Date.now(),H=cd.h[side],val=(r,d)=>{dl=Date.now()+220;try{const v=nega(r,d||2,-1e9,1e9);return r.turn===side?v:-v}catch(e){return null}};
+ const dval=r=>val(r,(r.cd.dbl||r.cd.fc)?3:2);
+ let acts=[];try{acts=cdActs(s,g.hist,{lim:14})}catch(e){}
+ /* a first, cheap look: static value of the result for us */
+ const stat=r=>{const v=evalS(r);return r.turn===side?v:-v};
+ const uu=cdUsable(s,g.hist),dead=new Set(H.filter(k=>!uu[k]));
+ const sc=[];
+ for(const a of acts){if(a.c=='undo'||a.c=='trash'||a.c=='steal'){sc.push({a,s0:stat(a._r)+20});continue}sc.push({a,s0:stat(a._r)+(Math.random()-.5)*14})}
+ sc.sort((x,y)=>y.s0-x.s0);
+ const pool=sc.slice(0,5),rest=sc.slice(5).sort(()=>Math.random()-.5).slice(0,3);
+ /* spawner: the piece is random, so judge the square by the average */
+ const cand=[];
+ for(const x of pool.concat(rest)){if(Date.now()-T0>1300)break;const a=x.a;let v=dval(a._r);if(v==null)continue;
+  if(a.c=='trash'){const full=H.length>=3,deadX=a.x&&dead.has(a.x);v+=(full?55:0)+(deadX?55:0)-(a.x&&!deadX?20:0)}
+  cand.push({a,v:v+(Math.random()-.5)*10})}
+ /* drawing: costs the turn, so it only wins in quiet positions with room in the hand */
+ if(H.length<3&&!inChk&&legal(s).length){const dk=pick(CD_ALL),dr=cdUse(s,{c:'draw',k:dk},g.hist);if(dr){const gate=H.length==0?.75:H.length==1?.55:.35;if(Math.random()<gate){const v=val(dr);if(v!=null)cand.push({a:{c:'draw',k:dk},v:v+8})}}}
+ for(const x of cand)if(!best||x.v>best.v+(x.a.c=='draw'?0:12)){best={a:x.a,v:x.v}}
+ if(best&&best.a){const a=best.a;delete a._r;return{cdAct:a}}
+ return best?best.m:(m0||null)}
+
+/* ---------- Card bot: hands, draw button, card flows ---------- */
+const cdSvg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const CD_ICON={
+ mirror:cdSvg('<path d="M12 3v18" stroke-dasharray="2 2.500"/><path d="M9 7 3.500 12 9 17z"/><path d="M15 7l5.500 5-5.500 5z"/>'),
+ portal:cdSvg('<ellipse cx="12" cy="12" rx="5.500" ry="9"/><ellipse cx="12" cy="12" rx="2" ry="5"/>'),
+ skip:cdSvg('<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>'),
+ lock:cdSvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+ armor:cdSvg('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>'),
+ double:cdSvg('<path d="M5 6l6 6-6 6"/><path d="M13 6l6 6-6 6"/>'),
+ idouble:cdSvg('<circle cx="12" cy="12" r="3.500"/><path d="M12 3v3.500M12 17.500V21M3 12h3.500M17.500 12H21"/>'),
+ steal:cdSvg('<rect x="3.500" y="6" width="9" height="12" rx="1.500"/><path d="M13 12h7.500m-3-3 3 3-3 3"/>'),
+ spawner:cdSvg('<path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><path d="M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>'),
+ undo:cdSvg('<path d="M9 5 4 10l5 5"/><path d="M4 10h9a6 6 0 0 1 0 11h-3"/>'),
+ trash:cdSvg('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>')};
+const CD_BADGE={lk:CD_ICON.lock,ar:CD_ICON.armor,ib:'<b>×2</b>'};
+const CD={sel:null,toast:'',tt:0};
+const cdCan=()=>!!(game&&game.card&&!game.over&&!game.paused&&view==null&&!thinking&&!game.busy&&game.started&&!isBot(game.s.turn)&&game.human==game.s.turn);
+const cdEffK=S=>S?(S.k=='steal'?S.pick:S.k):null;
+function cdToast(t){CD.toast=t;clearTimeout(CD.tt);CD.tt=setTimeout(()=>{CD.toast='';cdUI()},2800);cdUI()}
+function cdCancel(){if(!CD.sel)return;CD.sel=null;cdUI();if(game){paint();refreshPockets()}}
+function cdActsFor(s,k,viaSteal){const out=[];for(const x of cdCand(s,k,game.hist)){const a=viaSteal?{c:'steal',k,in:x}:x;if(cdUse(s,a,game.hist))out.push(x)}return out}
+function cdStealable(s){const o=cdOp(s.turn),seen=new Set(),out=[];for(const kk of s.cd.h[o]){if(seen.has(kk)||kk=='steal'||kk=='trash')continue;seen.add(kk);
+ for(const x of cdCand(s,kk,game.hist)){if(cdUse(s,{c:'steal',k:kk,in:x},game.hist)){out.push(kk);break}}}return out}
+function cdStart(k,idx){if(!cdCan())return;const s=game.s;sel=null;dropSel=null;
+ if(k=='steal'){const can=cdStealable(s);if(!can.length){cdToast('Steal: the opponent has nothing you could use right now');return}CD.sel={k,idx,pick:null,can,acts:[],p1:null};cdUI();paint();refreshPockets();return}
+ if(k=='trash'){CD.sel={k,idx,pick:null,acts:[],p1:null};cdUI();paint();refreshPockets();return}
+ const acts=cdActsFor(s,k,false);if(!acts.length){cdToast(CD_INFO[k].n+' cannot be used right now');return}
+ CD.sel={k,idx,pick:null,acts,p1:null};cdUI();paint();refreshPockets()}
+function cdPickSteal(kk){const S=CD.sel;if(!S||S.k!='steal'||S.pick||!S.can.includes(kk))return;const acts=cdActsFor(game.s,kk,true);if(!acts.length){cdToast('That card cannot be used right now');return}S.pick=kk;S.acts=acts;cdUI();paint();refreshPockets()}
+function cdFire(inner){const S=CD.sel;if(!S)return;const a=S.k=='steal'?{c:'steal',k:S.pick,in:inner}:inner;CD.sel=null;if(!cdPlay(a)){cdToast('That does not work here');cdUI();paint();refreshPockets()}}
+function cdTargets(){const S=CD.sel;if(!S)return null;const e=cdEffK(S);if(!e||e=='trash')return null;const A=S.acts||[],t=new Set();
+ if(['lock','armor','idouble','spawner'].includes(e))A.forEach(x=>t.add(x.q));
+ else if(e=='portal'){if(S.p1==null)A.forEach(x=>{t.add(x.a);t.add(x.b)});else A.forEach(x=>{if(x.a==S.p1)t.add(x.b);else if(x.b==S.p1)t.add(x.a)})}
+ return t}
+function cdBoard(i){const S=CD.sel;if(!S)return;const e=cdEffK(S),A=S.acts||[];if(!e)return;
+ if(['lock','armor','idouble'].includes(e)){const a=A.find(x=>x.q==i);if(a)cdFire(a);return}
+ if(e=='spawner'){const o=A.filter(x=>x.q==i);if(o.length)cdFire(pick(o));return}
+ if(e=='portal'){if(S.p1==null){if(A.some(x=>x.a==i||x.b==i)){S.p1=i;cdUI();paint()}return}
+  if(i==S.p1){S.p1=null;cdUI();paint();return}
+  const a=A.find(x=>(x.a==S.p1&&x.b==i)||(x.b==S.p1&&x.a==i));if(a){cdFire(a);return}
+  if(A.some(x=>x.a==i||x.b==i)){S.p1=i;cdUI();paint()}}}
+function cdPrompt(){const S=CD.sel;if(!S)return null;const e=cdEffK(S),pre=S.k=='steal'?'Steal: ':'';
+ if(S.k=='steal'&&!S.pick)return{m:'Steal: pick one of the opponent cards (highlighted).'};
+ if(S.k=='trash')return{m:'Trash: click another card of yours to delete it too, or delete only this card.',ok:'Only this card'};
+ const T={lock:'Lock: pick an enemy piece (no king). It cannot move on its next turn.',armor:'Armor: pick one of your pieces (no king).',idouble:'Inverted double: pick one of your pieces. It must move twice in a row.',
+  spawner:'Spawner: pick an empty square. A random piece of yours appears there.',portal:S.p1==null?'Portal: pick the first piece to swap.':'Portal: pick the piece to swap it with (click the first piece again to change it).'};
+ if(T[e])return{m:(S.k=='steal'?'Steal '+CD_INFO[e].n+' - ':'')+T[e]};
+ return{m:(S.k=='steal'?'Steal '+CD_INFO[e].n+' - ':'')+CD_INFO[e].d,ok:'Use it'}}
+function cdUI(){const bar=document.getElementById('cdBar');if(!bar)return;
+ const on=!!(game&&game.card&&!game.over&&tab!='setup'&&view==null);let msg='',ok=null,cancel=false;
+ if(on){const P=cdPrompt();
+  if(P){msg=P.m;ok=P.ok;cancel=true}
+  else{let st='';
+   if(cdCan()){const cd=game.s.cd;
+    if(cd.fc&&cd.fc.s==game.s.turn)st='Inverted double: move the same piece again.';
+    else if(cd.dbl&&cd.dbl.s==game.s.turn)st=cd.dbl.l==2?'Double: you make two moves this turn.':'Double: make your second move.'}
+   let hint='';if(!st&&cdCan()){if(inCheck(game.s,game.s.turn))hint='You are in check: cards and drawing are off.';else if(!game.legal.length)hint='No move is possible: use a card.'}
+   msg=st||[CD.toast,hint].filter(Boolean).join(' - ')}}
+ bar.hidden=!msg;if(!msg)return;
+ bar.querySelector('#cdMsg').textContent=msg;const o=bar.querySelector('#cdOk');o.hidden=!ok;if(ok)o.textContent=ok;bar.querySelector('#cdNo').hidden=!cancel}
+function cdHandHTML(c){const s=game.s,cd=s.cd,H=cd.h[c],mine=c==game.human,can=cdCan(),u=mine&&can?cdUsable(s,game.hist):{},S=CD.sel;let h='';
+ for(let i=0;i<3;i++){const k=H[i];if(!k){h+='<div class="cdc e"></div>';continue}
+  const on=mine?!!(S&&S.idx===i&&S.k==k):!!(S&&S.k=='steal'&&S.pick==k);
+  const tg=!mine&&!!(S&&S.k=='steal'&&!S.pick&&S.can.includes(k)),z=mine?!(can&&u[k]):false;
+  h+=`<button type="button" class="cdc${on?' on':''}${tg?' tg':''}${z?' z':''}" data-k="${k}" data-c="${c}" data-i="${i}" title="${CD_INFO[k].n}: ${esc(CD_INFO[k].d)}"><span class="cdi">${CD_ICON[k]}</span><b>${CD_INFO[k].n}</b></button>`}
+ if(mine){const ok=can&&H.length<3&&!inCheck(s,c)&&!cdSeq(s);h+=`<button type="button" class="cdraw" ${ok?'':'disabled'} title="Draw a random card. This uses up your turn."><span>+ Draw</span><small>${H.length}/3 · uses your turn</small></button>`}
+ else h+=`<div class="cdn">${H.length}/3</div>`;return h}
+function cdPockets(){const T=$('pockT'),B=$('pockB'),bottom=flip?'b':'w',top=bottom=='w'?'b':'w';T.className='pocket cdp';B.className='pocket cdp';T.innerHTML=cdHandHTML(top);B.innerHTML=cdHandHTML(bottom)}
+function cdMarks(S){for(let i=0;i<64;i++){const e=sqEls[i];if(!e)continue;e.querySelectorAll('.cdm').forEach(x=>x.remove());e.classList.remove('cdfc')}
+ if(!S||!S.cd)return;const add=(q,k)=>{const e=sqEls[q];if(!e)return;const d=document.createElement('span');d.className='cdm '+k;d.innerHTML=CD_BADGE[k];e.appendChild(d)};
+ S.cd.lk.forEach(x=>add(x.q,'lk'));S.cd.ar.forEach(x=>add(x.q,'ar'));S.cd.ib.forEach(q=>add(q,'ib'));if(S.cd.fc&&sqEls[S.cd.fc.q])sqEls[S.cd.fc.q].classList.add('cdfc')}
+function cdFxSq(list){for(const q of list){const e=sqEls[q];if(!e)continue;e.classList.remove('cdfx');void e.offsetWidth;e.classList.add('cdfx');setTimeout(()=>e.classList.remove('cdfx'),900)}}
+/* play a card action for the side to move (a human click or the bot) */
+function cdPlay(a){const g=game;if(!g||!g.card||g.over)return false;const s=g.s,t=s.turn;let r=null;try{r=cdUse(s,a,g.hist)}catch(e){r=null}if(!r)return false;
+ const cut=r.cut;delete r.cut;const san=cdSan(s,a),c=g.clk,now=performance.now();
+ if(c&&c.run){c[t]-=now-c.t;if(c[t]<=0){c[t]=0;flag(t);return true}}
+ clearTimeout(idleT);marks=[];clearFx();sel=null;dropSel=null;CD.sel=null;pre=[];hideAllSay();
+ if(cut!=null){g.hist.length=cut;g.mem={}}else g.hist.push({s,mv:{f:-1,t:-1,d:'*',card:a.c},san,cap:null,col:t,end:r.turn!=t});
+ g.s=r;g.last=null;if(cut!=null){const l=g.hist[g.hist.length-1];g.last=l&&l.mv.f>=0?[l.mv.d?l.mv.t:l.mv.f,l.mv.t]:null}
+ const who=t==g.human?'You':CARD.name;cdToast(who+(a.c=='draw'?(t==g.human?' drew '+CD_INFO[a.k].n:' drew a card'):' used '+san));
+ checkEnd();syncPieces(g.s.b);
+ const fx=[];const x=a.c=='steal'?a.in:a;if(x.q!=null)fx.push(x.q);if(x.a!=null){fx.push(x.a);fx.push(x.b)}if(x.c=='mirror'||x.c=='undo')for(let i=0;i<64;i++)if(g.s.b[i])fx.push(i);cdFxSq(fx);
+ if(c&&g.hist.length>=2){c.run=true;c.t=now}
+ sfx('mv');render();
+ if(g.over){pre=[];refreshPre();setTimeout(endFx,320);const w=g.over.w;for(const cc of['w','b'])if(isBot(cc))sayK(cc,!w?'draw':w==cc?'win':'lose')}
+ else{maybeBot();armIdle()}
+ return true}
+document.addEventListener('click',e=>{if(!game||!game.card)return;
+ const cc=e.target.closest&&e.target.closest('.cdc[data-k]');
+ if(cc){const k=cc.dataset.k,c=cc.dataset.c,i=+cc.dataset.i;if(!cdCan())return;const S=CD.sel;
+  if(c!=game.human){if(S&&S.k=='steal'&&!S.pick)cdPickSteal(k);return}
+  if(S&&S.k=='trash'&&S.idx!==i){cdFire({c:'trash',x:k});return}
+  if(S&&S.idx===i){cdCancel();return}
+  cdStart(k,i);return}
+ if(e.target.closest&&e.target.closest('.cdraw')){if(!cdCan())return;const H=game.s.cd.h[game.human];if(H.length>=3||inCheck(game.s,game.human)||cdSeq(game.s))return;CD.sel=null;
+  if(!cdPlay({c:'draw',k:pick(CD_ALL)}))cdToast('Drawing is not possible right now');return}
+ if(e.target.id=='cdNo'){cdCancel();return}
+ if(e.target.id=='cdOk'){const S=CD.sel;if(!S)return;if(S.k=='trash')cdFire({c:'trash',x:null});else if(S.acts&&S.acts.length==1&&S.acts[0].q==null&&S.acts[0].a==null)cdFire(S.acts[0])}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CD.sel)cdCancel()});
+
 const GPT_HAL={phase:["Pieces are more of a suggestion.","I passed through it. Totally allowed.","Walls are a human concept."],tele:["That square was legal in my training data.","I moved it there. Trust me.","As an AI language model, I can place pieces anywhere."],own:["I captured my own piece. For science.","Friendly fire is fine, I think.","Oops. It will be back."],spawn:["I added a piece. You are welcome.","Let me generate another one.","Here is a new piece. Mine."],back:["My piece is back. I regenerated it.","Restored from a previous response.","It was never gone. Trust me."]};
 function gptTalk(s,m,side){try{
  const opp=side=='w'?'b':'w',ns=apply(s,m),b=ns.b,NM={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'},sq=i=>FILES[i&7]+(8-(i>>3));
@@ -2337,13 +2620,14 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfReady(1200);/* never wait on the engine download for long: fall back to the built-in bot */
-  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):await Promise.race([think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),new Promise(r=>setTimeout(()=>r('TO'),14000))]);if(m==='TO'){/* watchdog: never think for more than ~14s */TCAP=500;try{m=botMove(g.s,2)}catch(e){m=null}TCAP=1e9;if(!m){const l=legal(g.s);m=l.length?pick(l):null}}const score=lastScore;
+  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):(g.card&&g.persona&&g.persona[side]&&g.persona[side].id=='card')?cardPick(g,side):await Promise.race([think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),new Promise(r=>setTimeout(()=>r('TO'),14000))]);if(m==='TO'){/* watchdog: never think for more than ~14s */TCAP=500;try{m=botMove(g.s,2)}catch(e){m=null}TCAP=1e9;if(!m){const l=legal(g.s);m=l.length?pick(l):null}}const score=lastScore;
   let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
   setTimeout(async()=>{if(g!==game){thinking=false;render();maybeBot();return}
    if(g.over||g.paused||g.s.turn!==side){thinking=false;render();return}
    if(!m){thinking=false;render();return}
+   if(m.cdAct){thinking=false;if(!cdPlay(m.cdAct)){const l=legal(g.s);if(l.length)doMove(pick(l),false);else render()}return}
    g.sc[side]=score;
    const opp=side=='w'?'b':'w',cap=g.s.b[m.t]||m.ep,chk=inCheck(apply(g.s,m),opp);let k=null,ch=1;
    if(rookSac){k='rook';ch=1}else if(r.cls=='blunder'&&!EV){k='trap';ch=.95}else if(chk){k='check';ch=.8}else if(m.pr)k='promote';
@@ -2388,12 +2672,14 @@ function paint(){const play=tab!='setup',S=view==null?game.s:posAt(view),tg={};
   if(canPre()){const vb=vboard();for(const t of preTargets(sel))tg[t]=(vb[t]&&!fogOn())?2:1}
   else if(!thinking&&!isBot(game.s.turn))for(const m of game.legal)if(m.f==sel)tg[m.t]=(game.s.b[m.t]||m.ep)?2:1}
  if(play&&dropSel&&!game.over&&!game.paused&&view==null&&!thinking&&!isBot(game.s.turn))for(const m of game.legal)if(m.d==dropSel)tg[m.t]=1;
+ if(play&&game.card&&CD.sel&&view==null){const T=cdTargets();if(T)T.forEach(q=>{tg[q]=S.b[q]?2:1})}
  const last=view==null?game.last:(view>0?[game.hist[view-1].mv.f,game.hist[view-1].mv.t]:null);
  const ps=new Set();pre.forEach(p=>{ps.add(p.f);ps.add(p.t)});
  const kc=play&&inCheck(S,S.turn)?S.b.indexOf(S.turn+'K'):-1;
  for(let i=0;i<64;i++){const e=sqEls[i],c=e.classList;
-  c.toggle('last',play&&!!last&&(last[0]==i||last[1]==i));c.toggle('sel',play&&sel==i);c.toggle('pre',play&&ps.has(i));
+  c.toggle('last',play&&!!last&&(last[0]==i||last[1]==i));c.toggle('sel',play&&(sel==i||(game.card&&!!CD.sel&&CD.sel.p1==i)));c.toggle('pre',play&&ps.has(i));
   c.toggle('mv',tg[i]==1);c.toggle('cap',tg[i]==2);c.toggle('chk',kc==i);{const pe=els[i];if(pe)pe.classList.toggle('cwob',kc==i)}const o=e.querySelector('.mk');if(o)o.remove()}
+ if(game.card){cdMarks(S);CD._m=1}else if(CD._m){cdMarks(null);CD._m=0}
  const ar=[];
  const vk=view==null?game.hist.length:view;
  if(an&&game.over&&vk>0&&an.cls.length==game.hist.length&&tab!='setup'){const k=an.cls[vk-1],mv=game.hist[vk-1].mv;
@@ -2420,7 +2706,7 @@ function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
   bar.querySelector('.nm').textContent=nm(c);bar.querySelector('.capt').innerHTML=capHTML(c);bar.querySelector('.vx').innerHTML=vxHTML(c)}refreshPockets()}
 function vxHTML(c){
  if(game.s.ck)return`<span class="cks">Checks ${game.s.ck[c]}/3</span>`;return''}
-function refreshPockets(){const T=$('pockT'),B=$('pockB'),on=!!(game&&game.s.pk&&tab!='setup');T.hidden=B.hidden=!on;if(!on)return;
+function refreshPockets(){const T=$('pockT'),B=$('pockB'),isC=!!(game&&game.card&&tab!='setup'),on=!!(game&&game.s.pk&&tab!='setup')||isC;T.hidden=B.hidden=!on;document.body.classList.toggle('hasPk',on);if(!on)return;if(isC){cdPockets();return}T.className=B.className='pocket';
  const bottom=flip?'b':'w',top=bottom=='w'?'b':'w',h=c=>['Q','R','B','N','P'].map(t=>{const n=game.s.pk[c][t]||0;return`<div class="pi${n?'':' z'}${n&&dropSel==t&&game.s.turn==c?' on':''}" data-t="${t}" data-c="${c}">${ph(c+t)}<i>${n}</i></div>`}).join('');
  T.innerHTML=h(top);B.innerHTML=h(bottom)}
 document.addEventListener('pointerdown',e=>{const it=e.target.closest&&e.target.closest('.pi');if(!it||e.button>0)return;const c=it.dataset.c,t=it.dataset.t;
@@ -2446,8 +2732,8 @@ function render(){
  const cell=i=>{if(!H[i])return'<div></div>';const k=an&&an.cls[i],b=k?ico(k,18):'';return`<div data-k="${i+1}" class="${i==cur?'cur':''}">${esc(fogOn()&&H[i].col!==fogMe()?'· · ·':H[i].san)}${b}</div>`};
  for(let i=0;i<H.length;i+=2)mh+=`<div class="n">${i/2+1}</div>${cell(i)}${cell(i+1)}`;
  $('moves').innerHTML=mh;$('moves').classList.toggle('rv',rv);if(view==null){$('moves').scrollTop=1e9;$('moves').scrollLeft=1e9}
- if(pzLoad&&!(game.puzzle&&game.puzzle.loading))pzBusy(false);$('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);{const ev=$('ovEye'),can=!!game.over&&tab=='play'&&!game.puzzle;if(!game.over)boardEl.classList.remove('ovre');ev.classList.toggle('on',can);boardEl.classList.toggle('ovh',can&&!!game.dismissed);const hid=can&&game.dismissed;ev.innerHTML=hid?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.200 3.600M6.600 7.200A16 16 0 0 0 3 12s4 6 9 6c1.300 0 2.500-.3 3.600-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>'}$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('playfoot').classList.toggle('pf-idle',!!(game.idle||game.over));$('undo').disabled=thinking||!game.hist.length||undoBlocked()||game.human=='bots';const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
- updAn();overlay()}
+ if(pzLoad&&!(game.puzzle&&game.puzzle.loading))pzBusy(false);$('playb').hidden=true;$('idleov').hidden=!(((game.idle||game.over)&&tab=='play')||(game.idle&&tab=='puzzle')||pzLoad);$('idleov').classList.toggle('ov',!!game.over);{const ev=$('ovEye'),can=!!game.over&&tab=='play'&&!game.puzzle;if(!game.over)boardEl.classList.remove('ovre');ev.classList.toggle('on',can);boardEl.classList.toggle('ovh',can&&!!game.dismissed);const hid=can&&game.dismissed;ev.innerHTML=hid?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.200 3.600M6.600 7.200A16 16 0 0 0 3 12s4 6 9 6c1.300 0 2.500-.3 3.600-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>'}$('newg').textContent=(game.idle||game.over)?'Play':'New game';$('playfoot').classList.toggle('pf-idle',!!(game.idle||game.over));$('undo').disabled=thinking||!game.hist.length||undoBlocked()||game.human=='bots'||!!game.card;const anOK=game.v=='std'||game.v=='960';$('anBtn').textContent=!anOK?'Analysis unavailable (this variant)':game.over?'Analyze game':'End game & analyze';$('anBtn').disabled=!H.length||anBusy||!anOK;
+ updAn();overlay();cdUI()}
 function overlay(){const o=$('over');
  if(!game.over||game.dismissed||tab=='setup'||an){o.hidden=true;o.dataset.k='';return}
  if(!o.hidden&&o.dataset.k==game.hist.length)return;
@@ -2475,11 +2761,12 @@ const lateRun=()=>{if(game&&!game.over&&game.s.turn===game.human&&pre.length)set
 function askPrePromo(f,t){const col=game.human,pr=$('promo'),ts=promoTypes();
  pr.innerHTML='<div class="pbox">'+ts.map((x,j)=>`<div class="pb" data-j="${j}">${ph(col+x)}</div>`).join('')+'</div>';pr.hidden=false;
  pr._t=performance.now();pr.onclick=e=>{const b=e.target.closest('.pb');if(!b&&performance.now()-pr._t<450)return;pr.hidden=true;if(b){pre.push({f,t,pr:ts[+b.dataset.j]});lateRun()}sel=null;paint();refreshPre()}}
-boardEl.addEventListener('pointerdown',e=>{if(pzLoad||e.button>0||!$('over').hidden)return;const i=sqAt(e);if(i<0)return;
+boardEl.addEventListener('pointerdown',e=>{if(pzLoad||e.button>0||!$('over').hidden)return;if(e.target.closest&&e.target.closest('#cdBar'))return;const i=sqAt(e);if(i<0)return;
  if(game.idle&&tab!='setup')return;
  if(marks.length){marks=[];drawMarks()}
  if(tab=='setup'){setup[i]=tool=='erase'?null:tool;syncPieces(setup);updSetup();return}
  if(view!=null)return;
+ if(game.card&&CD.sel){cdBoard(i);return}
  if(canPre()){preDown(e,i);return}
  if(game.over||thinking||game.paused||isBot(game.s.turn)||game.busy)return;
  if(dropSel){const dm=game.legal.find(x=>x.d==dropSel&&x.t==i);dropSel=null;if(dm){doMove(dm,false);return}paint();refreshBars()}
@@ -2915,7 +3202,7 @@ $('pause').onclick=()=>{game.paused=!game.paused;if(game.clk)game.clk.t=performa
 function uiMode(){const m=$('who').value;
  $('pause').hidden=m!='bots';$('undo').hidden=m=='bots';$('pmnote').hidden=!(m=='w'||m=='b');$('rowAF').hidden=m!='both';$('resign').hidden=m=='bots'}
 /* ---------- opponent picker (characters / engine / versus) ---------- */
-const OTHERBOTS=[EVIL,GPT,DICE,CASINO];
+const OTHERBOTS=[EVIL,GPT,DICE,CASINO,CARD];
 let SEL={tab:'eng',char:0,as:'w',vs:{mode:'bots',w:'e',b:'e'}};
 try{const o=JSON.parse(localStorage.getItem('cs_botsel')||'null');if(o){SEL.tab='eng';if(['w','b','r'].includes(o.as))SEL.as=o.as;if(o.char>=0&&o.char<BOTS.length)SEL.char=o.char|0;
  if(o.vs){SEL.vs.mode=o.vs.mode=='both'?'both':'bots';for(const k of['w','b'])SEL.vs[k]=o.vs[k]==='e'?'e':(o.vs[k]>=0&&o.vs[k]<BOTS.length?o.vs[k]|0:SEL.vs[k])}}}catch(e){}
@@ -4336,7 +4623,7 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
-const CHANGELOG=[["Dec 27, 2026", ["New bot: ChatGPT (Bots tab, other bots). It plays like a normal bot but now and then hallucinates: phases through pieces, teleports, eats its own pieces (they come back later) or conjures new ones. Allow illegal moves option removed.", "New Coach tab beside Play during coach games: a detailed explanation of every move (what it does, eval before and after, the engine best move and why). Setup and Pieces are hidden in coach mode. Coach no longer calls a trade a free pawn.", "Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
+const CHANGELOG=[["Dec 28, 2026", ["New bot: Card (Bots tab, other bots). Both of you draw random cards that bend the rules: Mirror, Portal, Skip, Lock, Armor, Double, Inverted Double, Steal, Spawner, Undo and Trash. Hold up to 3, drawing uses your turn, no cards while in check"]],["Dec 27, 2026", ["New bot: ChatGPT (Bots tab, other bots). It plays like a normal bot but now and then hallucinates: phases through pieces, teleports, eats its own pieces (they come back later) or conjures new ones. Allow illegal moves option removed.", "New Coach tab beside Play during coach games: a detailed explanation of every move (what it does, eval before and after, the engine best move and why). Setup and Pieces are hidden in coach mode. Coach no longer calls a trade a free pawn.", "Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
 "Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
 function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
 /* what's new: shown once when a newer changelog entry appears (never on a first visit) */
@@ -6315,7 +6602,7 @@ const coachPage=()=>{
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b>']].concat(OTHERBOTS.map((b,k)=>['o'+k,'<span class="bp-bv"><img src="'+esc(b.img)+'" alt="" draggable="false"></span><b>'+esc(b.name)+'</b>']));/* every bot in OTHERBOTS is a coach automatically */
+ const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b>']].concat(OTHERBOTS.map((b,k)=>b.nocoach?null:['o'+k,'<span class="bp-bv"><img src="'+esc(b.img)+'" alt="" draggable="false"></span><b>'+esc(b.name)+'</b>']).filter(Boolean));/* every bot in OTHERBOTS is a coach automatically */
  box.innerHTML='<div class="bp cp"><div class="bp-split"><div class="bp-left">'+
   '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Coach</h1><span class="bp-sp"></span></div>'+
   '<div class="bp-note" id="cpNote">Your coach plays against you and tells you in the speech bubble what is good or bad about every move and why. Blunders and stalemates are stopped so you can try again. Press Hint any time for advice. Standard chess only.</div>'+
