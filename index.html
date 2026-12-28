@@ -6258,7 +6258,7 @@ const botsPage=(kind)=>{
  const opts='<option value="e">Engine</option>'+BOTS.map((b,i)=>'<option value="'+i+'">'+b.name+' · '+b.e+'</option>').join('');
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
  const OTHER=OTHERBOTS;/* more bots go here: {id,name,elo,tag,img} */
- const card=b=>'<button type="button" class="bp-bc" data-i="'+OTHER.indexOf(b)+'" aria-label="'+esc(b.name)+'"><span class="bp-bv">'+(b.img?'<img src="'+esc(b.img)+'" alt="" draggable="false">':'<i>'+esc(b.name.slice(0,1))+'</i>')+'</span><b>'+esc(b.name)+'</b><small>'+esc(b.tag||'')+'</small><span class="bp-be">'+b.e+'</span></button>';
+ const card=b=>'<button type="button" class="bp-bc" data-i="'+OTHER.indexOf(b)+'" aria-label="'+esc(b.name)+'"><span class="bp-bv">'+(b.img?'<img src="'+esc(b.img)+'" alt="" draggable="false">':'<i>'+esc(b.name.slice(0,1))+'</i>')+'</span><b>'+esc(b.name)+'</b><span class="bp-be">'+b.e+'</span></button>';
  const others=(VS||!OTHER.length)?'':'<div class="bp-right"><h2 class="bp-oh">Other bots</h2><div class="bp-bg" id="bpOg">'+OTHER.map(card).join('')+'</div><div class="bp-note" id="bpNote" hidden></div></div>';
  box.innerHTML='<div class="bp'+(VS||!OTHER.length?'':' bp2')+'"><div class="bp-split"><div class="bp-left">'+
  '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>'+(VS?'Versus':'Play the Engine')+'</h1><span class="bp-sp"></span></div>'+
@@ -6295,7 +6295,7 @@ const botsPage=(kind)=>{
  {const og=g('bpOg'),eng=g('bpEng'),note=g('bpNote'),h1=box.querySelector('.bp-top h1');
   const pickBot=o=>{SEL.tab=o?'evil':'eng';SEL.ob=o||null;if(o){const v=g('variant');if(v.value!='std'){v.value='std';v.dispatchEvent(new Event('change'))}}
    if(og)og.querySelectorAll('.bp-bc').forEach((x,i)=>x.classList.toggle('on',!!o&&OTHER[i]===o));if(eng)eng.classList.toggle('off',!!o);
-   if(h1)h1.textContent=o?'Play '+o.name:'Play the Engine';if(note){note.hidden=!o;note.textContent=o?'Standard chess only. '+(o.tag||'')+'':''}syncSel();paint()};
+   if(h1)h1.textContent=o?'Play '+o.name:'Play the Engine';if(note){note.hidden=!o;note.textContent=o?'Standard chess only.':''}syncSel();paint()};
   if(og)og.onclick=e=>{const b=e.target.closest('.bp-bc');if(!b)return;const o=OTHER[+b.dataset.i];pickBot(SEL.tab=='evil'&&b.classList.contains('on')?null:o)};
   if(eng)eng.addEventListener('pointerdown',()=>{if(SEL.tab=='evil')pickBot(null)})}
  g('bpGo').onclick=()=>{syncSel();location.hash='#/play';setTimeout(()=>{const n=document.getElementById('newg');if(n)n.click()},140)};
@@ -6309,7 +6309,7 @@ const coachPage=()=>{
  const back='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  const clamp=v=>Math.max(100,Math.min(3200,Math.round(+v||100)));
  const king=(c)=>{try{return'<span class="bp-k">'+ph(c+'K')+'</span>'}catch(e){return c=='w'?'♔':'♚'}};
- const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b><small>Plain and patient</small>']].concat(OTHERBOTS.map((b,k)=>['o'+k,'<span class="bp-bv"><img src="'+esc(b.img)+'" alt="" draggable="false"></span><b>'+esc(b.name)+'</b><small>Same coaching</small>']));/* every bot in OTHERBOTS is a coach automatically */
+ const COACHES=[['eng','<span class="bp-bv">'+ENG_AV+'</span><b>Engine</b>']].concat(OTHERBOTS.map((b,k)=>['o'+k,'<span class="bp-bv"><img src="'+esc(b.img)+'" alt="" draggable="false"></span><b>'+esc(b.name)+'</b>']));/* every bot in OTHERBOTS is a coach automatically */
  box.innerHTML='<div class="bp cp"><div class="bp-split"><div class="bp-left">'+
   '<div class="bp-top"><a class="bp-back" href="#/home" aria-label="Back">'+back+'</a><h1>Coach</h1><span class="bp-sp"></span></div>'+
   '<div class="bp-note" id="cpNote">Your coach plays against you and tells you in the speech bubble what is good or bad about every move and why. Blunders and stalemates are stopped so you can try again. Press Hint any time for advice. Standard chess only.</div>'+
