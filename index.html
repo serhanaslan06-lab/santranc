@@ -1859,7 +1859,7 @@ const canPre=()=>game&&!coachOn()&&game.v!='sh'&&!game.over&&!game.paused&&view=
 function vboard(){const b=game.s.b.slice();for(const p of pre){const pc=b[p.f];if(!pc)continue;const base=pc[0]=='w'?56:0;
  if(pc[1]=='K'&&p.f==base+CF.kf&&(p.t>>3)==(p.f>>3)&&(Math.abs(p.t-p.f)>=2||b[p.t]==pc[0]+'R')){const K=p.t>p.f,rs=base+(K?CF.kr:CF.qr),kd=base+(K?6:2),rd=base+(K?5:3);b[p.f]=null;b[rs]=null;b[kd]=pc;b[rd]=pc[0]+'R';continue}
  b[p.t]=(pc[1]=='P'&&(p.t<8||p.t>55))?pc[0]+(p.pr||'Q'):pc;b[p.f]=null}return b}
-function preTargets(from){const vb=vboard(),pc=vb[from],me=game.human;if(!pc||pc[0]!=me)return[];const t=pc[1],r=from>>3,c=from&7,d=DEFS[t],out=new Set();
+function preTargets(from){const vb=vboard(),pc=vb[from],me=game.human;if(!pc||pc[0]!=me)return[];const t=pc.slice(1),r=from>>3,c=from&7,d=DEFS[t],out=new Set();if(!d&&t!='P')return[];
  if(game.ill){for(let i=0;i<64;i++)if(i!=from)out.add(i);return[...out]}
  const add=(rr,cc)=>{if(rr>=0&&rr<8&&cc>=0&&cc<8)out.add(rr*8+cc)};
  const ray=(dirs,max)=>{for(const[dr,dc]of dirs){let rr=r+dr,cc=c+dc,n=1;while(rr>=0&&rr<8&&cc>=0&&cc<8&&n<=max){out.add(rr*8+cc);rr+=dr;cc+=dc;n++}}};
