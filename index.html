@@ -2101,7 +2101,7 @@ const CD_INFO={
  mirror:{n:'Mirror',d:'Flips the board: the two sides swap colours and places, so you play your opponent position.'},
  portal:{n:'Portal',d:'Swap any two pieces (no kings). Neither king may end up in check.'},
  skip:{n:'Skip',d:'Skips your turn.'},
- lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on its next turn, but it can still be captured.'},
+ lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on their next turn and stays locked through your following turn, until their turn comes round again. It can still be captured.'},
  armor:{n:'Armor',d:'Armor one of your pieces (no king) for one turn. If it is captured, the capturing piece is lost, the armor breaks and your piece stays.'},
  double:{n:'Double',d:'Using it ends your turn. On your next turn you move twice. If the first move gives check, the turn ends and the double is wasted.'},
  idouble:{n:'Inv. Double',d:'Mark one of your pieces. Whenever it moves it must move twice in a row, until it has done so.'},
@@ -2118,9 +2118,9 @@ const cdSeq=s=>!!(s.cd&&((s.cd.fc&&s.cd.fc.s==s.turn)||(s.cd.dbl&&s.cd.dbl.s==s.
 const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice();r.splice(i,1);return r};
 /* move every marker (lock / armor / inverted double / forced piece) with its piece; fn(q) gives the new square, or -1 when the piece is gone */
 function cdMap(cd,fn){const f=q=>q<0?-1:fn(q);
- return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
+ return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s,a:x.a})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
 /* a turn ends: locks on the mover and armor of the other side have done their one turn */
-const cdPass=(cd,t)=>cdPush(cd,{fc:null,lk:cd.lk.filter(x=>x.s!=t),ar:cd.ar.filter(x=>x.s==t)});
+const cdPass=(cd,t)=>cdPush(cd,{fc:null,lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
 /* an enemy capture that hits an armored piece */
 function cdHit(s,m){if(!s.cd||m.d||m.cs||!s.cd.ar.length)return null;const q=m.ep?(m.f>>3)*8+(m.t&7):m.t,p=s.b[q];if(!p||p[0]==s.turn)return null;return s.cd.ar.find(a=>a.q==q&&a.s!=s.turn)||null}
 function cdLegal(s,g){const cd=s.cd,t=s.turn;let ms=g;
@@ -2159,7 +2159,7 @@ const cdPromoRow=q=>(q>>3)==0||(q>>3)==7;
 function cdEff(s,a,hist){const t=s.turn,o=cdOp(t),cd=s.cd,b=s.b;let r;
  switch(a.c){
  case'mirror':{/* the board turns around (180 degrees) and the colours swap: you now play your opponent's army, seen from the bottom */
-  const nb=b.map((p,q)=>{const x=b[63-q];return x?(x[0]=='w'?'b':'w')+x.slice(1):null}),fl=x=>({q:x.q,s:cdOp(x.s)});
+  const nb=b.map((p,q)=>{const x=b[63-q];return x?(x[0]=='w'?'b':'w')+x.slice(1):null}),fl=x=>({q:x.q,s:cdOp(x.s),a:x.a});
   r=Object.assign({},s,{b:nb,cr:{wK:false,wQ:false,bK:false,bQ:false},ep:-1,cd:cdMap(cdPush(cd,{lk:cd.lk.map(fl),ar:cd.ar.map(fl)}),q=>63-q)});return{r,keep:true}}
  case'portal':{const x=a.a,y=a.b;if(x==null||y==null||x==y||x<0||y<0||x>63||y>63)return null;const px=b[x],py=b[y];
   if(!px||!py||px[1]=='K'||py[1]=='K')return null;if((px[1]=='P'&&cdPromoRow(y))||(py[1]=='P'&&cdPromoRow(x)))return null;
