@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .pi i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:12px;font-weight:800;background:#000c;color:#fff;border-radius:9px;padding:1px 6px;pointer-events:none}
 #dragp .pp{display:block;width:100%;height:100%}
 /* Card bot: hands on the side, theme-coloured */
-.pocket.cdp{--cw:max(36px,calc(var(--bs)/8*.74));--ps:var(--cw);width:calc(var(--cw) + 16px);gap:6px;padding:8px;border-radius:14px;border:1px solid rgba(var(--accrgb,129,182,76),.32);align-items:center;box-sizing:border-box;background:color-mix(in srgb,var(--boxc,#262421) 52%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+.pocket.cdp{--cw:max(36px,calc(var(--bs)/8*.74));--ps:var(--cw);width:calc(var(--cw) + 16px);gap:6px;padding:8px;border-radius:14px;border:1px solid rgba(var(--accrgb,129,182,76),.32);align-items:center;box-sizing:border-box;background:color-mix(in srgb,var(--boxc,#262421) 44%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
 .cdc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--cw)*.05);flex:none;width:var(--cw);height:calc(var(--cw)*1.4);padding:calc(var(--cw)*.1) 2px calc(var(--cw)*.06);border:1.5px solid #d6d1c6;border-radius:calc(var(--cw)*.14);background:#f4f1ea;color:var(--green,#81b64c);cursor:pointer;transition:transform .14s,box-shadow .14s,opacity .15s,filter .15s;font-family:inherit;box-sizing:border-box;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .cdc::after{content:"";position:absolute;inset:calc(var(--cw)*.055);border:1px solid rgba(38,36,33,.28);border-radius:calc(var(--cw)*.09);pointer-events:none}
 .cdc .cdk{position:absolute;width:calc(var(--cw)*.15);height:calc(var(--cw)*.21);fill:#262421;opacity:.8;pointer-events:none}.cdc .cdk.a{left:calc(var(--cw)*.09);top:calc(var(--cw)*.09)}.cdc .cdk.b{right:calc(var(--cw)*.09);bottom:calc(var(--cw)*.09);transform:rotate(180deg)}
@@ -44,7 +44,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 #cdPlus[hidden]{display:none}
 .cdraw.cdr-m{display:none;font-size:20px;width:calc(var(--cw)*1.1);height:calc(var(--cw)*1.1);align-self:center}
 .cdn{text-align:center;font-weight:800;font-size:12px;color:#d9d7d3;text-shadow:0 1px 3px rgba(0,0,0,.6);line-height:1}
-#cdInfo{display:none;position:absolute;left:0;top:6px;bottom:6px;width:176px;z-index:5;box-sizing:border-box;padding:10px;overflow-y:auto;border-radius:14px;border:1px solid rgba(var(--accrgb,129,182,76),.32);background:color-mix(in srgb,var(--boxc,#262421) 52%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);color:#e9e8e6;font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;line-height:1.35;scrollbar-width:thin}
+#cdInfo{display:none;position:absolute;left:0;top:6px;bottom:6px;width:164px;zoom:var(--iz,1);z-index:5;box-sizing:border-box;padding:10px;overflow-y:auto;border-radius:14px;border:1px solid rgba(var(--accrgb,129,182,76),.32);background:color-mix(in srgb,var(--boxc,#262421) 44%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);color:#e9e8e6;font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;line-height:1.35;scrollbar-width:thin}
 .cdih{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green,#81b64c);margin:0 0 6px}
 .cdis{display:flex;gap:9px;align-items:flex-start;padding:8px;margin-bottom:12px;border-radius:10px;border:1.5px solid var(--green,#81b64c);background:color-mix(in srgb,var(--box2c,#262421) 70%,transparent)}
 .cdis .cdc{--cw:38px}.cdis strong{display:block;font-size:14px;margin-bottom:2px;color:#fff}.cdis span{color:#d3d1cd}
@@ -64,9 +64,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .sq.cdfx::before{content:"";position:absolute;inset:0;background:rgba(var(--accrgb,129,182,76),.55);animation:fade .9s;z-index:2;pointer-events:none}
 @media(max-width:900px){.pocket.cdp{--cw:calc(var(--bs)/8*.8);flex-direction:row;align-items:center;gap:6px;padding:5px;width:var(--bs);justify-content:center}.cdraw.cdr-m{display:flex}#cdPlus,#cdInfo{display:none!important}.cdn{align-self:center}body.hasPk #app{--bs:max(200px,min(calc(100vw - 40px),calc(100dvh - 88px - 74px - 170px - 24px - 56px)))!important}}
 @media(orientation:landscape) and (max-height:520px){.pocket.cdp{--cw:calc(var(--bs)/8*.6)}}
-@media(min-width:901px){body.hasPk:not(.fs) #app{--bs:max(300px,min(calc(100vh - 120px - var(--hh,0px)),calc((100vw - 514px - var(--cdx,0px) - var(--sb,0px))/1.1),760px))!important}body.hasPk:not(.fs) #app:has(#topbar.hero){--bs:max(300px,min(calc(100vh - 184px - var(--hh,0px)),calc((100vw - 514px - var(--cdx,0px) - var(--sb,0px))/1.1),760px))!important}body.hasPk:not(.fs) #left{padding-left:calc(var(--bs)/8*.82 + 34px)}body.hasPk:not(.fs) .pocket{left:0}}
+@media(min-width:901px){body.hasPk:not(.fs) #app{--bs:max(300px,min(calc(100vh - 120px - var(--hh,0px)),calc((100vw - 514px - var(--sb,0px))/1.1),760px))!important}body.hasPk:not(.fs) #app:has(#topbar.hero){--bs:max(300px,min(calc(100vh - 184px - var(--hh,0px)),calc((100vw - 514px - var(--sb,0px))/1.1),760px))!important}body.hasPk:not(.fs) #left{padding-left:calc(var(--bs)/8*.82 + 34px)}body.hasPk:not(.fs) .pocket{left:0}}
 @media(min-width:901px){body.hasCd:not(.fs) .pocket{left:var(--cdx,0px)}body.hasCd:not(.fs) #left{padding-left:calc(max(36px,var(--bs)/8*.74) + 40px + var(--cdx,0px))}}
-@media(min-width:1340px){body.hasCd:not(.fs){--cdx:176px}body.hasCd:not(.fs) #cdInfo{display:block;width:164px}body.hasCd:not(.fs) #left{padding-left:calc(max(36px,var(--bs)/8*.74) + 40px + var(--cdx,0px))}}
+@media(min-width:901px){body.cdI:not(.fs){--cdx:calc(164px*var(--iz,1) + 12px)}body.cdI:not(.fs) #cdInfo{display:block}
+body.hasPk.cdI:not(.fs) #app{--bs:max(300px,min(calc(100vh - 120px - var(--hh,0px)),calc((100vw - 526px - var(--sb,0px))/1.44),760px))!important}
+body.hasPk.cdI:not(.fs) #app:has(#topbar.hero){--bs:max(300px,min(calc(100vh - 184px - var(--hh,0px)),calc((100vw - 526px - var(--sb,0px))/1.44),760px))!important}}
 
 .vx{display:flex;gap:6px;align-items:center;margin-left:10px}.pk{position:relative;width:32px;height:32px;cursor:pointer;border-radius:7px;transition:background .12s}.pk:hover{background:rgba(255,255,255,.14)}.pk.on{background:rgba(var(--accrgb,129,182,76),.5)}.pk .pp{display:block;width:100%;height:100%}.pk i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:11px;font-weight:800;background:#000b;color:#fff;border-radius:8px;padding:0 5px}.cks{font-size:13px;font-weight:800;color:#f7c631;letter-spacing:.5px}
 .capt .pp{display:inline-block;width:20px;height:20px;margin-right:-8px}.capt .adv{margin-left:12px}
@@ -2251,7 +2253,14 @@ function cdInfoHTML(){const S=CD.sel,k=CD.hov||(S?(S.pick||S.k):null),ks=CD_ALL;
  let h='<div class="cdih">Info</div>';
  h+=k?`<div class="cdis"><span class="cdc cdt">${CD_PAWN.replace('%c','a')}<span class="cdi">${CD_ICON[k]}</span><b>${cdSN(k)}</b>${CD_PAWN.replace('%c','b')}</span><div><strong>${CD_INFO[k].n}</strong><span>${esc(CD_INFO[k].d)}</span></div></div>`:'<div class="cdis emp">Pick or hover a card to see what it does. The + button draws a random card and uses your turn.</div>';
  h+='<div class="cdih">'+(k?'Other cards':'All cards')+'</div>'+ks.filter(x=>x!=k).map(item).join('');return h}
-function cdInfo(){const I=$('cdInfo'),P=$('cdPlus');if(!I||!P)return;const on=!!(game&&game.card&&tab!='setup'&&view==null);I.hidden=P.hidden=!on;if(!on)return;
+function cdFit(){const b=document.body,bd=$('board');if(!bd)return;
+ if(!game||!game.card||tab=='setup'||b.classList.contains('fs')||innerWidth<901){b.classList.remove('cdI');return}
+ const cur=bd.offsetWidth;if(!cur)return;const on=b.classList.contains('cdI');
+ const sb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0;
+ const est=on?cur:Math.min(cur,(innerWidth-526-sb)/1.44),want=on?cur>=405:est>=430;
+ b.classList.toggle('cdI',want);b.style.setProperty('--iz',Math.max(.85,Math.min(1.5,(want?cur:est)*.34/164)).toFixed(3))}
+if(!window.__cdRO){window.__cdRO=1;addEventListener('resize',()=>{try{cdFit()}catch(e){}});if(window.ResizeObserver){const bd=document.getElementById('board');if(bd)new ResizeObserver(()=>{try{cdFit()}catch(e){}}).observe(bd)}}
+function cdInfo(){const I=$('cdInfo'),P=$('cdPlus');if(!I||!P)return;cdFit();const on=!!(game&&game.card&&tab!='setup'&&view==null);I.hidden=P.hidden=!on;if(!on)return;
  const h=cdInfoHTML();if(I._h!==h){I._h=h;I.innerHTML=h}
  const ok=cdDrawOK();P.disabled=!ok;P.title=ok?'Draw a random card (uses your turn)':'You cannot draw right now (hand full, in check, or not your turn)'}
 function cdPockets(){const T=$('pockT'),B=$('pockB'),bottom=flip?'b':'w',top=bottom=='w'?'b':'w';T.className='pocket cdp';B.className='pocket cdp';T.innerHTML=cdHandHTML(top);B.innerHTML=cdHandHTML(bottom);cdInfo()}
@@ -2735,7 +2744,7 @@ function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
   bar.querySelector('.nm').textContent=nm(c);bar.querySelector('.capt').innerHTML=capHTML(c);bar.querySelector('.vx').innerHTML=vxHTML(c)}refreshPockets()}
 function vxHTML(c){
  if(game.s.ck)return`<span class="cks">Checks ${game.s.ck[c]}/3</span>`;return''}
-function refreshPockets(){const T=$('pockT'),B=$('pockB'),isC=!!(game&&game.card&&tab!='setup'),on=!!(game&&game.s.pk&&tab!='setup')||isC;T.hidden=B.hidden=!on;document.body.classList.toggle('hasPk',on);document.body.classList.toggle('hasCd',isC);if(!isC){const I=$('cdInfo'),P=$('cdPlus');if(I)I.hidden=true;if(P)P.hidden=true}if(!on)return;if(isC){cdPockets();return}T.className=B.className='pocket';
+function refreshPockets(){const T=$('pockT'),B=$('pockB'),isC=!!(game&&game.card&&tab!='setup'),on=!!(game&&game.s.pk&&tab!='setup')||isC;T.hidden=B.hidden=!on;document.body.classList.toggle('hasPk',on);document.body.classList.toggle('hasCd',isC);if(!isC){document.body.classList.remove('cdI');const I=$('cdInfo'),P=$('cdPlus');if(I)I.hidden=true;if(P)P.hidden=true}if(!on)return;if(isC){cdPockets();return}T.className=B.className='pocket';
  const bottom=flip?'b':'w',top=bottom=='w'?'b':'w',h=c=>['Q','R','B','N','P'].map(t=>{const n=game.s.pk[c][t]||0;return`<div class="pi${n?'':' z'}${n&&dropSel==t&&game.s.turn==c?' on':''}" data-t="${t}" data-c="${c}">${ph(c+t)}<i>${n}</i></div>`}).join('');
  T.innerHTML=h(top);B.innerHTML=h(bottom)}
 document.addEventListener('pointerdown',e=>{const it=e.target.closest&&e.target.closest('.pi');if(!it||e.button>0)return;const c=it.dataset.c,t=it.dataset.t;
