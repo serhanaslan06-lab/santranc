@@ -2786,7 +2786,7 @@ function paint(){const play=tab!='setup',S=view==null?game.s:posAt(view),tg={};
  const ps=new Set();pre.forEach(p=>{ps.add(p.f);ps.add(p.t)});
  const kc=play&&inCheck(S,S.turn)?S.b.indexOf(S.turn+'K'):-1;
  for(let i=0;i<64;i++){const e=sqEls[i],c=e.classList;
-  c.toggle('last',play&&!!last&&(last[0]==i||last[1]==i));c.toggle('sel',play&&(sel==i||(game.card&&!!CD.sel&&CD.sel.p1==i)));c.toggle('pre',play&&ps.has(i));
+  c.toggle('last',play&&!!last&&(last[0]==i||last[1]==i));c.toggle('sel',!!(play&&(sel==i||(game.card&&CD.sel&&CD.sel.p1==i))));c.toggle('pre',play&&ps.has(i));
   c.toggle('mv',tg[i]==1);c.toggle('cap',tg[i]==2);c.toggle('chk',kc==i);{const pe=els[i];if(pe)pe.classList.toggle('cwob',kc==i)}const o=e.querySelector('.mk');if(o)o.remove()}
  if(game.card){cdMarks(S);CD._m=1}else if(CD._m){cdMarks(null);CD._m=0}
  const ar=[];
@@ -2811,7 +2811,7 @@ function refreshBars(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w';
   else if(acc){if(av._h!==accH){av.innerHTML=accH;av._h=accH}}
   else{av._h=null;av.textContent=moods[c]||(bot?'🤖':(game.human=='both'?'👤':'🙂'))}
   av.classList.toggle('pa',!!pp);av.classList.toggle('bot',bot);bar.classList.toggle('hero',!!pc);
-  av.classList.toggle('think',thinking&&!game.over&&game.s.turn==c&&bot);
+  av.classList.toggle('think',!!(thinking&&!game.over&&game.s.turn==c&&bot));
   bar.querySelector('.nm').textContent=nm(c);bar.querySelector('.capt').innerHTML=capHTML(c);bar.querySelector('.vx').innerHTML=vxHTML(c)}refreshPockets()}
 function vxHTML(c){
  if(game.s.ck)return`<span class="cks">Checks ${game.s.ck[c]}/3</span>`;return''}
