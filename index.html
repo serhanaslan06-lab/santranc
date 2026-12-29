@@ -8297,7 +8297,7 @@ applyA();
 function a11yCard(){const pg=document.getElementById('pg-settings');if(!pg||pg.hidden||document.getElementById('pcA11y'))return;const w=pg.querySelector('.sx-wrap');if(!w||!w.children.length)return;
  const a=A(),c=document.createElement('div');c.className='sx-card';c.id='pcA11y';c.style.marginTop='14px';
  c.innerHTML='<h3 style="margin:0 0 10px">Accessibility</h3><div class="sx-f"><label for="pcZ">Interface size</label><select id="pcZ" class="sx-sel"><option value="0">Normal</option><option value="1">Large</option><option value="2">Extra large</option></select></div><div style="margin-top:12px"><label class="chk2"><input type="checkbox" id="pcRm"> Reduce motion (turns off most animations)</label></div><div style="margin-top:8px"><label class="chk2"><input type="checkbox" id="pcFo"> Strong focus outlines for keyboard use</label></div>';
- w.appendChild(c);const z=c.querySelector('#pcZ'),rm=c.querySelector('#pcRm'),fo=c.querySelector('#pcFo');z.value=String(a.z);rm.checked=!!a.rm;fo.checked=!!a.fo;
+ {const pf=document.getElementById('pfCard');if(pf&&pf.parentNode===w)w.insertBefore(c,pf);else w.appendChild(c)}const z=c.querySelector('#pcZ'),rm=c.querySelector('#pcRm'),fo=c.querySelector('#pcFo');z.value=String(a.z);rm.checked=!!a.rm;fo.checked=!!a.fo;
  const sv=()=>{LW('cp_a11y',{z:+z.value,rm:rm.checked?1:0,fo:fo.checked?1:0});applyA()};z.onchange=rm.onchange=fo.onchange=sv}
 
 /* achievements + daily goal */
