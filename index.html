@@ -59,7 +59,14 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 #cdBar button{flex:none;border:0;border-radius:8px;padding:6px 10px;font-family:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;background:var(--btnc,var(--green,#81b64c));color:#fff}#cdBar #cdNo{background:var(--box2c,#262421)}
 .cdm{position:absolute;z-index:3;width:30%;height:30%;display:grid;place-items:center;border-radius:50%;background:var(--box3c,#33312d);border:1.5px solid var(--green,#81b64c);color:var(--green,#81b64c);pointer-events:none;font-style:normal}
 .cdm svg{width:68%;height:68%}.cdm b{font-size:calc(var(--bs)/8*.17);line-height:1;font-weight:900;color:var(--green,#81b64c)}
-.cdm.lk{right:2px;top:2px}.cdm.ar{left:2px;top:2px}.cdm.ib{right:2px;bottom:2px;width:36%;border-radius:9px}
+.cdm.lk{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:40%;height:40%;background:rgba(70,74,80,.7);border:1.5px solid #aeb3b9;color:#d4d8dc;z-index:4}.cdm.ar{left:2px;top:2px}
+.sq.cdsl{box-shadow:inset 0 0 0 200px rgba(118,123,130,.72)}
+#pcs .pe.cdlk{filter:grayscale(1) brightness(1.7) contrast(.85)!important;opacity:.8}
+#pcs .pe.cdarb{filter:brightness(0) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)!important}
+#pcs .pe.cdarw{filter:brightness(0) invert(1) drop-shadow(1.5px 0 0 #000) drop-shadow(-1.5px 0 0 #000) drop-shadow(0 1.5px 0 #000) drop-shadow(0 -1.5px 0 #000)!important}
+#cdTip{position:fixed;z-index:2147482000;max-width:230px;padding:9px 11px;border-radius:12px;pointer-events:none;font-size:13px;line-height:1.35;color:#fff;border:1px solid rgba(var(--accrgb,129,182,76),.5);background:color-mix(in srgb,var(--boxc,#262421) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;transform:translate(-4px,-4px) scale(.9);transform-origin:top left;transition:opacity .14s ease,transform .16s ease}
+#cdTip.on{opacity:1;transform:none}#cdTip strong{display:block;margin-bottom:2px;color:var(--acc3,var(--green,#81b64c))}#cdTip span{color:#d8d6d2}
+@media(hover:none),(max-width:900px){#cdTip{display:none!important}}.cdm.ib{right:2px;bottom:2px;width:36%;border-radius:9px}
 .sq.cdfc::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--green,#81b64c);pointer-events:none;z-index:2}
 .sq.cdfx::before{content:"";position:absolute;inset:0;background:rgba(var(--accrgb,129,182,76),.55);animation:fade .9s;z-index:2;pointer-events:none}
 @media(max-width:900px){.pocket.cdp{--cw:calc(var(--bs)/8*.8);flex-direction:row;align-items:center;gap:6px;padding:5px;width:var(--bs);justify-content:center}.cdraw.cdr-m{display:flex}#cdPlus,#cdInfo{display:none!important}.cdn{align-self:center}body.hasPk #app{--bs:max(200px,min(calc(100vw - 40px),calc(100dvh - 88px - 74px - 170px - 24px - 56px)))!important}}
@@ -1629,7 +1636,7 @@ function nega(s,d,a,b){if(Date.now()>dl)throw 0;if(s.ck&&(s.ck.w>=3||s.ck.b>=3))
 const eloLv=e=>e<400?1:e<700?2:e<1100?2:e<1600?3:e<2200?4:5;
 const yui=()=>new Promise(r=>setTimeout(r,0));
 /* same search as botMove, but it hands the page back to the browser between root moves so nothing freezes while the bot thinks */
-async function botMoveA(s,lv,cap){let ms=legal(s);lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
+async function botMoveA(s,lv,cap){let ms=legal(s);if(s.cd&&window.__cdNoHit){const f=ms.filter(m=>!cdHit(s,m));if(f.length)ms=f}lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
  const maxD=Math.min([0,0,1,2,3,6][lv],VAR=='zh'?3:9),T=Math.min(cap==null?TCAP:cap,[0,0,500,1500,2500,3500][lv]),noise=[0,0,90,30,8,0][lv];
  let ydt=0,lastY=Date.now();const myDl=()=>t0+T+ydt;const t0=Date.now();order(ms,s);let best=ms[0],fin=null;
  for(let d=1;d<=maxD;d++){let sc=[],ok=true;try{for(const m of ms){dl=myDl();const ch=apply(s,m),rm=legal(ch);let v;
@@ -2095,7 +2102,7 @@ const CD_INFO={
  skip:{n:'Skip',d:'Skips your turn.'},
  lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on its next turn, but it can still be captured.'},
  armor:{n:'Armor',d:'Armor one of your pieces (no king) for one turn. If it is captured, the capturing piece is lost, the armor breaks and your piece stays.'},
- double:{n:'Double',d:'Move twice this turn. If the first move gives check, your turn ends and the card is wasted.'},
+ double:{n:'Double',d:'Using it ends your turn. On your next turn you move twice. If the first move gives check, the turn ends and the double is wasted.'},
  idouble:{n:'Inv. Double',d:'Mark one of your pieces. Whenever it moves it must move twice in a row, until it has done so.'},
  steal:{n:'Steal',d:'Use one of your opponent cards. It is deleted from their hand afterwards.'},
  spawner:{n:'Spawner',d:'A random piece of your colour appears on an empty square you pick (never a king).'},
@@ -2112,7 +2119,7 @@ const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice(
 function cdMap(cd,fn){const f=q=>q<0?-1:fn(q);
  return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
 /* a turn ends: locks on the mover and armor of the other side have done their one turn */
-const cdPass=(cd,t)=>cdPush(cd,{dbl:null,fc:null,lk:cd.lk.filter(x=>x.s!=t),ar:cd.ar.filter(x=>x.s==t)});
+const cdPass=(cd,t)=>cdPush(cd,{fc:null,lk:cd.lk.filter(x=>x.s!=t),ar:cd.ar.filter(x=>x.s==t)});
 /* an enemy capture that hits an armored piece */
 function cdHit(s,m){if(!s.cd||m.d||m.cs||!s.cd.ar.length)return null;const q=m.ep?(m.f>>3)*8+(m.t&7):m.t,p=s.b[q];if(!p||p[0]==s.turn)return null;return s.cd.ar.find(a=>a.q==q&&a.s!=s.turn)||null}
 function cdLegal(s,g){const cd=s.cd,t=s.turn;let ms=g;
@@ -2136,9 +2143,9 @@ function cdApply(s,m){const mover=s.turn,opp=cdOp(mover),cd=s.cd,hit=cdHit(s,m);
   else if(dbl){/* second move of a double */}
   else if(mkd){stay=true;nfc={s:mover,q:dest}}
   if(stay&&inCheck(r,opp))stay=false}/* a check ends the turn (the double is wasted, an inverted mark stays) */
- let cd2=cdPush(mk,{ib,dbl:nd,fc:nfc});const ep0=r.ep;
+ let cd2=cdPush(mk,{ib,dbl:nd||(cd.dbl&&cd.dbl.s!=mover?cd.dbl:null),fc:nfc});const ep0=r.ep;
  if(stay){r.turn=mover;r.ep=-1;r.cd=cd2;if(!legal(r).length){stay=false;r.turn=opp;r.ep=ep0}}
- if(!stay)cd2=cdPass(cdPush(cd2,{dbl:null,fc:null}),mover);
+ if(!stay)cd2=cdPass(cdPush(cd2,{dbl:cd2.dbl&&cd2.dbl.s!=mover?cd2.dbl:null,fc:null}),mover);
  r.cd=cd2;return r}
 /* game-level clean-up: armor breaks by itself when capturing it is the only way out; a lock that leaves nothing to move is lifted */
 function cdNorm(s){if(!s.cd)return s;const t=s.turn,o=cdOp(t);let r=s;
@@ -2176,6 +2183,7 @@ function cdUse(s,a,hist){const cd=s.cd;if(!cd)return null;const t=s.turn,o=cdOp(
  else if(a.c=='steal'){if(!Ht.includes('steal')||!a.in||a.in.c!=a.k||!Ho.includes(a.k)||a.k=='steal'||a.k=='trash')return null;e=cdEff(s,a.in,hist);nh[t]=cdRm(Ht,'steal');nh[o]=cdRm(Ho,a.k)}
  else{if(!Ht.includes(a.c))return null;e=cdEff(s,a,hist);nh[t]=cdRm(Ht,a.c);if(a.c=='trash'&&a.x){if(!nh[t].includes(a.x))return null;nh[t]=cdRm(nh[t],a.x)}}
  if(!e||!e.r)return null;const r=e.r;r.cd=cdPush(r.cd,{h:nh});
+ if(a.c!='draw'){const mir=(a.c=='steal'?a.in.c:a.c)=='mirror';r.turn=o;r.ep=-1;r.cd=mir?cdPush(r.cd,{fc:null}):cdPass(r.cd,t)}/* any card ends your turn: no move after it */
  if(!e.free&&!cdOK(r,t,e.keep))return null;
  if(e.cut!=null)r.cut=e.cut;return r}
 /* candidate actions of one card (not yet checked) */
@@ -2223,9 +2231,10 @@ function cdRescue(g,side){if(g!==game||g.over||g.s.turn!==side){render();return}
  if(a&&cdPlay(a))return;
  checkEnd();if(!g.over&&g.s.turn===side&&!legal(g.s).length&&!inCheck(g.s,side))g.over={w:null,t:'Draw',s:'by stalemate'};
  render();if(g.over){pre=[];refreshPre();setTimeout(endFx,320)}else maybeBot()}
+const cdBad=(st,m)=>{try{if(cdHit(st,m))return true;if(m.d||m.cs)return false;const p=st.b[m.f],q=st.b[m.ep?(m.f>>3)*8+(m.t&7):m.t];return !!(p&&q&&p[0]==q[0])}catch(e){return false}};
 async function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side),seq=cdSeq(s);
  const mv=m=>({cdMove:1,m});
- const pickMove=async(st,lv)=>{let m=null;try{m=await botMoveA(st,lv,PERF.bot=='fast'?400:800)}catch(e){}if(!m){const l=legal(st);m=l.length?pick(l):null}return m};
+ const pickMove=async(st,lv)=>{let m=null;window.__cdNoHit=1;try{m=await botMoveA(st,lv,PERF.bot=='fast'?400:800)}catch(e){}window.__cdNoHit=0;if(!m||cdBad(st,m)){const l=legal(st),f=l.filter(x=>!cdBad(st,x));m=f.length?pick(f):l.length?pick(l):null}return m};
  const hasMoves=legal(s).length>0;let best=null,v0=-1e9,m0=null;
  if(hasMoves){m0=await pickMove(s,3);v0=lastScore;best={m:m0,v:v0}}
  if(inChk||seq)return m0;
@@ -2265,7 +2274,7 @@ const CD_ICON={
  undo:cdSvg('<path d="M9 5 4 10l5 5"/><path d="M4 10h9a6 6 0 0 1 0 11h-3"/>'),
  trash:cdSvg('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>')};
 const CD_BADGE={lk:CD_ICON.lock,ar:CD_ICON.armor,ib:'<b>×2</b>'};
-const CD={sel:null,toast:'',tt:0};
+const CD={sel:null,toast:'',tt:0};const CD_NT=['mirror','skip','double','undo'];/* cards with no target: they fire as soon as you click them */
 const cdCan=()=>!!(game&&game.card&&!game.over&&!game.paused&&view==null&&!thinking&&!game.busy&&game.started&&!isBot(game.s.turn)&&game.human==game.s.turn);
 const cdEffK=S=>S?(S.k=='steal'?S.pick:S.k):null;
 function cdToast(t){CD.toast=t;clearTimeout(CD.tt);CD.tt=setTimeout(()=>{CD.toast='';cdUI()},2800);cdUI()}
@@ -2277,8 +2286,8 @@ function cdStart(k,idx){if(!cdCan())return;const s=game.s;sel=null;dropSel=null;
  if(k=='steal'){const can=cdStealable(s);if(!can.length){cdToast('Steal: the opponent has nothing you could use right now');return}CD.sel={k,idx,pick:null,can,acts:[],p1:null};cdUI();paint();refreshPockets();return}
  if(k=='trash'){CD.sel={k,idx,pick:null,acts:[],p1:null};cdUI();paint();refreshPockets();return}
  const acts=cdActsFor(s,k,false);if(!acts.length){cdToast(CD_INFO[k].n+' cannot be used right now');return}
- CD.sel={k,idx,pick:null,acts,p1:null};cdUI();paint();refreshPockets()}
-function cdPickSteal(kk){const S=CD.sel;if(!S||S.k!='steal'||S.pick||!S.can.includes(kk))return;const acts=cdActsFor(game.s,kk,true);if(!acts.length){cdToast('That card cannot be used right now');return}S.pick=kk;S.acts=acts;cdUI();paint();refreshPockets()}
+ CD.sel={k,idx,pick:null,acts,p1:null};if(CD_NT.includes(k)){cdFire(acts[0]);return}cdUI();paint();refreshPockets()}
+function cdPickSteal(kk){const S=CD.sel;if(!S||S.k!='steal'||S.pick||!S.can.includes(kk))return;const acts=cdActsFor(game.s,kk,true);if(!acts.length){cdToast('That card cannot be used right now');return}S.pick=kk;S.acts=acts;if(CD_NT.includes(kk)){cdFire(acts[0]);return}cdUI();paint();refreshPockets()}
 function cdFire(inner){const S=CD.sel;if(!S)return;const a=S.k=='steal'?{c:'steal',k:S.pick,in:inner}:inner;CD.sel=null;if(!cdPlay(a)){cdToast('That does not work here');cdUI();paint();refreshPockets()}}
 function cdTargets(){const S=CD.sel;if(!S)return null;const e=cdEffK(S);if(!e||e=='trash')return null;const A=S.acts||[],t=new Set();
  if(['lock','armor','idouble','spawner'].includes(e))A.forEach(x=>t.add(x.q));
@@ -2293,11 +2302,11 @@ function cdBoard(i){const S=CD.sel;if(!S)return;const e=cdEffK(S),A=S.acts||[];i
   if(A.some(x=>x.a==i||x.b==i)){S.p1=i;cdUI();paint()}}}
 function cdPrompt(){const S=CD.sel;if(!S)return null;const e=cdEffK(S),pre=S.k=='steal'?'Steal: ':'';
  if(S.k=='steal'&&!S.pick)return{m:'Steal: pick one of the opponent cards (highlighted).'};
- if(S.k=='trash')return{m:'Trash: click another card of yours to delete it too, or delete only this card.',ok:'Only this card'};
+ if(S.k=='trash')return{m:'Trash: click a card of yours to delete: this one or any other.'};
  const T={lock:'Lock: pick an enemy piece (no king). It cannot move on its next turn.',armor:'Armor: pick one of your pieces (no king).',idouble:'Inverted double: pick one of your pieces. It must move twice in a row.',
   spawner:'Spawner: pick an empty square. A random piece of yours appears there.',portal:S.p1==null?'Portal: pick the first piece to swap.':'Portal: pick the piece to swap it with (click the first piece again to change it).'};
  if(T[e])return{m:(S.k=='steal'?'Steal '+CD_INFO[e].n+' - ':'')+T[e]};
- return{m:(S.k=='steal'?'Steal '+CD_INFO[e].n+' - ':'')+CD_INFO[e].d,ok:'Use it'}}
+ return{m:(S.k=='steal'?'Steal '+CD_INFO[e].n+' - ':'')+CD_INFO[e].d}}
 function cdUI(){const bar=document.getElementById('cdBar');if(!bar)return;try{cdInfo()}catch(e){}
  const on=!!(game&&game.card&&!game.over&&tab!='setup'&&view==null);let msg='',ok=null,cancel=false;
  if(on){const P=cdPrompt();
@@ -2314,7 +2323,7 @@ function cdHandHTML(c){const s=game.s,cd=s.cd,H=cd.h[c],mine=c==game.human,can=c
  for(let i=0;i<3;i++){const k=H[i];if(!k){h+='<div class="cdc e"></div>';continue}
   const on=mine?!!(S&&S.idx===i&&S.k==k):!!(S&&S.k=='steal'&&S.pick==k);
   const tg=!mine&&!!(S&&S.k=='steal'&&!S.pick&&S.can.includes(k)),z=mine?!(can&&u[k]):false;
-  h+=`<button type="button" class="cdc${on?' on':''}${tg?' tg':''}${z?' z':''}" data-k="${k}" data-c="${c}" data-i="${i}" title="${CD_INFO[k].n}: ${esc(CD_INFO[k].d)}">${CD_PAWN.replace('%c','a')}<span class="cdi">${CD_ICON[k]}</span><b>${cdSN(k)}</b>${CD_PAWN.replace('%c','b')}</button>`}
+  h+=`<button type="button" class="cdc${on?' on':''}${tg?' tg':''}${z?' z':''}" data-k="${k}" data-c="${c}" data-i="${i}" aria-label="${CD_INFO[k].n}">${CD_PAWN.replace('%c','a')}<span class="cdi">${CD_ICON[k]}</span><b>${cdSN(k)}</b>${CD_PAWN.replace('%c','b')}</button>`}
  if(mine){const ok=can&&H.length<3&&!inCheck(s,c)&&!cdSeq(s);h+=`<button type="button" class="cdraw cdr-m" ${ok?'':'disabled'} title="Draw a random card. This uses up your turn."><svg viewBox="0 0 24 24" width="46%" height="46%" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4.500v15M4.500 12h15"/></svg></button>`}
  h+=`<div class="cdn">${H.length}/3</div>`;return h}
 function cdDrawOK(){const s=game.s,H=s.cd.h[game.human];return cdCan()&&H.length<3&&!inCheck(s,game.human)&&!cdSeq(s)}
@@ -2323,20 +2332,20 @@ function cdInfoHTML(){const S=CD.sel,k=CD.hov||(S?(S.pick||S.k):null),ks=CD_ALL;
  let h='<div class="cdih">Info</div>';
  h+=k?`<div class="cdis"><span class="cdc cdt">${CD_PAWN.replace('%c','a')}<span class="cdi">${CD_ICON[k]}</span><b>${cdSN(k)}</b>${CD_PAWN.replace('%c','b')}</span><div><strong>${CD_INFO[k].n}</strong><span>${esc(CD_INFO[k].d)}</span></div></div>`:'<div class="cdis emp">Pick or hover a card to see what it does. The + button draws a random card and uses your turn.</div>';
  h+='<div class="cdih">'+(k?'Other cards':'All cards')+'</div>'+ks.filter(x=>x!=k).map(item).join('');return h}
-function cdFit(){const b=document.body,bd=$('board');if(!bd)return;
+function cdFit(){const b=document.body;b.classList.remove('cdI');return;const bd=$('board');if(!bd)return;
  if(!game||!game.card||tab=='setup'||b.classList.contains('fs')||innerWidth<901){b.classList.remove('cdI');return}
  const cur=bd.offsetWidth;if(!cur)return;const on=b.classList.contains('cdI');
  const sb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0;
  const est=on?cur:Math.min(cur,(innerWidth-526-sb)/1.44),want=on?cur>=405:est>=430;
  b.classList.toggle('cdI',want);b.style.setProperty('--iz',Math.max(.85,Math.min(1.5,(want?cur:est)*.34/164)).toFixed(3))}
 if(!window.__cdRO){window.__cdRO=1;addEventListener('resize',()=>{try{cdFit()}catch(e){}});if(window.ResizeObserver){const bd=document.getElementById('board');if(bd)new ResizeObserver(()=>{try{cdFit()}catch(e){}}).observe(bd)}}
-function cdInfo(){const I=$('cdInfo'),P=$('cdPlus');if(!I||!P)return;cdFit();const on=!!(game&&game.card&&tab!='setup'&&view==null);I.hidden=P.hidden=!on;if(!on)return;
- const h=cdInfoHTML();if(I._h!==h){I._h=h;I.innerHTML=h}
+function cdInfo(){const I=$('cdInfo'),P=$('cdPlus');if(!I||!P)return;cdFit();const on=!!(game&&game.card&&tab!='setup'&&view==null);I.hidden=true;P.hidden=!on;if(!on)return;
  const ok=cdDrawOK();P.disabled=!ok;P.title=ok?'Draw a random card (uses your turn)':'You cannot draw right now (hand full, in check, or not your turn)'}
 function cdPockets(){const T=$('pockT'),B=$('pockB'),bottom=flip?'b':'w',top=bottom=='w'?'b':'w';T.className='pocket cdp';B.className='pocket cdp';T.innerHTML=cdHandHTML(top);B.innerHTML=cdHandHTML(bottom);cdInfo()}
-function cdMarks(S){for(let i=0;i<64;i++){const e=sqEls[i];if(!e)continue;e.querySelectorAll('.cdm').forEach(x=>x.remove());e.classList.remove('cdfc')}
+function cdMarks(S){for(let i=0;i<64;i++){const e=sqEls[i];if(!e)continue;e.querySelectorAll('.cdm').forEach(x=>x.remove());e.classList.remove('cdfc','cdsl')}
+ for(let i=0;i<64;i++){const p=els[i];if(p)p.classList.remove('cdlk','cdarw','cdarb')}
  if(!S||!S.cd)return;const add=(q,k)=>{const e=sqEls[q];if(!e)return;const d=document.createElement('span');d.className='cdm '+k;d.innerHTML=CD_BADGE[k];e.appendChild(d)};
- S.cd.lk.forEach(x=>add(x.q,'lk'));S.cd.ar.forEach(x=>add(x.q,'ar'));S.cd.ib.forEach(q=>add(q,'ib'));if(S.cd.fc&&sqEls[S.cd.fc.q])sqEls[S.cd.fc.q].classList.add('cdfc')}
+ S.cd.lk.forEach(x=>{add(x.q,'lk');if(sqEls[x.q])sqEls[x.q].classList.add('cdsl');if(els[x.q])els[x.q].classList.add('cdlk')});S.cd.ar.forEach(x=>{const p=S.b[x.q];if(p&&els[x.q])els[x.q].classList.add(p[0]=='w'?'cdarw':'cdarb')});S.cd.ib.forEach(q=>add(q,'ib'));if(S.cd.fc&&sqEls[S.cd.fc.q])sqEls[S.cd.fc.q].classList.add('cdfc')}
 function cdFxSq(list){for(const q of list){const e=sqEls[q];if(!e)continue;e.classList.remove('cdfx');void e.offsetWidth;e.classList.add('cdfx');setTimeout(()=>e.classList.remove('cdfx'),900)}}
 /* play a card action for the side to move (a human click or the bot) */
 function cdPlay(a){const g=game;if(!g||!g.card||g.over)return false;const s=g.s,t=s.turn;let r=null;try{r=cdUse(s,a,g.hist)}catch(e){r=null}if(!r)return false;
@@ -2358,14 +2367,26 @@ document.addEventListener('click',e=>{if(!game||!game.card)return;
  if(cc){const k=cc.dataset.k,c=cc.dataset.c,i=+cc.dataset.i;if(!cdCan())return;const S=CD.sel;
   if(c!=game.human){if(S&&S.k=='steal'&&!S.pick)cdPickSteal(k);return}
   if(S&&S.k=='trash'&&S.idx!==i){cdFire({c:'trash',x:k});return}
-  if(S&&S.idx===i){cdCancel();return}
+  if(S&&S.idx===i){if(S.k=='trash'){cdFire({c:'trash',x:null});return}cdCancel();return}
   cdStart(k,i);return}
  if(e.target.closest&&e.target.closest('.cdraw')){if(!cdCan())return;const H=game.s.cd.h[game.human];if(H.length>=3||inCheck(game.s,game.human)||cdSeq(game.s))return;CD.sel=null;
   if(!cdPlay({c:'draw',k:pick(CD_ALL)}))cdToast('Drawing is not possible right now');return}
  if(e.target.id=='cdNo'){cdCancel();return}
  if(e.target.id=='cdOk'){const S=CD.sel;if(!S)return;if(S.k=='trash')cdFire({c:'trash',x:null});else if(S.acts&&S.acts.length==1&&S.acts[0].q==null&&S.acts[0].a==null)cdFire(S.acts[0])}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CD.sel)cdCancel()});
-document.addEventListener('mouseover',e=>{if(!game||!game.card)return;const c=e.target.closest&&e.target.closest('.cdc[data-k]');const k=c?c.dataset.k:null;if(k!==(CD.hov||null)){CD.hov=k;cdInfo()}});
+/* hover popup (desktop only): appears at the bottom right of the mouse */
+const cdTip={el:null,k:null};
+document.addEventListener('mousemove',e=>{
+ const T=cdTip;if(!game||!game.card||!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches){if(T.el)T.el.classList.remove('on');T.k=null;return}
+ const c=e.target.closest&&e.target.closest('.cdc[data-k]'),k=c&&!c.classList.contains('cdt')?c.dataset.k:null;
+ if(!k){if(T.el)T.el.classList.remove('on');T.k=null;return}
+ if(!T.el){T.el=document.createElement('div');T.el.id='cdTip';document.body.appendChild(T.el)}
+ const el=T.el;
+ if(T.k!==k){T.k=k;el.classList.remove('on');el.innerHTML='<strong>'+esc(CD_INFO[k].n)+'</strong><span>'+esc(CD_INFO[k].d)+'</span>';void el.offsetWidth}
+ const w=el.offsetWidth,h=el.offsetHeight;let x=e.clientX+14,y=e.clientY+18;
+ if(x+w>innerWidth-6)x=Math.max(6,e.clientX-w-10);if(y+h>innerHeight-6)y=Math.max(6,e.clientY-h-10);
+ el.style.left=x+'px';el.style.top=y+'px';el.classList.add('on')});
+document.addEventListener('mousedown',()=>{if(cdTip.el)cdTip.el.classList.remove('on');cdTip.k=null},true);
 
 const GPT_HAL={phase:["Pieces are more of a suggestion.","I passed through it. Totally allowed.","Walls are a human concept."],tele:["That square was legal in my training data.","I moved it there. Trust me.","As an AI language model, I can place pieces anywhere."],own:["I captured my own piece. For science.","Friendly fire is fine, I think.","Oops. It will be back."],spawn:["I added a piece. You are welcome.","Let me generate another one.","Here is a new piece. Mine."],back:["My piece is back. I regenerated it.","Restored from a previous response.","It was never gone. Trust me."]};
 function gptTalk(s,m,side){try{
