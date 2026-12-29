@@ -2109,7 +2109,7 @@ function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.tu
 const CARD={id:'card',name:'Card',e:1500,chat:false,img:'card.svg',tag:'Draws cards that bend the rules',nocoach:true,L:{}};
 const CD_ALL=['vuln','portal','skip','lock','armor','double','idouble','steal','spawner','undo','trash'];
 const CD_INFO={
- vuln:{n:'Vulnerability',d:'Using it ends your turn. About 20% of your pieces (at least one, never the king) become vulnerable for your next 3 turns: your own pieces may capture them.'},
+ vuln:{n:'Vulnerability',d:'Using it ends your turn. About 20% of your pieces (at least one, never the king) become vulnerable for 1.5 turns: on your next move your own pieces may capture them, and the mark wears off after your opponent replies.'},
  portal:{n:'Portal',d:'Swap any two pieces (no kings). Neither king may end up in check.'},
  skip:{n:'Skip',d:'Skips your turn.'},
  lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on their next turn and stays locked through your following turn, until their turn comes round again. It can still be captured.'},
@@ -2131,7 +2131,7 @@ const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice(
 function cdMap(cd,fn){const f=q=>q<0?-1:fn(q);
  return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s,a:x.a})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),vu:(cd.vu||[]).map(x=>({q:f(x.q),s:x.s,n:x.n,a:x.a})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
 /* a turn ends: locks on the mover and armor of the other side have done their one turn */
-const cdPass=(cd,t)=>cdPush(cd,{fc:null,vu:(cd.vu||[]).map(x=>x.s!=t?x:x.a==0?{q:x.q,s:x.s,n:x.n,a:1}:{q:x.q,s:x.s,n:x.n-1,a:1}).filter(x=>x.n>0),lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
+const cdPass=(cd,t)=>cdPush(cd,{fc:null,vu:(cd.vu||[]).filter(x=>!(x.a==2&&x.s!=t)).map(x=>x.s!=t||x.a==2?x:x.a==0?{q:x.q,s:x.s,n:x.n,a:1}:x.n-1>0?{q:x.q,s:x.s,n:x.n-1,a:1}:{q:x.q,s:x.s,n:0,a:2}),lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
 /* an enemy capture that hits an armored piece */
 function cdHit(s,m){if(!s.cd||m.d||m.cs||!s.cd.ar.length)return null;const q=m.ep?(m.f>>3)*8+(m.t&7):m.t,p=s.b[q];if(!p||p[0]==s.turn)return null;return s.cd.ar.find(a=>a.q==q&&a.s!=s.turn)||null}
 /* Vulnerability: about 20% of your pieces are marked; your own pieces may capture the marked ones (never the king) */
@@ -2178,7 +2178,7 @@ function cdNorm(s){if(!s.cd)return s;const t=s.turn,o=cdOp(t);let r=s;
 const cdPromoRow=q=>(q>>3)==0||(q>>3)==7;
 function cdEff(s,a,hist){const t=s.turn,o=cdOp(t),cd=s.cd,b=s.b;let r;
  switch(a.c){
- case'vuln':{if((cd.vu||[]).some(x=>x.s==t))return null;const qs=a.qs;if(!qs||!qs.length)return null;for(const q of qs)if(!b[q]||b[q][0]!=t||b[q][1]=='K')return null;r=Object.assign({},s,{cd:cdPush(cd,{vu:(cd.vu||[]).concat(qs.map(q=>({q,s:t,n:3,a:0})))})});return{r,keep:true}}
+ case'vuln':{if((cd.vu||[]).some(x=>x.s==t))return null;const qs=a.qs;if(!qs||!qs.length)return null;for(const q of qs)if(!b[q]||b[q][0]!=t||b[q][1]=='K')return null;r=Object.assign({},s,{cd:cdPush(cd,{vu:(cd.vu||[]).concat(qs.map(q=>({q,s:t,n:1,a:0})))})});return{r,keep:true}}
  case'portal':{const x=a.a,y=a.b;if(x==null||y==null||x==y||x<0||y<0||x>63||y>63)return null;const px=b[x],py=b[y];
   if(!px||!py||px[1]=='K'||py[1]=='K')return null;if((px[1]=='P'&&cdPromoRow(y))||(py[1]=='P'&&cdPromoRow(x)))return null;
   const nb=b.slice(),cr=Object.assign({},s.cr);nb[x]=py;nb[y]=px;crOff(cr,x);crOff(cr,y);
@@ -2334,7 +2334,7 @@ function cdUI(){const bar=document.getElementById('cdBar');if(!bar)return;try{cd
   else{let st='';
    if(cdCan()){const cd=game.s.cd;
     if(cd.fc&&cd.fc.s==game.s.turn)st='Inverted double: move the same piece again.';
-    else if(cdVuln(game.s,game.s.turn)){const v=cd.vu.find(x=>x.s==game.s.turn);st='Vulnerability: your own pieces may capture the shrunken ones ('+v.n+' turn'+(v.n==1?'':'s')+' left).'}
+    else if(cdVuln(game.s,game.s.turn)){const v=cd.vu.find(x=>x.s==game.s.turn);st='Vulnerability: your own pieces may capture the shrunken ones this move.'}
     else if(cd.dbl&&cd.dbl.s==game.s.turn)st=cd.dbl.l==2?'Double: you make two moves this turn.':'Double: make your second move.'}
    let hint='';if(!st&&cdCan()){if(inCheck(game.s,game.s.turn))hint='You are in check: cards and drawing are off.';else if(!game.legal.length)hint='No move is possible: use a card.'}
    msg=st||[CD.toast,hint].filter(Boolean).join(' - ')}}
@@ -2400,7 +2400,7 @@ function cdSqFx(S,q){const out=[];if(!S||!S.cd||!S.b[q])return out;const cd=S.cd
  const lk=cd.lk.find(x=>x.q==q);if(lk)out.push({n:'Locked',d:lk.a==1?'It was locked: it stays locked until the next turn of the side that locked it ends.':'It cannot move on its next turn. It can still be captured.'});
  const ar=cd.ar.find(x=>x.q==q);if(ar)out.push({n:'Armored',d:'If an enemy piece captures it, the capturing piece is lost and the armor breaks.'});
  if(cd.ib.includes(q))out.push({n:'Inverted double',d:'Whenever it moves it must move twice in a row.'});
- const vu=(cd.vu||[]).find(x=>x.q==q);if(vu)out.push({n:'Vulnerable',d:'Its own side may capture it. '+(vu.a==0?'Starts on the next turn of its owner and lasts 3 turns.':tl(vu.n)+' of its owner left.')});
+ const vu=(cd.vu||[]).find(x=>x.q==q);if(vu)out.push({n:'Vulnerable',d:'Its own side may capture it. '+(vu.a==0?'Starts on the next move of its owner and lasts 1.5 turns.':vu.a==2?'Wearing off: it cannot be captured by its own side any more.':'Its owner may capture it on this move.')});
  return out}
 /* hover popup (desktop only): appears at the bottom right of the mouse */
 const cdTip={el:null,k:null};
