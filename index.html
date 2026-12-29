@@ -4866,7 +4866,7 @@ function pfMount(){const wrap=$('#pg-settings').firstChild;if(!wrap||document.ge
   +tog('open','Show opening names','')
   +tog('fps','Show a frame-rate counter','Small number in the corner so you can see the effect of each option.')
   +'<div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="pfRst">Reset performance settings</button></div>';
- const lang=wrap.children[1];wrap.insertBefore(card,lang?lang.nextSibling:null);
+ wrap.appendChild(card);
  card.addEventListener('change',e=>{const t=e.target,k=t.dataset.pf,kt=t.dataset.pft;if(k){PERF[k]=t.value;PERF.autoDone=1}else if(kt){PERF[kt]=t.checked?1:0;if(kt!=='auto')PERF.autoDone=1}else return;perfSave();perfApply()});
  card.addEventListener('click',e=>{const b=e.target.closest('[data-pfp]');if(b){perfPreset(b.dataset.pfp);PERF.autoDone=1;perfSave();pfMountRe();return}if(e.target.id==='pfRst'){perfPreset('balanced');PERF.auto=1;PERF.autoDone=0;PERF.fps=0;perfSave();perfApply();pfMountRe()}});
  function pfMountRe(){card.remove();pfMount()}}
