@@ -944,6 +944,25 @@ html[data-bgblur="0"].bgimg .hm-hero::before{display:none}
  html.bgimg .sx-wrap>h1::before,html.bgimg .an-head::before,html.bgimg .bp-top::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--boxs,#262421) 55%,transparent)}
 }
 
+/* ===== performance ===== */
+#sxBgL,#sxBgV{will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+#board{animation:none;box-shadow:0 8px 30px rgba(0,0,0,.35),0 0 20px rgba(var(--accrgb,129,182,76),.16)}
+#panel{animation:none;box-shadow:0 8px 30px rgba(0,0,0,.25),0 0 16px rgba(120,160,255,.1)}
+html.pf-pulse #board{animation:bglow 4.5s ease-in-out infinite}html.pf-pulse #panel{animation:pglow 6s ease-in-out infinite}
+html.pf-ing #glow i{animation-play-state:paused}
+/* the glowing-button loop keeps the browser drawing 60 frames a second, so it only runs outside games */
+html.pf-ing .btn:not(.g):not(:disabled){animation:none}html.pf-noblob #glow{display:none}html.bgimg #glow{display:none}
+html.pf-nobg #sxBgL,html.pf-nobg #sxBgV{display:none!important}
+html.pf-nb *,html.pf-nb *::before,html.pf-nb *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.pf-rs,html.pf-rs *{text-shadow:none!important}
+html.pf-rs .pe .pp svg,html.pf-rs .pe .pp img,html.pf-rs .gh .pp img,html.pf-rs .pp.cimg img{filter:none!important}
+html.pf-ns *,html.pf-ns *::before,html.pf-ns *::after{box-shadow:none!important}
+html.pf-ra *,html.pf-ra *::before,html.pf-ra *::after{animation-iteration-count:1!important}
+html.pf-na *,html.pf-na *::before,html.pf-na *::after{animation:none!important}html.pf-na *:not(.pe){transition:none!important}
+html.pf-nofx #fx{display:none!important}
+#pfFps{position:fixed;right:8px;bottom:8px;z-index:99999;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.7);color:#fff;font:700 12px/1.4 monospace;pointer-events:none;text-shadow:none}
+.pf-row small{display:block;font-weight:500;opacity:.7;font-size:12px;margin-top:2px;line-height:1.3}.pf-row>span{min-width:0}.pf-row select{max-width:52%}
+.pf-pre{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.pf-warn{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:rgba(224,150,40,.16);border:1px solid rgba(224,150,40,.5);font-size:13px;line-height:1.4}
 html[data-bgblur="0"].bgimg .sx-wrap>h1,html[data-bgblur="0"].bgimg .an-head,html[data-bgblur="0"].bgimg #topbar:not(.hero),html[data-bgblur="0"].bgimg #botbar{background:none;box-shadow:none}
 html.bgimg #playfoot,html.bgimg #sxSide,html.bgimg .sx-dm,html.bgimg .sx-sr,html.bgimg .ocard,html.bgimg .pbox,html.bgimg #cover,html.bgimg .pocket{background:var(--boxs,#262421)!important}
 @media(max-width:980px){html.bgimg #sxh.sxs>.sx-search:not([hidden]){background:var(--boxs,#262421)}}
@@ -1484,6 +1503,33 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
 <div id="sxToast" role="status" aria-live="polite"></div>
 
 <script>
+/* ===== performance settings: read first so every part of the page can use them ===== */
+var PERF=(function(){let o={};try{o=JSON.parse(localStorage.getItem('cs_perf')||'{}')||{}}catch(e){}return Object.assign({auto:1,blur:'game',shadow:'n',anim:'n',pulse:0,blobs:'menu',bgi:'on',mv:'n',fx:1,clk:'n',open:1,bot:'n',fps:0,autoDone:0},o)})();
+var pfNb=false,pfIng=false;
+function perfSave(){try{localStorage.setItem('cs_perf',JSON.stringify(PERF))}catch(e){}}
+function perfIngame(){const h=location.hash;return /^#\/game\//.test(h)||(/^#\/play(\/|$)/.test(h)&&!/^#\/play\/analysis/.test(h))}
+function perfApply(){const H=document.documentElement.classList,ing=perfIngame(),was=pfIng;pfIng=ing;
+ const nb=PERF.blur==='off'||(PERF.blur==='game'&&ing),nobg=PERF.bgi==='never'||(PERF.bgi==='menu'&&ing);
+ H.toggle('pf-ing',ing);H.toggle('pf-nb',nb);H.toggle('pf-ns',PERF.shadow==='off');H.toggle('pf-rs',PERF.shadow==='low'||PERF.shadow==='off');H.toggle('pf-na',PERF.anim==='off');H.toggle('pf-ra',PERF.anim==='low'||PERF.anim==='off');
+ H.toggle('pf-pulse',!!PERF.pulse);H.toggle('pf-noblob',PERF.blobs==='off'||(PERF.blobs==='menu'&&ing));H.toggle('pf-nobg',nobg);H.toggle('pf-nofx',!PERF.fx);
+ try{const V=document.getElementById('sxBgV');if(V&&V.pause){if(nobg)V.pause();else{const p=V.play();if(p&&p.catch)p.catch(()=>{})}}}catch(e){}
+ if(nb!==pfNb){pfNb=nb;try{if(typeof applyColours==='function')applyColours()}catch(e){}}
+ if(ing&&!was)perfWatch();perfFps()}
+/* slow-device check: if a game runs under about 30 frames a second for a few seconds, switch to the fast preset once */
+var pfW=0;
+function perfWatch(){if(!PERF.auto||PERF.autoDone||pfW)return;let last=0,sum=0,n=0,t0=performance.now();pfW=1;
+ const step=t=>{if(!pfIng||!PERF.auto){pfW=0;return}if(document.hidden){last=0;requestAnimationFrame(step);return}
+  if(last){const d=t-last;if(d<300&&t-t0>1500){sum+=d;n++}}last=t;
+  if(t-t0<7000)requestAnimationFrame(step);else{pfW=0;if(n>40&&sum/n>34&&PERF.blur!=='off'){perfPreset('fast');PERF.autoDone=1;perfSave();try{toast('Slow device detected: performance mode turned on. You can change it in Settings, Performance.')}catch(e){}}else{PERF.autoDone=1;perfSave()}}};
+ requestAnimationFrame(step)}
+function perfPreset(k){const P={balanced:{blur:'game',shadow:'n',anim:'n',pulse:0,blobs:'menu',bgi:'on',mv:'n',fx:1,clk:'n',open:1,bot:'n'},
+  fast:{blur:'off',shadow:'low',anim:'low',pulse:0,blobs:'off',bgi:'menu',mv:'fast',fx:1,clk:'n',open:1,bot:'fast'},
+  fastest:{blur:'off',shadow:'off',anim:'off',pulse:0,blobs:'off',bgi:'menu',mv:'off',fx:0,clk:'s',open:0,bot:'fast'}}[k];if(!P)return;Object.assign(PERF,P);perfSave();perfApply()}
+var pfFpsEl=null,pfFpsOn=0;
+function perfFps(){if(!PERF.fps){if(pfFpsEl){pfFpsEl.remove();pfFpsEl=null}pfFpsOn=0;return}if(pfFpsOn||!document.body)return;pfFpsOn=1;
+ pfFpsEl=document.createElement('div');pfFpsEl.id='pfFps';document.body.appendChild(pfFpsEl);let last=performance.now(),f=0;
+ const step=t=>{if(!PERF.fps||!pfFpsEl){pfFpsOn=0;return}f++;if(t-last>=1000){pfFpsEl.textContent=Math.round(f*1000/(t-last))+' fps';f=0;last=t}requestAnimationFrame(step)};requestAnimationFrame(step)}
+perfApply();document.addEventListener('DOMContentLoaded',()=>perfApply());window.addEventListener('hashchange',()=>perfApply());
 const FILES='abcdefgh';
 const DEFS={P:{n:'Pawn',v:100},N:{n:'Knight',v:320,kn:1},B:{n:'Bishop',v:330,diag:8},R:{n:'Rook',v:500,orth:8},Q:{n:'Queen',v:900,orth:8,diag:8},K:{n:'King',v:0,king:1}};
 const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],CM=[[1,3],[3,1],[-1,3],[-3,1],[1,-3],[3,-1],[-1,-3],[-3,-1]];
@@ -1581,6 +1627,19 @@ function qs(s,a,b,d){if(Date.now()>dl)throw 0;if(s.ck&&(s.ck.w>=3||s.ck.b>=3))re
 function nega(s,d,a,b){if(Date.now()>dl)throw 0;if(s.ck&&(s.ck.w>=3||s.ck.b>=3))return -100000-d;if(FOG&&!s.b.includes(s.turn+'K'))return -100000-d;if(d==0)return qs(s,a,b,4);const ms=legal(s);if(!ms.length)return VAR=='ga'?100000+d:inCheck(s,s.turn)?-100000-d:0;order(ms,s);
  let best=-1e9;for(const m of ms){const ch=apply(s,m),v=ch.turn===s.turn?nega(ch,d-1,a,b):-nega(ch,d-1,-b,-a);if(v>best)best=v;if(best>a)a=best;if(a>=b)break}return best}
 const eloLv=e=>e<400?1:e<700?2:e<1100?2:e<1600?3:e<2200?4:5;
+const yui=()=>new Promise(r=>setTimeout(r,0));
+/* same search as botMove, but it hands the page back to the browser between root moves so nothing freezes while the bot thinks */
+async function botMoveA(s,lv,cap){let ms=legal(s);lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
+ const maxD=Math.min([0,0,1,2,3,6][lv],VAR=='zh'?3:9),T=Math.min(cap==null?TCAP:cap,[0,0,500,1500,2500,3500][lv]),noise=[0,0,90,30,8,0][lv];
+ let ydt=0,lastY=Date.now();const myDl=()=>t0+T+ydt;const t0=Date.now();order(ms,s);let best=ms[0],fin=null;
+ for(let d=1;d<=maxD;d++){let sc=[],ok=true;try{for(const m of ms){dl=myDl();const ch=apply(s,m),rm=legal(ch);let v;
+   if(FOG&&!ch.b.includes(ch.turn+'K'))v=1e6;else if(ch.ck&&ch.ck[s.turn]>=3)v=1e6;else if(!rm.length)v=VAR=='ga'?-1e6:(inCheck(ch,ch.turn)?1e6:0);else v=ch.turn===s.turn?nega(ch,d-1,-1e9,1e9):-nega(ch,d-1,-1e9,1e9);sc.push([v,m]);
+   if(Date.now()-lastY>12){const a=Date.now();await yui();const b=Date.now();ydt+=b-a;lastY=b}}}catch(e){ok=false}
+  if(!ok)break;
+  sc.sort((a,b)=>b[0]-a[0]);ms=sc.map(x=>x[1]);lastScore=sc[0][0];
+  let bs=-1e9;for(const[v,m]of sc){const w=v+(Math.random()-.5)*2*noise;if(w>bs){bs=w;best=m}}
+  if(sc[0][0]>=1e6)break}
+ return best}
 function botMove(s,lv){let ms=legal(s);lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
  const maxD=Math.min([0,0,1,2,3,6][lv],VAR=='zh'?3:9),T=Math.min(TCAP,[0,0,500,1500,2500,3500][lv]),noise=[0,0,90,30,8,0][lv];
  dl=Date.now()+T;order(ms,s);let best=ms[0];
@@ -1817,7 +1876,7 @@ async function think(s,elo,clockMs){const ms=legal(s);if(!ms.length)return null;
  if(elo<1200&&chance((1200-elo)/1700)){lastScore=evalS(s);sfFb('bot',s,'weak bot: deliberate random move');return pick(ms)}
  if(sfOK(s)&&await sfReady(1500)){try{const r=await sfGo(fen(s),{...eloParams(elo,cap),kind:'bot'});
    if(r&&r.best){const m=fromUci(s,r.best,ms);if(m){lastScore=scoreCp(r);return m}}}catch(e){}}
- sfFb('bot',s);TCAP=cap;let m=null;try{m=botMove(s,eloLv(elo))}catch(e){}TCAP=1e9;return m}
+ sfFb('bot',s);let m=null;const pc=PERF.bot=='fast'?Math.min(cap,600):cap;try{m=await botMoveA(s,eloLv(elo),pc)}catch(e){}return m}
 
 /* ---------- opening names, keyboard shortcuts, sound choices ---------- */
 const OPENINGS=[
@@ -1831,7 +1890,7 @@ const OPENINGS=[
 function openingName(){if(!game||game.v!='std'||game.init&&game.init.join()!=std().join())return'';let best='';const h=game.hist.map(e=>String(e.san).replace(/[+#?!]/g,''));
  for(const[seq,name]of OPENINGS){if(seq.length<=h.length&&seq.every((x,i)=>x===h[i])&&(!best||seq.length>=best[0]))best=[seq.length,name]}return best?best[1]:''}
 {const el=document.createElement('div');el.id='opName';el.style.cssText='font-size:13px;opacity:.85;min-height:0;padding:0 2px';const st=document.getElementById('status');if(st&&st.parentNode)st.parentNode.insertBefore(el,st.nextSibling);
- window.__opTick=()=>{try{const n=game&&game.hist.length?openingName():'';el.textContent=n?'Opening: '+n:''}catch(e){}};setInterval(window.__opTick,600)}
+ let opK='';window.__opTick=()=>{try{if(!PERF.open){if(el.textContent)el.textContent='';opK='';return}const k=game?game.hist.length+'|'+(game.id||''):'';if(k===opK)return;opK=k;const n=game&&game.hist.length?openingName():'';const tx=n?'Opening: '+n:'';if(el.textContent!==tx)el.textContent=tx}catch(e){}};setInterval(window.__opTick,900)}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg)||(e.target&&e.target.isContentEditable))return;
  if(document.body.dataset.gt!=='play'||tab!=='play')return;const k=e.key.toLowerCase();
  if(k=='f'){$('flipb').click()}else if(k=='h'){const b=$('hintBtn');b&&b.click()}else if(k=='z'){$('undo').click()}else if(k=='m'){const c=$('snd');c.checked=!c.checked;try{window.SX&&SX.toast&&SX.toast(c.checked?'Sound on':'Sound off')}catch(x){}}
@@ -1844,14 +1903,16 @@ const fmt=ms=>{ms=Math.max(0,ms);if(ms<20000){const t=Math.floor(ms/100);return 
  const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function drawClocks(){const bottom=flip?'b':'w',top=bottom=='w'?'b':'w',c=game.clk;
  for(const[id,col]of[['topbar',top],['botbar',bottom]]){const e=$(id).querySelector('.clk');e.hidden=!c;if(!c)continue;
-  e.textContent=fmt(c[col]);e.classList.toggle('on',!game.over&&game.s.turn==col);e.classList.toggle('low',c[col]<=10000)}}
+  const tx=fmt(c[col]);if(e._t!==tx){e._t=tx;e.textContent=tx}const on=!game.over&&game.s.turn==col,lw=c[col]<=10000;if(e._on!==on){e._on=on;e.classList.toggle('on',on)}if(e._lw!==lw){e._lw=lw;e.classList.toggle('low',lw)}}}
 function canMate(s,col){const ps=s.b.filter(p=>p&&p[0]==col&&p[1]!='K').map(p=>p[1]);return!(ps.length==0||(ps.length==1&&'NB'.includes(ps[0])))}
 function flag(side){const w=side=='w'?'b':'w';pre=[];
  game.over=canMate(game.s,w)?{w,t:(w=='w'?'White':'Black')+' wins',s:'on time'}:{w:null,t:'Draw',s:'(timeout vs insufficient material)'};
  render();setTimeout(endFx,150);for(const c of['w','b'])if(isBot(c))sayK(c,!game.over.w?'draw':game.over.w==c?'timewin':'timelose')}
+let clkN=0;
 setInterval(()=>{const g=game;if(!g||!g.clk||g.over||g.paused)return;const c=g.clk,now=performance.now();
- if(!c.run||g.busy||(tab!='play'&&tab!='analysis')){c.t=now;drawClocks();return}
- const d=now-c.t;c.t=now;c[g.s.turn]-=d;if(c[g.s.turn]<=0){c[g.s.turn]=0;flag(g.s.turn);return}drawClocks()},100);
+ if(!c.run||g.busy||(tab!='play'&&tab!='analysis')){c.t=now;if(!(clkN++%5))drawClocks();return}
+ const d=now-c.t;c.t=now;c[g.s.turn]-=d;if(c[g.s.turn]<=0){c[g.s.turn]=0;flag(g.s.turn);return}
+ const low=Math.min(c.w,c.b)<=10000,st=PERF.clk=='s'?10:PERF.clk=='n'?(low?2:3):1;if(!(clkN++%st))drawClocks()},100);
 /* ---------- bot chat ---------- */
 let moods={w:null,b:null},sayT={w:0,b:0},sayI={w:0,b:0},mT={w:0,b:0},idleT=0;
 const barOf=c=>c==(flip?'b':'w')?$('botbar'):$('topbar');
@@ -1889,6 +1950,7 @@ function syncPieces(arr){const L=$('pcs');L.innerHTML='';els.fill(null);
 function setFlip(v){if(v===flip)return;flip=v;hideAllSay();buildSquares();els.forEach((el,i)=>el&&put(el,i,450));redrawFx();if(game)render()}
 const quietBot=()=>{const e=document.getElementById('quietBot');return !!(e&&e.checked)};
 function animMove(m,col,dur,isCap){
+ if(PERF.mv==='off')dur=0;else if(PERF.mv==='fast')dur=dur*.5;
  if(m.d){const e=document.createElement('div');e.className='pe land';e.dataset.c=col;e.innerHTML=ph(col+m.d);put(e,m.t,0);$('pcs').appendChild(e);els[m.t]=e;setTimeout(()=>e.classList.remove('land'),400);sfx('mv');return}
  const el=els[m.f];if(!el){syncPieces(apply(game.s,m).b);return}
  const capSq=m.ep?(m.f>>3)*8+(m.t&7):m.t,cel=capSq!==m.f?els[capSq]:null;
@@ -2161,11 +2223,11 @@ function cdRescue(g,side){if(g!==game||g.over||g.s.turn!==side){render();return}
  if(a&&cdPlay(a))return;
  checkEnd();if(!g.over&&g.s.turn===side&&!legal(g.s).length&&!inCheck(g.s,side))g.over={w:null,t:'Draw',s:'by stalemate'};
  render();if(g.over){pre=[];refreshPre();setTimeout(endFx,320)}else maybeBot()}
-function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side),seq=cdSeq(s);
+async function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side),seq=cdSeq(s);
  const mv=m=>({cdMove:1,m});
- const pickMove=(st,lv)=>{TCAP=800;let m=null;try{m=botMove(st,lv)}catch(e){}TCAP=1e9;if(!m){const l=legal(st);m=l.length?pick(l):null}return m};
+ const pickMove=async(st,lv)=>{let m=null;try{m=await botMoveA(st,lv,PERF.bot=='fast'?400:800)}catch(e){}if(!m){const l=legal(st);m=l.length?pick(l):null}return m};
  const hasMoves=legal(s).length>0;let best=null,v0=-1e9,m0=null;
- if(hasMoves){m0=pickMove(s,3);v0=lastScore;best={m:m0,v:v0}}
+ if(hasMoves){m0=await pickMove(s,3);v0=lastScore;best={m:m0,v:v0}}
  if(inChk||seq)return m0;
  const T0=Date.now(),H=cd.h[side],val=(r,d)=>{dl=Date.now()+220;try{const v=nega(r,d||2,-1e9,1e9);return r.turn===side?v:-v}catch(e){return null}};
  const dval=r=>val(r,(r.cd.dbl||r.cd.fc)?3:2);
@@ -2179,7 +2241,7 @@ function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side)
  const pool=sc.slice(0,5),rest=sc.slice(5).sort(()=>Math.random()-.5).slice(0,3);
  /* spawner: the piece is random, so judge the square by the average */
  const cand=[];
- for(const x of pool.concat(rest)){if(Date.now()-T0>1300)break;const a=x.a;let v=dval(a._r);if(v==null)continue;
+ for(const x of pool.concat(rest)){if(Date.now()-T0>(PERF.bot=='fast'?700:1300))break;await yui();const a=x.a;let v=dval(a._r);if(v==null)continue;
   if(a.c=='trash'){const full=H.length>=3,deadX=a.x&&dead.has(a.x);v+=(full?55:0)+(deadX?55:0)-(a.x&&!deadX?20:0)}
   cand.push({a,v:v+(Math.random()-.5)*10})}
  /* drawing: costs the turn, so it only wins in quiet positions with room in the hand */
@@ -2438,7 +2500,7 @@ function coachDetail(r){let h='';try{const cl=CLB[r.missedMate&&r.cls=='mistake'
  h+='</div>'}catch(e){h=''}return h}
 function coachOppDetail(prev,m,t){try{const n=Math.ceil(game.hist.length/2);let h='<div class="cd opp"><div class="cd-h"><b>'+n+(prev.turn=='w'?'. ':'... ')+sanC(prev,m)+'</b><span class="cd-b">Opponent</span></div><ul>'+moveWhat(prev,m,game.hist.length).map(w=>'<li>'+w+'</li>').join('')+'</ul>';if(t)h+='<p class="cd-v">'+t+'</p>';return h+'</div>'}catch(e){return''}}
 function coSync(){const on=coachOn(),b=document.body;b.classList.toggle('cosess',on||/^#\/coach/.test(location.hash));const t=document.getElementById('tabCoach');if(t){t.hidden=!on;if(tab=='coach')delete t.dataset.new}if(!on&&tab=='coach')showTab('play');else if(on&&(tab=='setup'||tab=='pieces'))showTab('play')}
-setInterval(()=>{try{coSync()}catch(e){}},500);
+setInterval(()=>{try{coSync()}catch(e){}},1000);
 function coachSide(){return game.human=='w'?'b':'w'}
 function csay(text,hold){if(!game||!game.coach)return;const L=String(text).length,px=L<=45?17:L<=90?15:L<=150?14:13;document.querySelectorAll('.bar .say').forEach(e=>e.style.setProperty('--csz',px+'px'));document.body.classList.toggle('cslong',L>90);say(coachSide(),text,true);CO.holdUntil=hold?Date.now()+Math.min(5000,1300+text.length*38):0}
 function cthink(){const c=coachSide(),b=barOf(c).querySelector('.say');clearTimeout(sayT[c]);clearInterval(sayI[c]);b.classList.add('on','dots');b.classList.remove('cs');b.innerHTML='<i></i><i></i><i></i>'}
@@ -2611,6 +2673,7 @@ function evilRook(s,side){
  return best}
 const EV_BEAM='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAICAYAAAC/K3xHAAAAOUlEQVR4XmP8zzC0AQsDA0PWUPYC439uhr1D2wOdiZ+HsgeYhrLjQWDIJyEWhq8Ma4dyLDAO9WIUAGGfCoRpadYAAAAAAElFTkSuQmCC',EV_FLARE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACf0lEQVR4XsWWTWtTQRiFz62Jja1JShEh4EJB0IVbN/7/Xf+CYimFQheijY1Jb9OR5505t3OvtRSkODDcMB/nvOf9mjR6wEhSozzrkRqxdf8YXupGuflE0kiK705FwvaNpK2ka75/A7pzPWWwp5LG1TQJw+Ct1M2rJq/3Btb1dWeLd8uclC9krENsAiy/krSRtEZlkjZNVtSNHkEBB/SZpL0yTYIaVDBwDdYb3HtNktY1SUdQ3ILlgD8vc7+QsGYVDFv/S9JqoC4l6cbuCoISUAAgwHIIZpKmZbKGEhsEAW4BnHtW5thsi5LuAgeQCQhgWA74gaR5/J5qT/txRrpUq2WALwdug7gO/NYW8eUyCkwCwVw7OtQbzbXQVLPYly600ZmW+qpxyRtiUgccdWBuR6WIrMBucpCnAf5OL/R6fKDDBeqkb2crzdpM9iUstrvssgg62LBQC6Sfi4pNiCbhFiwH/P3Hl3r1FndJp59/SEfSRbvRuVZahmrXTa8w7SKT1ESj8DluwXLAP3xadAl+fvpTs5PdOLMM0Bq4q3oXzqMNK3BvqfvLdWQLAcXn4ZYy+M0ae5zJdRE9qbQRcCL7IRg2Li6QEetIRbIlAnqkcIuDfNx+j72crgSZOyYzURrRctNt6TvVXKE5FSM12034vJ+mqKIWIOEOrcNEdNhUV2bdW24rFLGkItlyd6HVJCiBxEq6GLh5cQCLnRFubLhrUrLFvci5jwLmZVHCOgRgZgJyNGVp1ELd912hVlQr5rxdCTjx4Vy4yQ9N103pfvTz6tXCOWQGa1y8r12z38Whfnh67wF9nC5YMqt220MeHAz548F59Cfz/zz6w/Evf1t+AyL+JLgYFMmpAAAAAElFTkSuQmCC';
 function evBeams(side,sq){
+ if(!PERF.fx)return;
  /* like the meme: two thin red lines from the eyes, a red glint on the piece, gone in a split second */
  const av=barOf(side).querySelector('.av').getBoundingClientRect(),q=sqEls[sq].getBoundingClientRect();
  const ey=av.top+av.height*.37,tx=q.left+q.width/2,ty=q.top+q.height*.36;
@@ -2666,7 +2729,7 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   if(!said){if(chance(.22))sayK(side,'think');else if(!EV)dots(side);mood(side,'🤔',0)}
   await animIdle();if(said)await evSl(EV?450:0);await animIdle();if(g!==game||g.over){thinking=false;render();if(g!==game)maybeBot();return}
   await sfReady(1200);/* never wait on the engine download for long: fall back to the built-in bot */
-  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):(g.card&&g.persona&&g.persona[side]&&g.persona[side].id=='card')?cardPick(g,side):await Promise.race([think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),new Promise(r=>setTimeout(()=>r('TO'),14000))]);if(m==='TO'){/* watchdog: never think for more than ~14s */TCAP=500;try{m=botMove(g.s,2)}catch(e){m=null}TCAP=1e9;if(!m){const l=legal(g.s);m=l.length?pick(l):null}}const score=lastScore;
+  const st0=g.sc[side];let m=(g.persona&&g.persona[side]&&g.persona[side].id=='dice'&&g.v=='std'&&!g.fog)?dicePick(g.s):(g.persona&&g.persona[side]&&g.persona[side].id=='casino'&&g.v=='std'&&!g.fog)?casinoPick(g,side):(g.card&&g.persona&&g.persona[side]&&g.persona[side].id=='card')?await cardPick(g,side):await Promise.race([think(g.fog?botBoard(g,side):g.s,g.elo[side],clock),new Promise(r=>setTimeout(()=>r('TO'),14000))]);if(m==='TO'){/* watchdog: never think for more than ~14s */TCAP=500;try{m=botMove(g.s,2)}catch(e){m=null}TCAP=1e9;if(!m){const l=legal(g.s);m=l.length?pick(l):null}}const score=lastScore;
   let gptHal=null,gptSay=null;if(g.persona&&g.persona[side]&&g.persona[side].id=='gpt'&&g.v=='std'&&!g.fog&&!g.coach){const h=gptPlan(g,side,m);if(h){m=h.m;gptHal=h}if(m&&chance(.92))gptSay=gptTalk(g.s,m,side)}
   let rookSac=false;if(EV&&g.v=='std'&&m){const rs=evilRook(g.s,side);if(rs&&await evBrilliant(g,side,m,rs)&&g===game&&!g.over){m=rs;rookSac=true}}
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
@@ -3392,7 +3455,7 @@ function redrawFx(){$('fx').innerHTML=fxList.map(f=>fxHTML(f,true)).join('')}
 function analysisFx(){const n=game.hist.length,vk=view==null?n:view;if(game.over&&!game.over.x&&vk==n&&n>0&&tab=='analysis'){endFx(1);return}if(!an||vk<1||an.cls.length!=n)return;const c=an.cls[vk-1];
  if(c=='brilliant'||c=='great'){const mv=game.hist[vk-1].mv;playFx([{i:mv.t,c:CLS[c][1],icon:CLS[c][0],label:CLS[c][2]}])}}
 function enterAnim(){els.forEach((el,i)=>{if(!el)return;const[x,y]=pos(i);el.classList.add('enter');el.style.setProperty('--ed',(y*45+x*18)+'ms');setTimeout(()=>{el.style.animation='none';el.classList.remove('enter')},1500)})}
-function confetti(){const cv=$('confetti');cv.hidden=false;const W=cv.width=innerWidth,H=cv.height=innerHeight,g=cv.getContext('2d'),P=[],cols=['#81b64c','#f7c631','#ffffff','#fa412d','#26c2e8','#a97be0','#ff9ad5'];
+function confetti(){if(!PERF.fx)return;const cv=$('confetti');cv.hidden=false;const W=cv.width=innerWidth,H=cv.height=innerHeight,g=cv.getContext('2d'),P=[],cols=['#81b64c','#f7c631','#ffffff','#fa412d','#26c2e8','#a97be0','#ff9ad5'];
  const add=(x,y,vx,vy)=>P.push({x,y,vx,vy,w:6+Math.random()*7,h:9+Math.random()*9,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:cols[Math.random()*cols.length|0],t:0,life:200+Math.random()*130,sw:Math.random()*6.28});
  for(let i=0;i<120;i++){const a=-Math.PI/2+.25+(Math.random()-.5)*.9,sp=15+Math.random()*14;add(0,H,Math.abs(Math.cos(a))*sp+2,-Math.abs(Math.sin(a))*sp)}
  for(let i=0;i<120;i++){const a=-Math.PI/2-.25+(Math.random()-.5)*.9,sp=15+Math.random()*14;add(W,H,-Math.abs(Math.cos(a))*sp-2,-Math.abs(Math.sin(a))*sp)}
@@ -4186,7 +4249,7 @@ const hA=(h,al)=>{const x=hx(h);return al>=1?h:'rgba('+x.join(',')+','+al+')'};
 function applyColours(o){
  o=o||LOOK;const r=document.documentElement.style,sp=(k,v)=>{if(v)r.setProperty(k,v);else r.removeProperty(k)},img=!!(LOOK.bgimg||LOOK.bgvid),a=o.acc;
  sp('--green',a);sp('--sxg',a);sp('--sxg2',a&&hmix(a,'#000000',.3));sp('--acc3',a&&hmix(a,'#ffffff',.25));sp('--hd1',a&&hmix(a,'#ffffff',.06));sp('--hd2',a&&hmix(a,'#000000',.1));sp('--hd3',a&&hmix(a,'#000000',.4));sp('--acc4',a&&hmix(a,'#000000',.12));sp('--glowc',a&&hmix(a,'#000000',.38));sp('--accbg',a&&hmix(a,'#000000',.6));sp('--accrgb',a&&(()=>{const h=hmix(a,'#000000',0).replace('#','');return parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)})());
- const phone=matchMedia('(hover:none) and (pointer:coarse),(max-width:600px)').matches,blOn=!phone&&(LOOK.blur==null?24:+LOOK.blur)>0;
+ const phone=matchMedia('(hover:none) and (pointer:coarse),(max-width:600px)').matches,blOn=!phone&&!pfNb&&(LOOK.blur==null?24:+LOOK.blur)>0;
  const bx=o.box||'#262421',bAl=o.boxA==null?1:+o.boxA,tAl=o.btnA==null?1:+o.btnA,ba=(img?(blOn?.38:.72):1)*bAl;sp('--boxs',o.box);sp('--panel',(o.box||img||bAl<1)?hA(bx,ba):'');
  if(o.box||img||bAl<1){sp('--boxc',hA(bx,ba));sp('--box2c',hA(hmix(bx,'#000000',.18),ba));sp('--box3c',hA(hmix(bx,'#ffffff',.07),ba))}else{sp('--boxc','');sp('--box2c','');sp('--box3c','')}
  const bt=o.btn||'#3d3a37',bb=(img?(blOn?.34:.55):1)*tAl;
@@ -4198,7 +4261,7 @@ function applyColours(o){
 try{matchMedia('(hover:none) and (pointer:coarse),(max-width:600px)').addEventListener('change',()=>applyColours())}catch(e){}
 /* every see-through panel gets the frosted blur, whatever it is: new elements are checked as they appear and any with a translucent background (not a solid colour) are tagged .sx-gl */
 const GL={q:new Set(),t:0,re:/rgba?\(([^)]+)\)/};
-function glScan(root){const H=document.documentElement;if(!H.classList.contains('bgimg')||!root||root.nodeType!==1)return;
+function glScan(root){const H=document.documentElement;if(pfNb||!H.classList.contains('bgimg')||!root||root.nodeType!==1)return;
  const list=[root];root.querySelectorAll('*').forEach(e=>list.push(e));
  for(const e of list){if(e.classList.contains('sx-gl')||e.id==='sxBgV'||e.id==='sxBgL'||e.id==='sxLoad'||e.closest('#board,#pcs,#dragp,.pbox,#promo')||e.querySelector('#playfoot,#t-play,#msdDock'))continue;
   const c=getComputedStyle(e);if(c.display==='none')continue;const m=GL.re.exec(c.backgroundColor);if(!m)continue;const p=m[1].split(','),al=p.length>3?parseFloat(p[3]):1;
@@ -4209,7 +4272,7 @@ function glScan(root){const H=document.documentElement;if(!H.classList.contains(
    if(['TopLeft','TopRight','BottomLeft','BottomRight'].every(k=>parseFloat(c['border'+k+'Radius'])<2)&&parseFloat(c.borderTopWidth)+parseFloat(c.borderBottomWidth)+parseFloat(c.borderLeftWidth)+parseFloat(c.borderRightWidth)<1)e.classList.add('sx-gs')}}}
 function glQueue(n){if(n)GL.q.add(n);if(GL.t)return;GL.t=setTimeout(()=>{GL.t=0;const a=[...GL.q];GL.q.clear();a.forEach(n=>{if(n.isConnected)glScan(n)})},120)}
 function glAll(){if(!document.documentElement.classList.contains('bgimg'))document.querySelectorAll('.sx-gl').forEach(e=>e.classList.remove('sx-gl'));glQueue(document.body)}
-try{new MutationObserver(ms=>{if(!document.documentElement.classList.contains('bgimg'))return;for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)glQueue(n)});if(m.type==='attributes'&&m.target.nodeType===1)glQueue(m.target)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});window.addEventListener('sxlook',glAll);window.addEventListener('hashchange',()=>setTimeout(()=>glQueue(document.body),350))}catch(e){}
+try{new MutationObserver(ms=>{if(pfNb||!document.documentElement.classList.contains('bgimg'))return;for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)glQueue(n)});if(m.type==='attributes'&&m.target.nodeType===1)glQueue(m.target)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});window.addEventListener('sxlook',glAll);window.addEventListener('hashchange',()=>setTimeout(()=>glQueue(document.body),350))}catch(e){}
 function applyBoard(){const th=lookDefault(),r=document.documentElement.style;r.setProperty('--light',LOOK.light||th[0]);r.setProperty('--dark',LOOK.dark||th[1]);
  r.setProperty('--bimg',LOOK.bimg?'url("'+LOOK.bimg+'")':'none');document.documentElement.classList.toggle('bimg',!!LOOK.bimg)}
 /* animated video background: the file lives in IndexedDB (too big for localStorage) */
@@ -4778,6 +4841,35 @@ function lkPanel(sel,mode){
   $('#lkRB').onclick=()=>{LOOK.light=LOOK.dark=LOOK.bimg='';lkCommit();lkPanel(null,'board')};
  }else box.innerHTML='';
 }
+/* ---- Settings: Performance ---- */
+function pfGpu(){try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(!g)return'none';const e=g.getExtension('WEBGL_debug_renderer_info'),r=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';return /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(r)?'soft':'ok'}catch(e){return'?'}}
+function pfMount(){const wrap=$('#pg-settings').firstChild;if(!wrap||document.getElementById('pfCard'))return;
+ const sel=(k,label,hint,opts)=>'<div class="sx-set-row pf-row"><span>'+label+(hint?'<small>'+hint+'</small>':'')+'</span><select class="sx-sel" data-pf="'+k+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(PERF[k])===String(o[0])?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+ const tog=(k,label,hint)=>'<div class="sx-set-row pf-row"><span>'+label+(hint?'<small>'+hint+'</small>':'')+'</span><input type="checkbox" class="sx-tog" data-pft="'+k+'"'+(PERF[k]?' checked':'')+'></div>';
+ const card=document.createElement('div');card.className='sx-card lk-card';card.id='pfCard';card.style.marginTop='14px';
+ const soft=pfGpu()==='soft';
+ card.innerHTML='<h3 class="lk-h">⚡ Performance</h3>'
+  +(soft?'<div class="pf-warn">Your browser looks like it is drawing everything with the CPU (no hardware acceleration). That alone can make any website laggy. Turn on hardware acceleration in your browser settings, then restart it.</div>':'')
+  +'<div class="lk-hint" style="text-align:left;margin:0 0 8px">If the site feels slow, pick a preset. You can still change every option below.</div>'
+  +'<div class="pf-pre"><button type="button" class="lk-btn" data-pfp="balanced">Balanced</button><button type="button" class="lk-btn" data-pfp="fast">Fast</button><button type="button" class="lk-btn" data-pfp="fastest">Fastest (no effects)</button></div>'
+  +tog('auto','Detect a slow device automatically','If a game runs below about 30 frames per second the Fast preset is switched on once.')
+  +sel('blur','Blur behind panels','Live blur is the most expensive effect when you have a background picture.',[['game','Only outside games (recommended)'],['on','Always'],['off','Never']])
+  +sel('bgi','Background picture or video','Hiding it during games saves a lot of work.',[['on','Always show'],['menu','Hide during games'],['never','Never show']])
+  +sel('blobs','Floating coloured glow in the background','',[['menu','Only outside games (recommended)'],['on','Always'],['off','Never']])
+  +sel('shadow','Shadows and glows','Piece shadows, text shadows and box shadows.',[['n','Normal'],['low','Reduced (pieces and text)'],['off','Off']])
+  +sel('anim','Interface animations','',[['n','Normal'],['low','Play once, no loops'],['off','Off']])
+  +sel('mv','Piece move animation','',[['n','Normal'],['fast','Fast'],['off','Instant']])
+  +tog('pulse','Pulsing glow around the board and panel','Off by default: it repaints the board every frame.')
+  +tog('fx','Special effects','Confetti, Evil Levy lasers and other overlays.')
+  +sel('clk','Clock refresh','How often the clock text is redrawn (time itself is always exact).',[['s','Battery saver (once a second)'],['n','Normal'],['f','Smooth (10 times a second)']])
+  +sel('bot','Built-in bot thinking time','Shorter limits keep weaker computers responsive.',[['n','Normal'],['fast','Fast (shorter searches)']])
+  +tog('open','Show opening names','')
+  +tog('fps','Show a frame-rate counter','Small number in the corner so you can see the effect of each option.')
+  +'<div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="pfRst">Reset performance settings</button></div>';
+ const lang=wrap.children[1];wrap.insertBefore(card,lang?lang.nextSibling:null);
+ card.addEventListener('change',e=>{const t=e.target,k=t.dataset.pf,kt=t.dataset.pft;if(k){PERF[k]=t.value;PERF.autoDone=1}else if(kt){PERF[kt]=t.checked?1:0;if(kt!=='auto')PERF.autoDone=1}else return;perfSave();perfApply()});
+ card.addEventListener('click',e=>{const b=e.target.closest('[data-pfp]');if(b){perfPreset(b.dataset.pfp);PERF.autoDone=1;perfSave();pfMountRe();return}if(e.target.id==='pfRst'){perfPreset('balanced');PERF.auto=1;PERF.autoDone=0;PERF.fps=0;perfSave();perfApply();pfMountRe()}});
+ function pfMountRe(){card.remove();pfMount()}}
 R.settings=()=>{
  const cells=LK_START.map((p,i)=>'<div class="ob-s '+((((i>>3)+(i&7))%2)?'d':'l')+'" data-i="'+i+'">'+(p?'<i class="ob-p '+p+'"></i>':'')+'</div>').join('');
  const hasPic=!!LOOK.bgimg,hasVid=!!LOOK.bgvid,hasBg=!!(LOOK.bg||hasPic||hasVid),blV=LOOK.blur==null?24:LOOK.blur;
@@ -4811,6 +4903,7 @@ R.settings=()=>{
     +'\nThe node counts and the "id name" line come straight from the engine, so they cannot come from the built-in one. Play a bot or run an analysis (standard chess), then watch the search counter go up.';return true};
   paint();const iv=setInterval(()=>{if(!paint())clearInterval(iv)},700);
   document.getElementById('sfDbgGo').onclick=async e=>{e.target.disabled=true;await (window.SFTest&&window.SFTest());e.target.disabled=false;paint()}}
+ try{pfMount()}catch(e){console.error(e)}
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
   $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
@@ -6111,10 +6204,9 @@ function tick(){
  const top=$('#ogTop'),bot=$('#ogBot');if(!top)return;
  for(const e of[top,bot]){
   const c=e.dataset.c,ms=remaining(c),clk=$('.og-clk',e);
-  clk.textContent=d.status==='pending'?fmt(d.base*1000):fmt(ms);
-  const run=d.status==='active'&&d.n>=2&&turnOf(d)===c;
-  clk.classList.toggle('run',run);clk.classList.toggle('low',d.status==='active'&&ms<20000&&d.n>=2);
-  e.classList.toggle('turn',d.status==='active'&&turnOf(d)===c);
+  const tx=d.status==='pending'?fmt(d.base*1000):fmt(ms);if(clk._t!==tx){clk._t=tx;clk.textContent=tx}
+  const run=d.status==='active'&&d.n>=2&&turnOf(d)===c,lw=d.status==='active'&&ms<20000&&d.n>=2,tn=d.status==='active'&&turnOf(d)===c;
+  if(clk._r!==run){clk._r=run;clk.classList.toggle('run',run)}if(clk._l!==lw){clk._l=lw;clk.classList.toggle('low',lw)}if(e._tn!==tn){e._tn=tn;e.classList.toggle('turn',tn)}
  }
  if(d.status==='active'&&d.n>=2&&turnOf(d)===G.my){const ms0=remaining(G.my),sec=Math.ceil(ms0/1000);if(ms0>0&&ms0<10000&&G.lastTick!==sec){G.lastTick=sec;snd('tick')}}
  if(d.status==='active'&&d.n>=2&&!G.busy&&!G.flagging){
@@ -7385,7 +7477,7 @@ document.addEventListener('pointerup',()=>{
 ['resize','orientationchange','hashchange'].forEach(e=>window.addEventListener(e,fit));
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));
-setInterval(fit,300);fit();
+let fitK='',fitN=0;setInterval(()=>{const k=innerWidth+'x'+innerHeight+'|'+(window.visualViewport?visualViewport.height:0)+'|'+location.hash+'|'+document.body.className;if(k===fitK&&++fitN%6)return;fitK=k;fit()},300);fit();
 })();
 </script>
 
