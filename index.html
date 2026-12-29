@@ -1656,7 +1656,7 @@ function botMove(s,lv){let ms=legal(s);lastScore=evalS(s);if(!ms.length)return n
   let bs=-1e9;for(const[v,m]of sc){const w=v+(Math.random()-.5)*2*noise;if(w>bs){bs=w;best=m}}
   if(sc[0][0]>=1e6)break}
  return best}
-function assess(last,g){const s=last.s,m=last.mv,H=g.hist,n=H.length;let r={};dl=Date.now()+((g.persona&&((g.persona.w&&g.persona.w.id=='evil')||(g.persona.b&&g.persona.b.id=='evil')))?450:110);
+function assess(last,g){const s=last.s,m=last.mv,H=g.hist,n=H.length;let r={};dl=Date.now()+((g.persona&&((g.persona.w&&g.persona.w.id=='evil')||(g.persona.b&&g.persona.b.id=='evil')))?2500:110);
  try{const ms=legal(s);if(ms.length>1){order(ms,s);const sc=[];let pl=null;
   for(const x of ms){const v=-nega(apply(s,x),1,-1e9,1e9);sc.push(v);if(x.f==m.f&&x.t==m.t&&x.pr==m.pr)pl=v}
   if(pl!=null){const so=sc.slice().sort((a,b)=>b-a),loss=so[0]-pl;r.loss=loss;r.cls=loss>=220?'blunder':loss>=60?'pointless':(loss==0&&so[0]-so[1]>=150?'good':'')}}}catch(e){}
@@ -2694,7 +2694,6 @@ function evilRook(s,side){
  return best}
 const EV_BEAM='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAICAYAAAC/K3xHAAAAOUlEQVR4XmP8zzC0AQsDA0PWUPYC439uhr1D2wOdiZ+HsgeYhrLjQWDIJyEWhq8Ma4dyLDAO9WIUAGGfCoRpadYAAAAAAElFTkSuQmCC',EV_FLARE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACf0lEQVR4XsWWTWtTQRiFz62Jja1JShEh4EJB0IVbN/7/Xf+CYimFQheijY1Jb9OR5505t3OvtRSkODDcMB/nvOf9mjR6wEhSozzrkRqxdf8YXupGuflE0kiK705FwvaNpK2ka75/A7pzPWWwp5LG1TQJw+Ct1M2rJq/3Btb1dWeLd8uclC9krENsAiy/krSRtEZlkjZNVtSNHkEBB/SZpL0yTYIaVDBwDdYb3HtNktY1SUdQ3ILlgD8vc7+QsGYVDFv/S9JqoC4l6cbuCoISUAAgwHIIZpKmZbKGEhsEAW4BnHtW5thsi5LuAgeQCQhgWA74gaR5/J5qT/txRrpUq2WALwdug7gO/NYW8eUyCkwCwVw7OtQbzbXQVLPYly600ZmW+qpxyRtiUgccdWBuR6WIrMBucpCnAf5OL/R6fKDDBeqkb2crzdpM9iUstrvssgg62LBQC6Sfi4pNiCbhFiwH/P3Hl3r1FndJp59/SEfSRbvRuVZahmrXTa8w7SKT1ESj8DluwXLAP3xadAl+fvpTs5PdOLMM0Bq4q3oXzqMNK3BvqfvLdWQLAcXn4ZYy+M0ae5zJdRE9qbQRcCL7IRg2Li6QEetIRbIlAnqkcIuDfNx+j72crgSZOyYzURrRctNt6TvVXKE5FSM12034vJ+mqKIWIOEOrcNEdNhUV2bdW24rFLGkItlyd6HVJCiBxEq6GLh5cQCLnRFubLhrUrLFvci5jwLmZVHCOgRgZgJyNGVp1ELd912hVlQr5rxdCTjx4Vy4yQ9N103pfvTz6tXCOWQGa1y8r12z38Whfnh67wF9nC5YMqt220MeHAz548F59Cfz/zz6w/Evf1t+AyL+JLgYFMmpAAAAAElFTkSuQmCC';
 function evBeams(side,sq){
- if(!PERF.fx)return;
  /* like the meme: two thin red lines from the eyes, a red glint on the piece, gone in a split second */
  const av=barOf(side).querySelector('.av').getBoundingClientRect(),q=sqEls[sq].getBoundingClientRect();
  const ey=av.top+av.height*.37,tx=q.left+q.width/2,ty=q.top+q.height*.36;
@@ -2720,7 +2719,7 @@ async function evilReact(g,side,last,r){
    if(inCheck(st,opp)){sayK(side,'zapfail');evDelayAt=0;return true}
    sayK(side,'insane');evDelayAt=0;/* he says his line first, then waits a random 0-2 s before the lasers */
    await evSl(Math.round(Math.random()*2000));if(!alive())return true;
-   evBeams(side,sq);evSnd('laser');await evSl(110);evZapPiece(sq);await evSl(700);if(!alive()){evRage(side,false);return true}
+   try{evBeams(side,sq)}catch(x){}try{evSnd('laser')}catch(x){}await evSl(110);evZapPiece(sq);await evSl(700);if(!alive()){evRage(side,false);return true}
    g.s=st;last.zap=sq;g.zaps=(g.zaps||0)+1;checkEnd();syncPieces(g.s.b);render();
    await evSl(900);return true}}
  if(loss>=100){sayK(side,'pointless');return true}
