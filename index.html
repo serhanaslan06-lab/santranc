@@ -1637,7 +1637,7 @@ function nega(s,d,a,b){if(Date.now()>dl)throw 0;if(s.ck&&(s.ck.w>=3||s.ck.b>=3))
 const eloLv=e=>e<400?1:e<700?2:e<1100?2:e<1600?3:e<2200?4:5;
 const yui=()=>new Promise(r=>setTimeout(r,0));
 /* same search as botMove, but it hands the page back to the browser between root moves so nothing freezes while the bot thinks */
-async function botMoveA(s,lv,cap){let ms=legal(s);if(s.cd&&window.__cdNoHit){const f=ms.filter(m=>!cdHit(s,m));if(f.length)ms=f}lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
+async function botMoveA(s,lv,cap){let ms=legal(s);if(s.cd&&window.__cdNoHit){const f=ms.filter(m=>!cdBad(s,m));if(f.length)ms=f}lastScore=evalS(s);if(!ms.length)return null;if(lv==1)return ms[Math.random()*ms.length|0];
  const maxD=Math.min([0,0,1,2,3,6][lv],VAR=='zh'?3:9),T=Math.min(cap==null?TCAP:cap,[0,0,500,1500,2500,3500][lv]),noise=[0,0,90,30,8,0][lv];
  let ydt=0,lastY=Date.now();const myDl=()=>t0+T+ydt;const t0=Date.now();order(ms,s);let best=ms[0],fin=null;
  for(let d=1;d<=maxD;d++){let sc=[],ok=true;try{for(const m of ms){dl=myDl();const ch=apply(s,m),rm=legal(ch);let v;
@@ -2047,11 +2047,11 @@ function doMoveRaw(m,instant,ms){const s=game.s,mover=s.turn;
   else if(P.failed||P.left<=0){if(!P.failed)pzRate(false);P.failed=true;e.className='pzm bad';e.textContent='Not checkmate in '+P.n+' - Black defends...';
    setTimeout(()=>{if(g!==game||g.over)return;pzEngineReply(g).then(()=>{if(g===game&&!g.over){e.className='pzm bad';e.textContent='Not mate in '+P.n+' \u2013 Black escaped. Retry, take back, or try the next puzzle.';g.over={w:'b',t:'Puzzle failed',s:'mate in '+P.n+' not found',puz:1};g.legal=[];pre=[];sel=null;render();setTimeout(endFx,250)}})},650)}
   else{e.className='pzm';e.textContent='Black replies...';setTimeout(()=>{if(g===game)pzReply()},900)}}
- let sn=san(s,m);const hitA=game.card?cdHit(s,m):null;if(hitA)sn+=' (armor)';const cap=hitA?null:(s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null));
+ let sn=san(s,m);const hitA=game.card?cdHit(s,m):null;if(hitA)sn+=' (armor)';const own=!!(m.own&&s.b[m.t]),cap=hitA||own?null:(s.b[m.t]?s.b[m.t].slice(1):(m.ep?'P':null));
  if(m.hal=='own'&&s.b[m.t]){game.gpt=game.gpt||{gh:[]};game.gpt.gh.push({pc:s.b[m.t][1],at:game.hist.length+1,due:game.hist.length+3+Math.floor(Math.random()*6)})}
  clearTimeout(idleT);marks=[];clearFx();liveCls=[];liveLast=null;const c=game.clk,now=performance.now();
  if(c){if(c.run){c[mover]-=now-c.t;if(c[mover]<=0){c[mover]=0;flag(mover);return}}if(game.hist.some(e=>e.col==mover))c[mover]+=c.inc}
- if(!hitA)animMove(m,mover,instant?0:(ms||(isBot(mover)?560:230)),!!cap);
+ if(!hitA)animMove(m,mover,instant?0:(ms||(isBot(mover)?560:230)),!!cap||own);
  const ns=apply(s,m);game.hist.push({s,mv:m,san:sn,cap,col:mover,end:ns.turn!==mover});game.s=ns;game.last=[m.d?m.t:m.f,m.t];if(hitA){syncPieces(ns.b);cdFxSq([m.t]);cdToast('Armor! The capturing piece is lost')}dropSel=null;if(!(isBot(mover)&&sel!=null&&sel!==m.f&&sel!==m.t&&s.b[sel]&&s.b[sel]===ns.b[sel]&&s.b[sel][0]!==mover))sel=null;checkEnd();
  if(c&&game.hist.length>=2){c.run=true;c.t=now}
  const e=game.hist[game.hist.length-1];if(game.over&&game.over.s=='by checkmate')e.san+='#';else if(inCheck(ns,ns.turn))e.san+='+';
@@ -2096,9 +2096,9 @@ function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.tu
  return pick(pool)}
 /* ---------- CARD bot: both players draw cards that bend the rules ---------- */
 const CARD={id:'card',name:'Card',e:1500,chat:false,img:'card.svg',tag:'Draws cards that bend the rules',nocoach:true,L:{}};
-const CD_ALL=['mirror','portal','skip','lock','armor','double','idouble','steal','spawner','undo','trash'];
+const CD_ALL=['vuln','portal','skip','lock','armor','double','idouble','steal','spawner','undo','trash'];
 const CD_INFO={
- mirror:{n:'Mirror',d:'Flips the board: the two sides swap colours and places, so you play your opponent position.'},
+ vuln:{n:'Vulnerability',d:'Using it ends your turn. For your next 3 turns you may capture your own pieces (never the king).'},
  portal:{n:'Portal',d:'Swap any two pieces (no kings). Neither king may end up in check.'},
  skip:{n:'Skip',d:'Skips your turn.'},
  lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on their next turn and stays locked through your following turn, until their turn comes round again. It can still be captured.'},
@@ -2109,10 +2109,10 @@ const CD_INFO={
  spawner:{n:'Spawner',d:'A random piece of your colour appears on an empty square you pick (never a king).'},
  undo:{n:'Undo',d:'Rewind the board to the start of your last turn (your opponent reply is undone too). Cards used since stay deleted.'},
  trash:{n:'Trash',d:'Delete a card from your hand: this one, or another one.'}};
-const CD_SN={idouble:'Inv. Dbl',spawner:'Spawn'};const cdSN=k=>CD_SN[k]||CD_INFO[k].n;
+const CD_SN={idouble:'Inv. Dbl',spawner:'Spawn',vuln:'Vulnerab.'};const cdSN=k=>CD_SN[k]||CD_INFO[k].n;
 const CD_PAWN='<svg class="cdk %c" viewBox="45 29 30 56"><circle cx="60" cy="38" r="8.5"/><path d="M52.5 52h15c0 5-2.6 8.5-5.2 11.5 3.700 2.600 6 6.400 6.700 13.500H49c.7-7.100 3-10.900 6.700-13.500C55.100 60.500 52.500 57 52.500 52z"/><rect x="45" y="78" width="30" height="6" rx="3"/></svg>';
 const cdOp=c=>c=='w'?'b':'w';
-const cdNew=()=>({h:{w:[],b:[]},lk:[],ar:[],ib:[],dbl:null,fc:null});
+const cdNew=()=>({h:{w:[],b:[]},vu:[],lk:[],ar:[],ib:[],dbl:null,fc:null});
 const cdPush=(cd,o)=>Object.assign({},cd,o);
 const cdSeq=s=>!!(s.cd&&((s.cd.fc&&s.cd.fc.s==s.turn)||(s.cd.dbl&&s.cd.dbl.s==s.turn&&s.cd.dbl.l==1)));
 const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice();r.splice(i,1);return r};
@@ -2120,10 +2120,18 @@ const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice(
 function cdMap(cd,fn){const f=q=>q<0?-1:fn(q);
  return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s,a:x.a})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
 /* a turn ends: locks on the mover and armor of the other side have done their one turn */
-const cdPass=(cd,t)=>cdPush(cd,{fc:null,lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
+const cdPass=(cd,t)=>cdPush(cd,{fc:null,vu:(cd.vu||[]).map(x=>x.s!=t?x:x.a==0?{s:x.s,n:x.n,a:1}:{s:x.s,n:x.n-1,a:1}).filter(x=>x.n>0),lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
 /* an enemy capture that hits an armored piece */
 function cdHit(s,m){if(!s.cd||m.d||m.cs||!s.cd.ar.length)return null;const q=m.ep?(m.f>>3)*8+(m.t&7):m.t,p=s.b[q];if(!p||p[0]==s.turn)return null;return s.cd.ar.find(a=>a.q==q&&a.s!=s.turn)||null}
-function cdLegal(s,g){const cd=s.cd,t=s.turn;let ms=g;
+/* Vulnerability: capturing your own pieces (never the king) */
+function cdOwn(s,t){const out=[],o=cdOp(t);
+ for(let f=0;f<64;f++){const p=s.b[f];if(!p||p[0]!=t||p[1]=='K')continue;
+  const b2=s.b.map((x,q)=>x&&q!=f&&x[0]==t&&x[1]!='K'?o+x.slice(1):x);
+  const s2=Object.assign({},s,{b:b2,ep:-1,pk:null});
+  for(const m of gen(s2,t,false)){if(m.f!=f||m.d||m.cs)continue;const q=s.b[m.t];if(q&&q[0]==t&&q[1]!='K')out.push(Object.assign({},m,{own:1}))}}
+ return out}
+const cdVuln=(s,t)=>!!(s.cd&&s.cd.vu&&s.cd.vu.some(x=>x.s==t&&x.a==1));
+function cdLegal(s,g){const cd=s.cd,t=s.turn;let ms=g;if(cdVuln(s,t))ms=ms.concat(cdOwn(s,t));
  if(cd.fc&&cd.fc.s==t)ms=ms.filter(m=>!m.d&&m.f==cd.fc.q);
  const L=cd.lk.filter(x=>x.s==t);
  if(L.length)ms=ms.filter(m=>{if(m.d)return true;if(m.cs){const base=t=='w'?56:0;if(L.some(x=>x.q==base+(m.cs=='K'?CF.kr:CF.qr)))return false}return!L.some(x=>x.q==m.f)});
@@ -2158,9 +2166,7 @@ function cdNorm(s){if(!s.cd)return s;const t=s.turn,o=cdOp(t);let r=s;
 const cdPromoRow=q=>(q>>3)==0||(q>>3)==7;
 function cdEff(s,a,hist){const t=s.turn,o=cdOp(t),cd=s.cd,b=s.b;let r;
  switch(a.c){
- case'mirror':{/* the board turns around (180 degrees) and the colours swap: you now play your opponent's army, seen from the bottom */
-  const nb=b.map((p,q)=>{const x=b[63-q];return x?(x[0]=='w'?'b':'w')+x.slice(1):null}),fl=x=>({q:x.q,s:cdOp(x.s),a:x.a});
-  r=Object.assign({},s,{b:nb,cr:{wK:false,wQ:false,bK:false,bQ:false},ep:-1,cd:cdMap(cdPush(cd,{lk:cd.lk.map(fl),ar:cd.ar.map(fl)}),q=>63-q)});return{r,keep:true}}
+ case'vuln':{if((cd.vu||[]).some(x=>x.s==t))return null;r=Object.assign({},s,{cd:cdPush(cd,{vu:(cd.vu||[]).concat([{s:t,n:3,a:0}])})});return{r,keep:true}}
  case'portal':{const x=a.a,y=a.b;if(x==null||y==null||x==y||x<0||y<0||x>63||y>63)return null;const px=b[x],py=b[y];
   if(!px||!py||px[1]=='K'||py[1]=='K')return null;if((px[1]=='P'&&cdPromoRow(y))||(py[1]=='P'&&cdPromoRow(x)))return null;
   const nb=b.slice(),cr=Object.assign({},s.cr);nb[x]=py;nb[y]=px;crOff(cr,x);crOff(cr,y);
@@ -2184,13 +2190,13 @@ function cdUse(s,a,hist){const cd=s.cd;if(!cd)return null;const t=s.turn,o=cdOp(
  else if(a.c=='steal'){if(!Ht.includes('steal')||!a.in||a.in.c!=a.k||!Ho.includes(a.k)||a.k=='steal'||a.k=='trash')return null;e=cdEff(s,a.in,hist);nh[t]=cdRm(Ht,'steal');nh[o]=cdRm(Ho,a.k)}
  else{if(!Ht.includes(a.c))return null;e=cdEff(s,a,hist);nh[t]=cdRm(Ht,a.c);if(a.c=='trash'&&a.x){if(!nh[t].includes(a.x))return null;nh[t]=cdRm(nh[t],a.x)}}
  if(!e||!e.r)return null;const r=e.r;r.cd=cdPush(r.cd,{h:nh});
- if(a.c!='draw'){const mir=(a.c=='steal'?a.in.c:a.c)=='mirror';r.turn=o;r.ep=-1;r.cd=mir?cdPush(r.cd,{fc:null}):cdPass(r.cd,t)}/* any card ends your turn: no move after it */
+ if(a.c!='draw'){r.turn=o;r.ep=-1;r.cd=cdPass(r.cd,t)}/* any card ends your turn: no move after it */
  if(!e.free&&!cdOK(r,t,e.keep))return null;
  if(e.cut!=null)r.cut=e.cut;return r}
 /* candidate actions of one card (not yet checked) */
 function cdCand(s,k,hist){const t=s.turn,o=cdOp(t),b=s.b,out=[];
  switch(k){
- case'mirror':case'skip':case'double':case'undo':out.push({c:k});break;
+ case'vuln':case'skip':case'double':case'undo':out.push({c:k});break;
  case'lock':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==o&&b[q][1]!='K')out.push({c:k,q});break;
  case'armor':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t&&b[q][1]!='K')out.push({c:k,q});break;
  case'idouble':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t)out.push({c:k,q});break;
@@ -2241,7 +2247,7 @@ async function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s
  if(inChk||seq)return m0;
  const T0=Date.now(),H=cd.h[side],val=(r,d)=>{dl=Date.now()+220;try{const v=nega(r,d||2,-1e9,1e9);return r.turn===side?v:-v}catch(e){return null}};
  const dval=r=>val(r,(r.cd.dbl||r.cd.fc)?3:2);
- let acts=[];try{acts=cdActs(s,g.hist,{lim:14})}catch(e){}
+ let acts=[];try{acts=cdActs(s,g.hist,{lim:14}).filter(a=>a.c!='vuln'&&!(a.c=='steal'&&a.in&&a.in.c=='vuln'))}catch(e){}
  /* a first, cheap look: static value of the result for us */
  const stat=r=>{const v=evalS(r);return r.turn===side?v:-v};
  const uu=cdUsable(s,g.hist),dead=new Set(H.filter(k=>!uu[k]));
@@ -2263,7 +2269,7 @@ async function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s
 /* ---------- Card bot: hands, draw button, card flows ---------- */
 const cdSvg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const CD_ICON={
- mirror:cdSvg('<path d="M12 3v18" stroke-dasharray="2 2.500"/><path d="M9 7 3.500 12 9 17z"/><path d="M15 7l5.500 5-5.500 5z"/>'),
+ vuln:cdSvg('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M12 3v5l-2.500 3 3 2-1.500 4"/>'),
  portal:cdSvg('<ellipse cx="12" cy="12" rx="5.500" ry="9"/><ellipse cx="12" cy="12" rx="2" ry="5"/>'),
  skip:cdSvg('<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>'),
  lock:cdSvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
@@ -2275,7 +2281,7 @@ const CD_ICON={
  undo:cdSvg('<path d="M9 5 4 10l5 5"/><path d="M4 10h9a6 6 0 0 1 0 11h-3"/>'),
  trash:cdSvg('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>')};
 const CD_BADGE={lk:CD_ICON.lock,ar:CD_ICON.armor,ib:'<b>×2</b>'};
-const CD={sel:null,toast:'',tt:0};const CD_NT=['mirror','skip','double','undo'];/* cards with no target: they fire as soon as you click them */
+const CD={sel:null,toast:'',tt:0};const CD_NT=['vuln','skip','double','undo'];/* cards with no target: they fire as soon as you click them */
 const cdCan=()=>!!(game&&game.card&&!game.over&&!game.paused&&view==null&&!thinking&&!game.busy&&game.started&&!isBot(game.s.turn)&&game.human==game.s.turn);
 const cdEffK=S=>S?(S.k=='steal'?S.pick:S.k):null;
 function cdToast(t){CD.toast=t;clearTimeout(CD.tt);CD.tt=setTimeout(()=>{CD.toast='';cdUI()},2800);cdUI()}
@@ -2315,6 +2321,7 @@ function cdUI(){const bar=document.getElementById('cdBar');if(!bar)return;try{cd
   else{let st='';
    if(cdCan()){const cd=game.s.cd;
     if(cd.fc&&cd.fc.s==game.s.turn)st='Inverted double: move the same piece again.';
+    else if(cdVuln(game.s,game.s.turn)){const v=cd.vu.find(x=>x.s==game.s.turn);st='Vulnerability: you may capture your own pieces ('+v.n+' turn'+(v.n==1?'':'s')+' left).'}
     else if(cd.dbl&&cd.dbl.s==game.s.turn)st=cd.dbl.l==2?'Double: you make two moves this turn.':'Double: make your second move.'}
    let hint='';if(!st&&cdCan()){if(inCheck(game.s,game.s.turn))hint='You are in check: cards and drawing are off.';else if(!game.legal.length)hint='No move is possible: use a card.'}
    msg=st||[CD.toast,hint].filter(Boolean).join(' - ')}}
@@ -2357,7 +2364,7 @@ function cdPlay(a){const g=game;if(!g||!g.card||g.over)return false;const s=g.s,
  g.s=r;g.last=null;if(cut!=null){const l=g.hist[g.hist.length-1];g.last=l&&l.mv.f>=0?[l.mv.d?l.mv.t:l.mv.f,l.mv.t]:null}
  const who=t==g.human?'You':CARD.name;cdToast(who+(a.c=='draw'?(t==g.human?' drew '+CD_INFO[a.k].n:' drew a card'):' used '+san));
  checkEnd();syncPieces(g.s.b);
- const fx=[];const x=a.c=='steal'?a.in:a;if(x.q!=null)fx.push(x.q);if(x.a!=null){fx.push(x.a);fx.push(x.b)}if(x.c=='mirror'||x.c=='undo')for(let i=0;i<64;i++)if(g.s.b[i])fx.push(i);cdFxSq(fx);
+ const fx=[];const x=a.c=='steal'?a.in:a;if(x.q!=null)fx.push(x.q);if(x.a!=null){fx.push(x.a);fx.push(x.b)}if(x.c=='undo')for(let i=0;i<64;i++)if(g.s.b[i])fx.push(i);cdFxSq(fx);
  if(c&&g.hist.length>=2){c.run=true;c.t=now}
  sfx('mv');render();
  if(g.over){pre=[];refreshPre();setTimeout(endFx,320);const w=g.over.w;for(const cc of['w','b'])if(isBot(cc))sayK(cc,!w?'draw':w==cc?'win':'lose')}
@@ -4753,7 +4760,7 @@ R.home=()=>{
  $('#pg-home').innerHTML='<div class="sx-wrap"><section class="sx-hero"><h1>'+t('hero_title')+'</h1><p>'+t('hero_sub')+'</p><div class="sx-cta"><a class="sx-btn" href="#/online">⚔ '+t('o_play')+'</a><a class="sx-btn g" href="#/bots">♟ '+t('cta_play')+'</a>'+(u?'<a class="sx-btn g" href="#/profile">'+esc(u.avatar)+' '+unm(u.username)+'</a>':'<a class="sx-btn g" href="#/account/signup">'+t('cta_signup')+'</a>')+'</div></section><h2>'+t('features')+'</h2><div class="sx-grid">'+cards+'</div></div>';
 };
 
-const CHANGELOG=[["Dec 28, 2026", ["New bot: Card (Bots tab, other bots). Both of you draw random cards that bend the rules: Mirror, Portal, Skip, Lock, Armor, Double, Inverted Double, Steal, Spawner, Undo and Trash. Hold up to 3, drawing uses your turn, no cards while in check"]],["Dec 27, 2026", ["New bot: ChatGPT (Bots tab, other bots). It plays like a normal bot but now and then hallucinates: phases through pieces, teleports, eats its own pieces (they come back later) or conjures new ones. Allow illegal moves option removed.", "New Coach tab beside Play during coach games: a detailed explanation of every move (what it does, eval before and after, the engine best move and why). Setup and Pieces are hidden in coach mode. Coach no longer calls a trade a free pawn.", "Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
+const CHANGELOG=[["Dec 28, 2026", ["New bot: Card (Bots tab, other bots). Both of you draw random cards that bend the rules: Vulnerability, Portal, Skip, Lock, Armor, Double, Inverted Double, Steal, Spawner, Undo and Trash. Hold up to 3, drawing uses your turn, no cards while in check"]],["Dec 27, 2026", ["New bot: ChatGPT (Bots tab, other bots). It plays like a normal bot but now and then hallucinates: phases through pieces, teleports, eats its own pieces (they come back later) or conjures new ones. Allow illegal moves option removed.", "New Coach tab beside Play during coach games: a detailed explanation of every move (what it does, eval before and after, the engine best move and why). Setup and Pieces are hidden in coach mode. Coach no longer calls a trade a free pawn.", "Coach review after a coach game: retry your biggest mistakes. Share button after any game. Daily puzzle goal (5 a day) with a goal streak, and Achievements on your profile. Accessibility settings (interface size, reduce motion, strong focus). Tap twice to confirm moves on touch screens. Themed dropdowns and confirm boxes, and a small error notice that lets you copy the details","Analysis: move ratings now follow the chess.com expected-points model more closely. Win chances are scaled to the players ratings, Stockfish looks at the top 5 lines so Tricky and the exact loss of every move are measured properly, and Great also covers moves that turn a worse position equal or an equal one winning","Coach tab: pick the Engine or Evil Levy as your coach. It plays against you and tells you in the speech bubble what is good or bad about each move and why. Blunders and stalemates are stopped so you can try again, and Hint gives advice","Online: ask to take back your last move; your opponent can accept or decline (needs the new Firestore rules)","Puzzles: rating that goes up and down as you solve, plus themes (Queen mate, Back-rank mate, Smothered mate, Sacrifice and more)","Analysis: Review my mistakes quiz that asks you to find the better move","Setup tab: endgame practice (K+Q, K+R, two bishops, Lucena and more) against the bot","Board colour presets in Pieces and board","What's new popup when a new version loads",
 "Sound choices (Classic, Soft, Crisp, Deep) and an option to mute bot moves", "Opening names under the board, keyboard shortcuts (F flip, H hint, Z undo, M sound), Hint button on computers too", "Evil Levy now says his line first, waits a random 0 to 2 seconds, then fires the lasers", "Mobile: long pages collapse into one Menu button with a pop-up list of sections", "Mobile: Options sheet has Play / Setup / Pieces tabs; bottom buttons no longer overlap custom backgrounds", "Dragged moves glide from where you let go (bot and online boards); slides work even with reduced motion on", "Pause button shows its icon", "Headings and header rows over a custom background get a blurred layer with smoothly fading edges and corners, like the home page", "Premoves: click your own attacked piece to premove a recapture, click an empty square to clear premoves, lighter redraw so they feel faster", "Bots: 1000+ Elo bots almost always play mate in 1; less lag while a bot is thinking", "Your bar in bot games shows your account name, rating and picture; the Levy picture is slightly smaller so the page does not scroll; Puzzle streak added to your profile", "Pieces no longer bounce in size when they land; the board no longer gets stuck greyed out saying Loading", "Fixed: your own moves in bot games now slide (premove mode was switching the animation off)", "Analysis: more reliable Great moves; saved games with ambiguous moves (Nbd2) replay fully", "Check: 60% red king square and a short king wobble", "Evil Levy: no thinking dots, forced moves played instantly, rook sacrifices must be brilliant, new dialogue, goofy meme lasers with a buzz sound"]], ["Dec 26, 2026", ["Evil Levy bot (2500 Elo) with speech bubble, rook sacrifices and eye lasers", "Bots page: engine first, other bots panel beside it", "Glicko ratings like chess.com, with server rules that verify results", "Growth: invite links, share sheet and image cards, daily puzzle with streak, win streaks, weekly leaderboard", "Piece designer: your own pictures or vector drawings as pieces", "Custom backgrounds (picture, GIF, video) with blur behind panels and a blur slider", "Theme colours card with live preview, clickable parts and hex values", "Resign button is red; rated resign applies the Elo loss at once", "Analysis: chess.com-style thresholds, parallel Stockfish, Game rating, Auto depth, open in Lichess or chess.com", "Player profile card polish"]], ["Dec 25, 2026", ["Challenges with variant, time and rated/casual; clickable usernames", "Notifications tab with bell, announcements, polls and device notifications", "DMs last 3 months (staff chats never expire)", "Stockfish 16.1 for bots and analysis; admin engine debug card", "Shuffle Chess: shuffles every 2 moves, never into check or mate in 1", "Admins can set any rating label", "Undo works in timed games"]], ["Dec 24, 2026", ["Admin and moderator roles, staff page with action log and reports", "Online boards match bot games: slide, bounce, capture fade, castling, real fog of war; result pop-up waits for the end animation", "Rematch offers", "Installable app (Android) with service worker", "Video and GIF backgrounds; colour picker with saturation/value square and alpha", "Analysis: pick a game, then depth; brilliant / great / tricky marks", "Mobile game screens that fit without scrolling; chat button with unread count", "Staff can edit any player's rating and stats"]], ["Dec 23, 2026", ["Variants: Chess960, Crazyhouse, 3-Check, Giveaway, Shuffle Chess, Fog of War", "Bots page with engine slider, bot vs bot and human vs human", "Customization: your own pieces, board colours, site background and theme colours", "Analysis page with eval graph, move marks and accuracy", "All emojis replaced by vector icons; page fade-in and polish", "Language dropdown (English plus Google Translate)", "Puzzles page and home page with stats"]]];
 function changelogHtml(){return '<div class="sx-card" id="sxChangelog" style="margin-top:18px;text-align:left"><h2 style="margin:0">Changelog</h2>'+CHANGELOG.map(c=>'<div style="margin-top:14px"><b>'+esc(c[0])+'</b><ul style="margin:6px 0 0 18px">'+c[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div>'}
 /* what's new: shown once when a newer changelog entry appears (never on a first visit) */
