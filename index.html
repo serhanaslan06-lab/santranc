@@ -39,10 +39,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .cdc.cdt{cursor:default;pointer-events:none}
 .cdraw{display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--btnc,var(--green,#81b64c));color:#fff;font-family:inherit;font-weight:300;cursor:pointer;transition:filter .12s,transform .12s,opacity .15s;box-shadow:0 4px 12px rgba(0,0,0,.4);padding:0}
 .cdraw:hover:not(:disabled){filter:brightness(1.12);transform:scale(1.05)}.cdraw:disabled{opacity:.4;cursor:not-allowed}
-#cdPlus{position:absolute;z-index:6;left:calc(var(--cdx,0px) + (max(36px,var(--bs)/8*.74) + 16px)/2);top:50%;transform:translate(-50%,-50%);width:calc(max(36px,var(--bs)/8*.74) + 16px);height:calc(max(36px,var(--bs)/8*.74) + 16px);font-size:calc(max(36px,var(--bs)/8*.74)*.7);line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cdPlus{position:absolute;z-index:6;left:calc(var(--cdx,0px) + (max(36px,var(--bs)/8*.74) + 16px)/2);top:50%;transform:translate(-50%,-50%);width:calc(max(36px,var(--bs)/8*.74) + 16px);height:calc(max(36px,var(--bs)/8*.74) + 16px);font-size:0;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #cdPlus:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.06)}
 #cdPlus[hidden]{display:none}
-.cdraw.cdr-m{display:none;font-size:20px;width:calc(var(--cw)*1.1);height:calc(var(--cw)*1.1);align-self:center}
+.cdraw.cdr-m{display:none;font-size:0;width:calc(var(--cw)*1.1);height:calc(var(--cw)*1.1);align-self:center}
 .cdn{text-align:center;font-weight:800;font-size:12px;color:#d9d7d3;text-shadow:0 1px 3px rgba(0,0,0,.6);line-height:1}
 #cdInfo{display:none;position:absolute;left:0;top:6px;bottom:6px;width:164px;zoom:var(--iz,1);z-index:5;box-sizing:border-box;padding:10px;overflow-y:auto;border-radius:14px;border:1px solid rgba(var(--accrgb,129,182,76),.32);background:color-mix(in srgb,var(--boxc,#262421) 44%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);color:#e9e8e6;font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;line-height:1.35;scrollbar-width:thin}
 .cdih{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green,#81b64c);margin:0 0 6px}
@@ -1340,7 +1340,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
 </header>
 
 <div id="app">
- <div id="left" style="position:relative"><div id="cdInfo" hidden></div><button type="button" id="cdPlus" class="cdraw" hidden>+</button><div id="pockT" class="pocket" hidden></div><div id="pockB" class="pocket" hidden></div><div id="evv" hidden><div class="evw"></div><span></span></div>
+ <div id="left" style="position:relative"><div id="cdInfo" hidden></div><button type="button" id="cdPlus" class="cdraw" hidden><svg viewBox="0 0 24 24" width="46%" height="46%" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4.500v15M4.500 12h15"/></svg></button><div id="pockT" class="pocket" hidden></div><div id="pockB" class="pocket" hidden></div><div id="evv" hidden><div class="evw"></div><span></span></div>
   <div class="bar" id="topbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
   <div id="board" translate="no"><div id="sq"></div><div id="pcs"></div><div id="ghost"></div><canvas id="fog" width="160" height="160" style="display:none"></canvas><svg id="arrows" viewBox="0 0 8 8"></svg><div id="fx"></div><div id="cdBar" hidden><span id="cdMsg"></span><button type="button" id="cdOk" hidden></button><button type="button" id="cdNo" hidden>Cancel</button></div><div id="idleov" hidden></div><div id="over" hidden></div><button type="button" id="ovEye" aria-label="Hide or show result"></button><div id="cover" hidden></div><div id="pdo" hidden></div><div id="ldg" hidden><b>Loading<i>.</i><i>.</i><i>.</i></b></div></div>
   <div class="bar" id="botbar"><div class="av"></div><div class="nm"></div><div class="capt"></div><div class="vx"></div><div class="say"></div><div class="clk"></div></div>
@@ -2028,7 +2028,7 @@ function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.tu
 const CARD={id:'card',name:'Card',e:1500,chat:false,img:'card.svg',tag:'Draws cards that bend the rules',nocoach:true,L:{}};
 const CD_ALL=['mirror','portal','skip','lock','armor','double','idouble','steal','spawner','undo','trash'];
 const CD_INFO={
- mirror:{n:'Mirror',d:'Swaps the two armies: every piece flips colour on its own square.'},
+ mirror:{n:'Mirror',d:'Flips the board: the two sides swap colours and places, so you play your opponent position.'},
  portal:{n:'Portal',d:'Swap any two pieces (no kings). Neither king may end up in check.'},
  skip:{n:'Skip',d:'Skips your turn.'},
  lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on its next turn, but it can still be captured.'},
@@ -2088,8 +2088,9 @@ function cdNorm(s){if(!s.cd)return s;const t=s.turn,o=cdOp(t);let r=s;
 const cdPromoRow=q=>(q>>3)==0||(q>>3)==7;
 function cdEff(s,a,hist){const t=s.turn,o=cdOp(t),cd=s.cd,b=s.b;let r;
  switch(a.c){
- case'mirror':{const nb=b.map(p=>p?(p[0]=='w'?'b':'w')+p.slice(1):null),fl=x=>({q:x.q,s:cdOp(x.s)});
-  r=Object.assign({},s,{b:nb,cr:{wK:false,wQ:false,bK:false,bQ:false},ep:-1,cd:cdPush(cd,{lk:cd.lk.map(fl),ar:cd.ar.map(fl)})});return{r,keep:true}}
+ case'mirror':{/* the board turns around (180 degrees) and the colours swap: you now play your opponent's army, seen from the bottom */
+  const nb=b.map((p,q)=>{const x=b[63-q];return x?(x[0]=='w'?'b':'w')+x.slice(1):null}),fl=x=>({q:x.q,s:cdOp(x.s)});
+  r=Object.assign({},s,{b:nb,cr:{wK:false,wQ:false,bK:false,bQ:false},ep:-1,cd:cdMap(cdPush(cd,{lk:cd.lk.map(fl),ar:cd.ar.map(fl)}),q=>63-q)});return{r,keep:true}}
  case'portal':{const x=a.a,y=a.b;if(x==null||y==null||x==y||x<0||y<0||x>63||y>63)return null;const px=b[x],py=b[y];
   if(!px||!py||px[1]=='K'||py[1]=='K')return null;if((px[1]=='P'&&cdPromoRow(y))||(py[1]=='P'&&cdPromoRow(x)))return null;
   const nb=b.slice(),cr=Object.assign({},s.cr);nb[x]=py;nb[y]=px;crOff(cr,x);crOff(cr,y);
@@ -2153,6 +2154,13 @@ function cdSan(s,a){const n=k=>CD_INFO[k].n;
 /* ---- search support: the bot sees the cards too ---- */
 function cdEvalBonus(s){const o=cdOp(s.turn),cd=s.cd;let v=(cd.h[s.turn].length-cd.h[o].length)*26;if(cd.dbl)v+=cd.dbl.s==s.turn?35:-35;return v}
 /* ---- the bot ---- */
+/* the bot could not choose, or its card failed: play any legal move, else any usable card, else let the end-of-game check decide */
+function cdRescue(g,side){if(g!==game||g.over||g.s.turn!==side){render();return}
+ const l=legal(g.s);if(l.length){doMove(pick(l),false);return}
+ let a=null;try{const acts=cdActs(g.s,g.hist,{lim:30});if(acts.length){a=acts[Math.random()*acts.length|0];delete a._r}}catch(e){}
+ if(a&&cdPlay(a))return;
+ checkEnd();if(!g.over&&g.s.turn===side&&!legal(g.s).length&&!inCheck(g.s,side))g.over={w:null,t:'Draw',s:'by stalemate'};
+ render();if(g.over){pre=[];refreshPre();setTimeout(endFx,320)}else maybeBot()}
 function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side),seq=cdSeq(s);
  const mv=m=>({cdMove:1,m});
  const pickMove=(st,lv)=>{TCAP=800;let m=null;try{m=botMove(st,lv)}catch(e){}TCAP=1e9;if(!m){const l=legal(st);m=l.length?pick(l):null}return m};
@@ -2245,7 +2253,7 @@ function cdHandHTML(c){const s=game.s,cd=s.cd,H=cd.h[c],mine=c==game.human,can=c
   const on=mine?!!(S&&S.idx===i&&S.k==k):!!(S&&S.k=='steal'&&S.pick==k);
   const tg=!mine&&!!(S&&S.k=='steal'&&!S.pick&&S.can.includes(k)),z=mine?!(can&&u[k]):false;
   h+=`<button type="button" class="cdc${on?' on':''}${tg?' tg':''}${z?' z':''}" data-k="${k}" data-c="${c}" data-i="${i}" title="${CD_INFO[k].n}: ${esc(CD_INFO[k].d)}">${CD_PAWN.replace('%c','a')}<span class="cdi">${CD_ICON[k]}</span><b>${cdSN(k)}</b>${CD_PAWN.replace('%c','b')}</button>`}
- if(mine){const ok=can&&H.length<3&&!inCheck(s,c)&&!cdSeq(s);h+=`<button type="button" class="cdraw cdr-m" ${ok?'':'disabled'} title="Draw a random card. This uses up your turn.">+</button>`}
+ if(mine){const ok=can&&H.length<3&&!inCheck(s,c)&&!cdSeq(s);h+=`<button type="button" class="cdraw cdr-m" ${ok?'':'disabled'} title="Draw a random card. This uses up your turn."><svg viewBox="0 0 24 24" width="46%" height="46%" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4.500v15M4.500 12h15"/></svg></button>`}
  h+=`<div class="cdn">${H.length}/3</div>`;return h}
 function cdDrawOK(){const s=game.s,H=s.cd.h[game.human];return cdCan()&&H.length<3&&!inCheck(s,game.human)&&!cdSeq(s)}
 function cdInfoHTML(){const S=CD.sel,k=CD.hov||(S?(S.pick||S.k):null),ks=CD_ALL;
@@ -2664,8 +2672,8 @@ function maybeBot(){const side=game.s.turn;if(game.puzzle||game.over||!game.star
   const minT=Math.min([0,700,900,1100,1300,1500][lv]+Math.random()*600,g.clk?clock/30:1e9),left=Math.max(0,minT-(Date.now()-t0));
   setTimeout(async()=>{if(g!==game){thinking=false;render();maybeBot();return}
    if(g.over||g.paused||g.s.turn!==side){thinking=false;render();return}
-   if(!m){thinking=false;render();return}
-   if(m.cdAct){thinking=false;if(!cdPlay(m.cdAct)){const l=legal(g.s);if(l.length)doMove(pick(l),false);else render()}return}
+   if(!m){thinking=false;if(g.card){cdRescue(g,side)}else render();return}
+   if(m.cdAct){thinking=false;if(!cdPlay(m.cdAct))cdRescue(g,side);return}
    g.sc[side]=score;
    const opp=side=='w'?'b':'w',cap=g.s.b[m.t]||m.ep,chk=inCheck(apply(g.s,m),opp);let k=null,ch=1;
    if(rookSac){k='rook';ch=1}else if(r.cls=='blunder'&&!EV){k='trap';ch=.95}else if(chk){k='check';ch=.8}else if(m.pr)k='promote';
