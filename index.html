@@ -60,12 +60,23 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .cdm{position:absolute;z-index:3;width:30%;height:30%;display:grid;place-items:center;border-radius:50%;background:var(--box3c,#33312d);border:1.5px solid var(--green,#81b64c);color:var(--green,#81b64c);pointer-events:none;font-style:normal}
 .cdm svg{width:68%;height:68%}.cdm b{font-size:calc(var(--bs)/8*.17);line-height:1;font-weight:900;color:var(--green,#81b64c)}
 .cdm.lk{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:40%;height:40%;background:rgba(70,74,80,.7);border:1.5px solid #aeb3b9;color:#d4d8dc;z-index:4}.cdm.ar{left:2px;top:2px}
+.cdm.ast{inset:0;left:0;top:0;width:100%;height:100%;border:0;border-radius:0;background:none;z-index:3;animation:astT 1.7s ease-in-out infinite;--st:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 0l2.600 9.400L24 12l-9.400 2.600L12 24l-2.600-9.400L0 12l9.400-2.600z'/%3E%3C/svg%3E");background-image:var(--st),var(--st),var(--st);background-repeat:no-repeat;background-size:28% 28%,20% 20%,24% 24%;background-position:34% 38%,64% 30%,52% 66%}
+.cdm.ast.w{--st:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 0l2.600 9.400L24 12l-9.400 2.600L12 24l-2.600-9.400L0 12l9.400-2.600z'/%3E%3C/svg%3E")}
+.cdm.ast::after{content:"";position:absolute;inset:0;background-image:var(--st),var(--st);background-repeat:no-repeat;background-size:19% 19%,23% 23%;background-position:70% 58%,38% 24%;animation:astT 1.7s ease-in-out infinite;animation-delay:-.85s}
+@keyframes astT{0%,100%{opacity:.25;transform:scale(.82)}50%{opacity:1;transform:scale(1.05)}}
+html.pf-na .cdm.ast,html.pf-na .cdm.ast::after{animation:none;opacity:.9}
 .sq.cdsl{box-shadow:inset 0 0 0 200px rgba(118,123,130,.72)}
 #pcs .pe.cdlk{filter:grayscale(1) brightness(1.7) contrast(.85)!important;opacity:.8}
 #pcs .pe.cdarb{filter:brightness(0) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)!important}
 #pcs .pe.cdarw{filter:brightness(0) invert(1) drop-shadow(1.5px 0 0 #000) drop-shadow(-1.5px 0 0 #000) drop-shadow(0 1.5px 0 #000) drop-shadow(0 -1.5px 0 #000)!important}
 #cdTip{position:fixed;z-index:2147482000;max-width:230px;padding:9px 11px;border-radius:12px;pointer-events:none;font-size:13px;line-height:1.35;color:#fff;border:1px solid rgba(var(--accrgb,129,182,76),.5);background:color-mix(in srgb,var(--boxc,#262421) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;transform:translate(-4px,-4px) scale(.9);transform-origin:top left;transition:opacity .14s ease,transform .16s ease}
-#cdTip.on{opacity:1;transform:none}#cdTip strong{display:block;margin-bottom:2px;color:var(--acc3,var(--green,#81b64c))}#cdTip span{color:#d8d6d2}
+#cdTip hr{border:0;border-top:1px solid rgba(255,255,255,.18);margin:7px 0}
+#cdTip.on{opacity:1;transform:none}
+#pcs .pe.cdvu .pp{scale:.76;transition:scale .35s ease}
+#pcs .pe.cdvu::before,#pcs .pe.cdvu::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;--r:calc(var(--bs)/8*.034);background:radial-gradient(circle at 24% 34%,#000 0 var(--r),rgba(255,255,255,.45) var(--r) calc(var(--r) + 1px),transparent calc(var(--r) + 1.5px)),radial-gradient(circle at 70% 26%,#000 0 var(--r),rgba(255,255,255,.45) var(--r) calc(var(--r) + 1px),transparent calc(var(--r) + 1.5px)),radial-gradient(circle at 52% 62%,#000 0 var(--r),rgba(255,255,255,.45) var(--r) calc(var(--r) + 1px),transparent calc(var(--r) + 1.5px));animation:vuP 2.2s ease-out infinite}
+#pcs .pe.cdvu::after{rotate:130deg;animation-duration:2.9s;animation-delay:-1.1s}
+@keyframes vuP{0%{opacity:0;transform:scale(1.15)}25%{opacity:.9}100%{opacity:0;transform:scale(.5) translateY(-6%)}}
+html.pf-na #pcs .pe.cdvu::before,html.pf-na #pcs .pe.cdvu::after{animation:none;opacity:.7;transform:none}#cdTip strong{display:block;margin-bottom:2px;color:var(--acc3,var(--green,#81b64c))}#cdTip span{color:#d8d6d2}
 @media(hover:none),(max-width:900px){#cdTip{display:none!important}}.cdm.ib{right:2px;bottom:2px;width:36%;border-radius:9px}
 .sq.cdfc::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--green,#81b64c);pointer-events:none;z-index:2}
 .sq.cdfx::before{content:"";position:absolute;inset:0;background:rgba(var(--accrgb,129,182,76),.55);animation:fade .9s;z-index:2;pointer-events:none}
@@ -2098,7 +2109,7 @@ function dicePick(s){const ms=legal(s);if(!ms.length)return null;const side=s.tu
 const CARD={id:'card',name:'Card',e:1500,chat:false,img:'card.svg',tag:'Draws cards that bend the rules',nocoach:true,L:{}};
 const CD_ALL=['vuln','portal','skip','lock','armor','double','idouble','steal','spawner','undo','trash'];
 const CD_INFO={
- vuln:{n:'Vulnerability',d:'Using it ends your turn. For your next 3 turns you may capture your own pieces (never the king).'},
+ vuln:{n:'Vulnerability',d:'Using it ends your turn. About 20% of your pieces (at least one, never the king) become vulnerable for your next 3 turns: your own pieces may capture them.'},
  portal:{n:'Portal',d:'Swap any two pieces (no kings). Neither king may end up in check.'},
  skip:{n:'Skip',d:'Skips your turn.'},
  lock:{n:'Lock',d:'Lock one enemy piece (no kings). It cannot move on their next turn and stays locked through your following turn, until their turn comes round again. It can still be captured.'},
@@ -2118,19 +2129,20 @@ const cdSeq=s=>!!(s.cd&&((s.cd.fc&&s.cd.fc.s==s.turn)||(s.cd.dbl&&s.cd.dbl.s==s.
 const cdRm=(a,k)=>{const i=a.indexOf(k);if(i<0)return a.slice();const r=a.slice();r.splice(i,1);return r};
 /* move every marker (lock / armor / inverted double / forced piece) with its piece; fn(q) gives the new square, or -1 when the piece is gone */
 function cdMap(cd,fn){const f=q=>q<0?-1:fn(q);
- return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s,a:x.a})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
+ return cdPush(cd,{lk:cd.lk.map(x=>({q:f(x.q),s:x.s,a:x.a})).filter(x=>x.q>=0),ar:cd.ar.map(x=>({q:f(x.q),s:x.s})).filter(x=>x.q>=0),vu:(cd.vu||[]).map(x=>({q:f(x.q),s:x.s,n:x.n,a:x.a})).filter(x=>x.q>=0),ib:cd.ib.map(f).filter(q=>q>=0),fc:cd.fc&&f(cd.fc.q)>=0?{s:cd.fc.s,q:f(cd.fc.q)}:null})}
 /* a turn ends: locks on the mover and armor of the other side have done their one turn */
-const cdPass=(cd,t)=>cdPush(cd,{fc:null,vu:(cd.vu||[]).map(x=>x.s!=t?x:x.a==0?{s:x.s,n:x.n,a:1}:{s:x.s,n:x.n-1,a:1}).filter(x=>x.n>0),lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
+const cdPass=(cd,t)=>cdPush(cd,{fc:null,vu:(cd.vu||[]).map(x=>x.s!=t?x:x.a==0?{q:x.q,s:x.s,n:x.n,a:1}:{q:x.q,s:x.s,n:x.n-1,a:1}).filter(x=>x.n>0),lk:cd.lk.filter(x=>!(x.s!=t&&x.a==1)).map(x=>x.s==t?{q:x.q,s:x.s,a:1}:x),ar:cd.ar.filter(x=>x.s==t)});
 /* an enemy capture that hits an armored piece */
 function cdHit(s,m){if(!s.cd||m.d||m.cs||!s.cd.ar.length)return null;const q=m.ep?(m.f>>3)*8+(m.t&7):m.t,p=s.b[q];if(!p||p[0]==s.turn)return null;return s.cd.ar.find(a=>a.q==q&&a.s!=s.turn)||null}
-/* Vulnerability: capturing your own pieces (never the king) */
-function cdOwn(s,t){const out=[],o=cdOp(t);
- for(let f=0;f<64;f++){const p=s.b[f];if(!p||p[0]!=t||p[1]=='K')continue;
-  const b2=s.b.map((x,q)=>x&&q!=f&&x[0]==t&&x[1]!='K'?o+x.slice(1):x);
-  const s2=Object.assign({},s,{b:b2,ep:-1,pk:null});
-  for(const m of gen(s2,t,false)){if(m.f!=f||m.d||m.cs)continue;const q=s.b[m.t];if(q&&q[0]==t&&q[1]!='K')out.push(Object.assign({},m,{own:1}))}}
+/* Vulnerability: about 20% of your pieces are marked; your own pieces may capture the marked ones (never the king) */
+const cdVuSq=(s,t)=>s.cd&&s.cd.vu?s.cd.vu.filter(x=>x.s==t&&x.a==1&&s.b[x.q]&&s.b[x.q][0]==t&&s.b[x.q][1]!='K').map(x=>x.q):[];
+function cdOwn(s,t){const V=cdVuSq(s,t);if(!V.length)return[];const o=cdOp(t),out=[],seen=new Set();
+ const run=(rec,only)=>{const b2=s.b.map((x,q)=>x&&rec.includes(q)?o+x.slice(1):x),s2=Object.assign({},s,{b:b2,ep:-1,pk:null});
+  for(const m of gen(s2,t,false)){if(m.d||m.cs||m.ep||(only!=null&&m.f!=only)||!V.includes(m.t)||m.t==m.f)continue;const k=m.f+'-'+m.t+(m.pr||'');if(seen.has(k))continue;seen.add(k);out.push(Object.assign({},m,{own:1}))}};
+ run(V,null);/* movers that are not marked */
+ for(const v of V)run(V.filter(q=>q!=v),v);/* a marked piece may capture another marked piece */
  return out}
-const cdVuln=(s,t)=>!!(s.cd&&s.cd.vu&&s.cd.vu.some(x=>x.s==t&&x.a==1));
+const cdVuln=(s,t)=>cdVuSq(s,t).length>0;
 function cdLegal(s,g){const cd=s.cd,t=s.turn;let ms=g;if(cdVuln(s,t))ms=ms.concat(cdOwn(s,t));
  if(cd.fc&&cd.fc.s==t)ms=ms.filter(m=>!m.d&&m.f==cd.fc.q);
  const L=cd.lk.filter(x=>x.s==t);
@@ -2166,7 +2178,7 @@ function cdNorm(s){if(!s.cd)return s;const t=s.turn,o=cdOp(t);let r=s;
 const cdPromoRow=q=>(q>>3)==0||(q>>3)==7;
 function cdEff(s,a,hist){const t=s.turn,o=cdOp(t),cd=s.cd,b=s.b;let r;
  switch(a.c){
- case'vuln':{if((cd.vu||[]).some(x=>x.s==t))return null;r=Object.assign({},s,{cd:cdPush(cd,{vu:(cd.vu||[]).concat([{s:t,n:3,a:0}])})});return{r,keep:true}}
+ case'vuln':{if((cd.vu||[]).some(x=>x.s==t))return null;const qs=a.qs;if(!qs||!qs.length)return null;for(const q of qs)if(!b[q]||b[q][0]!=t||b[q][1]=='K')return null;r=Object.assign({},s,{cd:cdPush(cd,{vu:(cd.vu||[]).concat(qs.map(q=>({q,s:t,n:3,a:0})))})});return{r,keep:true}}
  case'portal':{const x=a.a,y=a.b;if(x==null||y==null||x==y||x<0||y<0||x>63||y>63)return null;const px=b[x],py=b[y];
   if(!px||!py||px[1]=='K'||py[1]=='K')return null;if((px[1]=='P'&&cdPromoRow(y))||(py[1]=='P'&&cdPromoRow(x)))return null;
   const nb=b.slice(),cr=Object.assign({},s.cr);nb[x]=py;nb[y]=px;crOff(cr,x);crOff(cr,y);
@@ -2196,7 +2208,8 @@ function cdUse(s,a,hist){const cd=s.cd;if(!cd)return null;const t=s.turn,o=cdOp(
 /* candidate actions of one card (not yet checked) */
 function cdCand(s,k,hist){const t=s.turn,o=cdOp(t),b=s.b,out=[];
  switch(k){
- case'vuln':case'skip':case'double':case'undo':out.push({c:k});break;
+ case'skip':case'double':case'undo':out.push({c:k});break;
+ case'vuln':{const P=[];for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t&&b[q][1]!='K')P.push(q);if(!P.length||(s.cd.vu||[]).some(x=>x.s==t))break;const n=Math.max(1,Math.round(P.length*.2));for(let i=0;i<3;i++){const a=P.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}out.push({c:k,qs:a.slice(0,n).sort((x,y)=>x-y)})}break}
  case'lock':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==o&&b[q][1]!='K')out.push({c:k,q});break;
  case'armor':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t&&b[q][1]!='K')out.push({c:k,q});break;
  case'idouble':for(let q=0;q<64;q++)if(b[q]&&b[q][0]==t)out.push({c:k,q});break;
@@ -2238,7 +2251,7 @@ function cdRescue(g,side){if(g!==game||g.over||g.s.turn!==side){render();return}
  if(a&&cdPlay(a))return;
  checkEnd();if(!g.over&&g.s.turn===side&&!legal(g.s).length&&!inCheck(g.s,side))g.over={w:null,t:'Draw',s:'by stalemate'};
  render();if(g.over){pre=[];refreshPre();setTimeout(endFx,320)}else maybeBot()}
-const cdBad=(st,m)=>{try{if(cdHit(st,m))return true;if(m.d||m.cs)return false;const p=st.b[m.f],q=st.b[m.ep?(m.f>>3)*8+(m.t&7):m.t];return !!(p&&q&&p[0]==q[0])}catch(e){return false}};
+const cdBad=(st,m)=>{try{if(cdHit(st,m))return true;if(m.d||m.cs)return false;const p=st.b[m.f],q=st.b[m.ep?(m.f>>3)*8+(m.t&7):m.t];return !!(p&&q&&p[0]==q[0]&&!m.own)}catch(e){return false}};
 async function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s,side),seq=cdSeq(s);
  const mv=m=>({cdMove:1,m});
  const pickMove=async(st,lv)=>{let m=null;window.__cdNoHit=1;try{m=await botMoveA(st,lv,PERF.bot=='fast'?400:800)}catch(e){}window.__cdNoHit=0;if(!m||cdBad(st,m)){const l=legal(st),f=l.filter(x=>!cdBad(st,x));m=f.length?pick(f):l.length?pick(l):null}return m};
@@ -2247,7 +2260,7 @@ async function cardPick(g,side){const s=g.s,cd=s.cd,o=cdOp(side),inChk=inCheck(s
  if(inChk||seq)return m0;
  const T0=Date.now(),H=cd.h[side],val=(r,d)=>{dl=Date.now()+220;try{const v=nega(r,d||2,-1e9,1e9);return r.turn===side?v:-v}catch(e){return null}};
  const dval=r=>val(r,(r.cd.dbl||r.cd.fc)?3:2);
- let acts=[];try{acts=cdActs(s,g.hist,{lim:14}).filter(a=>a.c!='vuln'&&!(a.c=='steal'&&a.in&&a.in.c=='vuln'))}catch(e){}
+ let acts=[];try{acts=cdActs(s,g.hist,{lim:14})}catch(e){}
  /* a first, cheap look: static value of the result for us */
  const stat=r=>{const v=evalS(r);return r.turn===side?v:-v};
  const uu=cdUsable(s,g.hist),dead=new Set(H.filter(k=>!uu[k]));
@@ -2321,7 +2334,7 @@ function cdUI(){const bar=document.getElementById('cdBar');if(!bar)return;try{cd
   else{let st='';
    if(cdCan()){const cd=game.s.cd;
     if(cd.fc&&cd.fc.s==game.s.turn)st='Inverted double: move the same piece again.';
-    else if(cdVuln(game.s,game.s.turn)){const v=cd.vu.find(x=>x.s==game.s.turn);st='Vulnerability: you may capture your own pieces ('+v.n+' turn'+(v.n==1?'':'s')+' left).'}
+    else if(cdVuln(game.s,game.s.turn)){const v=cd.vu.find(x=>x.s==game.s.turn);st='Vulnerability: your own pieces may capture the shrunken ones ('+v.n+' turn'+(v.n==1?'':'s')+' left).'}
     else if(cd.dbl&&cd.dbl.s==game.s.turn)st=cd.dbl.l==2?'Double: you make two moves this turn.':'Double: make your second move.'}
    let hint='';if(!st&&cdCan()){if(inCheck(game.s,game.s.turn))hint='You are in check: cards and drawing are off.';else if(!game.legal.length)hint='No move is possible: use a card.'}
    msg=st||[CD.toast,hint].filter(Boolean).join(' - ')}}
@@ -2351,9 +2364,9 @@ function cdInfo(){const I=$('cdInfo'),P=$('cdPlus');if(!I||!P)return;cdFit();con
  const ok=cdDrawOK();P.disabled=!ok;P.title=ok?'Draw a random card (uses your turn)':'You cannot draw right now (hand full, in check, or not your turn)'}
 function cdPockets(){const T=$('pockT'),B=$('pockB'),bottom=flip?'b':'w',top=bottom=='w'?'b':'w';T.className='pocket cdp';B.className='pocket cdp';T.innerHTML=cdHandHTML(top);B.innerHTML=cdHandHTML(bottom);cdInfo()}
 function cdMarks(S){for(let i=0;i<64;i++){const e=sqEls[i];if(!e)continue;e.querySelectorAll('.cdm').forEach(x=>x.remove());e.classList.remove('cdfc','cdsl')}
- for(let i=0;i<64;i++){const p=els[i];if(p)p.classList.remove('cdlk','cdarw','cdarb')}
+ for(let i=0;i<64;i++){const p=els[i];if(p)p.classList.remove('cdlk','cdarw','cdarb','cdvu')}
  if(!S||!S.cd)return;const add=(q,k)=>{const e=sqEls[q];if(!e)return;const d=document.createElement('span');d.className='cdm '+k;d.innerHTML=CD_BADGE[k];e.appendChild(d)};
- S.cd.lk.forEach(x=>{add(x.q,'lk');if(sqEls[x.q])sqEls[x.q].classList.add('cdsl');if(els[x.q])els[x.q].classList.add('cdlk')});S.cd.ar.forEach(x=>{const p=S.b[x.q];if(p&&els[x.q])els[x.q].classList.add(p[0]=='w'?'cdarw':'cdarb')});S.cd.ib.forEach(q=>add(q,'ib'));if(S.cd.fc&&sqEls[S.cd.fc.q])sqEls[S.cd.fc.q].classList.add('cdfc')}
+ S.cd.lk.forEach(x=>{add(x.q,'lk');if(sqEls[x.q])sqEls[x.q].classList.add('cdsl');if(els[x.q])els[x.q].classList.add('cdlk')});(S.cd.vu||[]).forEach(x=>{if(S.b[x.q]&&els[x.q])els[x.q].classList.add('cdvu')});S.cd.ar.forEach(x=>{const p=S.b[x.q];if(p&&els[x.q])els[x.q].classList.add(p[0]=='w'?'cdarw':'cdarb');if(p){const e=sqEls[x.q],d=document.createElement('span');d.className='cdm ast '+p[0];e.appendChild(d)}});S.cd.ib.forEach(q=>add(q,'ib'));if(S.cd.fc&&sqEls[S.cd.fc.q])sqEls[S.cd.fc.q].classList.add('cdfc')}
 function cdFxSq(list){for(const q of list){const e=sqEls[q];if(!e)continue;e.classList.remove('cdfx');void e.offsetWidth;e.classList.add('cdfx');setTimeout(()=>e.classList.remove('cdfx'),900)}}
 /* play a card action for the side to move (a human click or the bot) */
 function cdPlay(a){const g=game;if(!g||!g.card||g.over)return false;const s=g.s,t=s.turn;let r=null;try{r=cdUse(s,a,g.hist)}catch(e){r=null}if(!r)return false;
@@ -2382,15 +2395,23 @@ document.addEventListener('click',e=>{if(!game||!game.card)return;
  if(e.target.id=='cdNo'){cdCancel();return}
  if(e.target.id=='cdOk'){const S=CD.sel;if(!S)return;if(S.k=='trash')cdFire({c:'trash',x:null});else if(S.acts&&S.acts.length==1&&S.acts[0].q==null&&S.acts[0].a==null)cdFire(S.acts[0])}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CD.sel)cdCancel()});
+/* what is affecting the piece on a square (shown in the hover popup) */
+function cdSqFx(S,q){const out=[];if(!S||!S.cd||!S.b[q])return out;const cd=S.cd,tl=n=>n+' turn'+(n==1?'':'s');
+ const lk=cd.lk.find(x=>x.q==q);if(lk)out.push({n:'Locked',d:lk.a==1?'It was locked: it stays locked until the next turn of the side that locked it ends.':'It cannot move on its next turn. It can still be captured.'});
+ const ar=cd.ar.find(x=>x.q==q);if(ar)out.push({n:'Armored',d:'If an enemy piece captures it, the capturing piece is lost and the armor breaks.'});
+ if(cd.ib.includes(q))out.push({n:'Inverted double',d:'Whenever it moves it must move twice in a row.'});
+ const vu=(cd.vu||[]).find(x=>x.q==q);if(vu)out.push({n:'Vulnerable',d:'Its own side may capture it. '+(vu.a==0?'Starts on the next turn of its owner and lasts 3 turns.':tl(vu.n)+' of its owner left.')});
+ return out}
 /* hover popup (desktop only): appears at the bottom right of the mouse */
 const cdTip={el:null,k:null};
 document.addEventListener('mousemove',e=>{
  const T=cdTip;if(!game||!game.card||!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches){if(T.el)T.el.classList.remove('on');T.k=null;return}
- const c=e.target.closest&&e.target.closest('.cdc[data-k]'),k=c&&!c.classList.contains('cdt')?c.dataset.k:null;
- if(!k){if(T.el)T.el.classList.remove('on');T.k=null;return}
+ const c=e.target.closest&&e.target.closest('.cdc[data-k]');let key=c&&!c.classList.contains('cdt')?'c:'+c.dataset.k:null,html=key?'<strong>'+esc(CD_INFO[c.dataset.k].n)+'</strong><span>'+esc(CD_INFO[c.dataset.k].d)+'</span>':'';
+ if(!key&&tab!='setup'){const sqe=e.target.closest&&e.target.closest('#sq .sq');if(sqe){const q=sqEls.indexOf(sqe),S=view==null?game.s:posAt(view),fx=q>=0?cdSqFx(S,q):[];if(fx.length){key='s:'+q+':'+fx.map(x=>x.n).join('|');html=fx.map(x=>'<strong>'+esc(x.n)+'</strong><span>'+esc(x.d)+'</span>').join('<hr>')}}}
+ if(!key){if(T.el)T.el.classList.remove('on');T.k=null;return}
  if(!T.el){T.el=document.createElement('div');T.el.id='cdTip';document.body.appendChild(T.el)}
- const el=T.el;
- if(T.k!==k){T.k=k;el.classList.remove('on');el.innerHTML='<strong>'+esc(CD_INFO[k].n)+'</strong><span>'+esc(CD_INFO[k].d)+'</span>';void el.offsetWidth}
+ const el=T.el,k=key;
+ if(T.k!==k){T.k=k;el.classList.remove('on');el.innerHTML=html;void el.offsetWidth}
  const w=el.offsetWidth,h=el.offsetHeight;let x=e.clientX+14,y=e.clientY+18;
  if(x+w>innerWidth-6)x=Math.max(6,e.clientX-w-10);if(y+h>innerHeight-6)y=Math.max(6,e.clientY-h-10);
  el.style.left=x+'px';el.style.top=y+'px';el.classList.add('on')});
