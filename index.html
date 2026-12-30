@@ -1894,15 +1894,29 @@ function guardMove(s,m,elo){
   for(const x of ms){const v=-nega(apply(s,x),1,-1e9,1e9);if(v>best){best=v;bm=x}if(x.f==m.f&&x.t==m.t&&x.pr==m.pr&&x.d==m.d)pl=v}
   if(pl!=null&&best-pl>=250&&bm){SF.st.guard=(SF.st.guard||0)+1;return bm}}catch(e){}finally{dl=save}
  return m}
+/* Strength by Elo WITHOUT Stockfish's UCI_Elo/Skill randomness (that one hangs queens even at 1800): search full strength at a depth that grows with Elo,
+   take the top lines, and pick among the moves that lose less than an allowed number of centipawns. Weak bots make small human errors, never absurd ones. */
+async function sfHuman(s,elo,cap,ms){
+ const top=elo>=2700,depth=elo<700?2:elo<900?3:elo<1100?4:elo<1300?5:elo<1500?6:elo<1700?7:elo<1900?9:elo<2100?11:elo<2400?13:top?0:16;
+ const mv=top?1:Math.max(2,Math.min(6,Math.round((2700-elo)/350)+2));
+ const T=Math.max(120,Math.min(cap,elo<1500?500:elo<2100?800:1400));
+ const r=await sfGo(fen(s),{limit:0,skill:20,depth,movetime:T,mpv:mv,kind:'bot'});
+ if(!r||!r.best)return null;
+ const sc=(r.sc||[]).filter(x=>x&&x.pv);if(!sc.length)return null;
+ const cpOf=x=>x.mate!=null?Math.sign(x.mate)*(10000-Math.abs(x.mate)*100):(x.cp||0);
+ const best=cpOf(sc[0]);let pickL=sc[0];
+ if(!top&&best<9000&&best>-9000){const margin=Math.max(0,(2500-elo)*.14),Tm=margin*.5+1;
+  const cand=sc.filter(x=>best-cpOf(x)<=margin&&cpOf(x)>-9000);let tot=0;const w=cand.map(x=>{const v=Math.exp(-(best-cpOf(x))/Tm);tot+=v;return v});
+  let t=Math.random()*tot;for(let i=0;i<cand.length;i++){t-=w[i];if(t<=0){pickL=cand[i];break}}}
+ const m=fromUci(s,pickL.pv.split(' ')[0],ms);return m?{m,cp:cpOf(pickL)}:null}
 async function think(s,elo,clockMs){const ms=legal(s);if(!ms.length)return null;
  if(game&&game.ill&&chance(.3)){const w=wildMove(s);if(w){sfFb('bot',s,'illegal-moves mode');return w}}const cap=Math.max(100,clockMs/22);
  if(game&&(game.v=='std'||game.v=='960')&&!game.fog&&!game.ill&&elo>=900){/* an obvious mate in 1 is almost always played */
   const mt=ms.find(m=>{const n=apply(s,m);return inCheck(n,n.turn)&&!legal(n).length});
   if(mt&&chance(Math.min(.99,.78+(elo-900)*.0006))){lastScore=9900;sfFb('bot',s,'mate in 1');return mt}}
  if(elo<1200&&chance((1200-elo)/1700)){lastScore=evalS(s);sfFb('bot',s,'weak bot: deliberate random move');return pick(ms)}
- if(sfOK(s)&&await sfReady(6000)){try{const r=await sfGo(fen(s),{...eloParams(elo,cap),kind:'bot'});
-   if(r&&r.best){const m=fromUci(s,r.best,ms);if(m){lastScore=scoreCp(r);return guardMove(s,m,elo)}}}catch(e){}}
- if(sfOK(s)&&SF.state=='bad'&&!window.__sfWarn){window.__sfWarn=1;try{SX.toast('Stockfish could not load, so this bot uses the weaker built-in engine')}catch(e){}}
+ if(sfOK(s)&&await sfReady(6000)){try{const h=await sfHuman(s,elo,cap,ms);if(h){lastScore=h.cp;return guardMove(s,h.m,elo)}}catch(e){}}
+ if(sfOK(s)&&SF.state!='ok'&&!window.__sfWarn){window.__sfWarn=1;try{SX.toast(SF.state=='bad'?'Stockfish could not load, so this bot uses the weaker built-in engine':'Stockfish is still loading, so early bot moves use the weaker built-in engine')}catch(e){}}
  sfFb('bot',s);let m=null;const pc=PERF.bot=='fast'?Math.min(cap,600):cap;try{m=await botMoveA(s,eloLv(elo),pc)}catch(e){}return guardMove(s,m,elo)}
 
 /* ---------- opening names, keyboard shortcuts, sound choices ---------- */
