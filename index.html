@@ -60,6 +60,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",syst
 .cdm{position:absolute;z-index:3;width:30%;height:30%;display:grid;place-items:center;border-radius:50%;background:var(--box3c,#33312d);border:1.5px solid var(--green,#81b64c);color:var(--green,#81b64c);pointer-events:none;font-style:normal}
 .cdm svg{width:68%;height:68%}.cdm b{font-size:calc(var(--bs)/8*.17);line-height:1;font-weight:900;color:var(--green,#81b64c)}
 .cdm.lk{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:40%;height:40%;background:rgba(70,74,80,.7);border:1.5px solid #aeb3b9;color:#d4d8dc;z-index:4}.cdm.ar{left:2px;top:2px}
+#prefRows .sx-set-row small{display:block;font-weight:500;opacity:.7;margin-top:2px}
 .cdm.ast{inset:0;left:0;top:0;width:100%;height:100%;border:0;border-radius:0;background:none;z-index:3;animation:astT 1.7s ease-in-out infinite;--st:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 0l2.600 9.400L24 12l-9.400 2.600L12 24l-2.600-9.400L0 12l9.400-2.600z'/%3E%3C/svg%3E");background-image:var(--st),var(--st),var(--st);background-repeat:no-repeat;background-size:28% 28%,20% 20%,24% 24%;background-position:34% 38%,64% 30%,52% 66%}
 .cdm.ast.w{--st:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 0l2.600 9.400L24 12l-9.400 2.600L12 24l-2.600-9.400L0 12l9.400-2.600z'/%3E%3C/svg%3E")}
 .cdm.ast::after{content:"";position:absolute;inset:0;background-image:var(--st),var(--st);background-repeat:no-repeat;background-size:19% 19%,23% 23%;background-position:70% 58%,38% 24%;animation:astT 1.7s ease-in-out infinite;animation-delay:-.85s}
@@ -1400,10 +1401,8 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
    <input type="checkbox" id="illegal" hidden>
    <div class="row" id="rowLive"><label class="chk2"><input type="checkbox" id="live"> Live evaluation (rate my moves + eval bar)</label></div>
    <div class="row" id="rowAF" hidden><label class="chk2"><input type="checkbox" id="autoflip"> Auto-flip board each move</label></div>
-   <div class="row"><input type="checkbox" id="chat" hidden><label class="chk2"><input type="checkbox" id="snd" checked> Sound</label><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
-   <div class="row"><span>Move sound</span><select id="sndPack"><option value="classic">Classic</option><option value="soft">Soft</option><option value="crisp">Crisp</option><option value="deep">Deep</option></select></div>
-   <div class="row"><label class="chk2"><input type="checkbox" id="quietBot"> Mute bot moves</label></div>
-   <div class="row"><label class="chk2"><input type="checkbox" id="tapConf"> Tap twice to confirm moves (touch screens)</label></div>
+   <div class="row"><input type="checkbox" id="chat" hidden><button class="btn g s" id="peek" hidden>Hold to peek</button></div>
+   <div id="prefHold" hidden><input type="checkbox" id="snd" checked><select id="sndPack"><option value="classic">Classic</option><option value="soft">Soft</option><option value="crisp">Crisp</option><option value="deep">Deep</option></select><input type="checkbox" id="quietBot"><input type="checkbox" id="tapConf"></div>
    <button class="btn" id="playb" hidden>▶ Play</button>
    <div id="status"></div>
    <div class="moves" id="moves" translate="no"></div>
@@ -4901,6 +4900,16 @@ function lkPanel(sel,mode){
 }
 /* ---- Settings: Performance ---- */
 function pfGpu(){try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(!g)return'none';const e=g.getExtension('WEBGL_debug_renderer_info'),r=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';return /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(r)?'soft':'ok'}catch(e){return'?'}}
+/* sound and input options live in Settings now (they apply to the whole site); the controls keep their ids and are parked in #prefHold while Settings is closed */
+function prefRescue(){const h=document.getElementById('prefHold');if(!h)return;for(const id of['snd','sndPack','quietBot','tapConf']){const e=document.getElementById(id);if(e&&e.parentNode!==h){e.classList.remove('sx-tog','sx-sel');h.appendChild(e)}}}
+function prefMount(){const wrap=$('#pg-settings').firstChild;if(!wrap||document.getElementById('prefRows'))return;prefRescue();
+ const g=id=>document.getElementById(id),host=($('#sxSnd')&&$('#sxSnd').closest('.sx-card'))||null;
+ const row=(label,hint,el,cls)=>{const r=document.createElement('div');r.className='sx-set-row';r.innerHTML='<span>'+label+(hint?'<small>'+hint+'</small>':'')+'</span>';el.classList.add(cls);r.appendChild(el);return r};
+ const box=document.createElement('div');box.id='prefRows';
+ box.appendChild(row('Move sound','The sound pack used for every game',g('sndPack'),'sx-sel'));
+ box.appendChild(row('Mute bot moves','No sound when the bot moves',g('quietBot'),'sx-tog'));
+ box.appendChild(row('Tap twice to confirm moves','Touch screens: first tap selects the square, second tap moves',g('tapConf'),'sx-tog'));
+ if(host)host.appendChild(box);else{const card=document.createElement('div');card.className='sx-card';card.style.marginTop='14px';card.innerHTML='<h3>\uD83D\uDD0A Sound</h3>';card.appendChild(box);wrap.appendChild(card)}}
 function pfMount(){const wrap=$('#pg-settings').firstChild;if(!wrap||document.getElementById('pfCard'))return;
  const sel=(k,label,hint,opts)=>'<div class="sx-set-row pf-row"><span>'+label+(hint?'<small>'+hint+'</small>':'')+'</span><select class="sx-sel" data-pf="'+k+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(PERF[k])===String(o[0])?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
  const tog=(k,label,hint)=>'<div class="sx-set-row pf-row"><span>'+label+(hint?'<small>'+hint+'</small>':'')+'</span><input type="checkbox" class="sx-tog" data-pft="'+k+'"'+(PERF[k]?' checked':'')+'></div>';
@@ -4929,6 +4938,7 @@ function pfMount(){const wrap=$('#pg-settings').firstChild;if(!wrap||document.ge
  card.addEventListener('click',e=>{const b=e.target.closest('[data-pfp]');if(b){perfPreset(b.dataset.pfp);PERF.autoDone=1;perfSave();pfMountRe();return}if(e.target.id==='pfRst'){perfPreset('balanced');PERF.auto=1;PERF.autoDone=0;PERF.fps=0;perfSave();perfApply();pfMountRe()}});
  function pfMountRe(){card.remove();pfMount()}}
 R.settings=()=>{
+ try{prefRescue()}catch(e){}
  const cells=LK_START.map((p,i)=>'<div class="ob-s '+((((i>>3)+(i&7))%2)?'d':'l')+'" data-i="'+i+'">'+(p?'<i class="ob-p '+p+'"></i>':'')+'</div>').join('');
  const hasPic=!!LOOK.bgimg,hasVid=!!LOOK.bgvid,hasBg=!!(LOOK.bg||hasPic||hasVid),blV=LOOK.blur==null?24:LOOK.blur;
  const bgrow='<div class="bgx"><div class="bgx-tiles">'
@@ -4961,6 +4971,7 @@ R.settings=()=>{
     +'\nThe node counts and the "id name" line come straight from the engine, so they cannot come from the built-in one. Play a bot or run an analysis (standard chess), then watch the search counter go up.';return true};
   paint();const iv=setInterval(()=>{if(!paint())clearInterval(iv)},700);
   document.getElementById('sfDbgGo').onclick=async e=>{e.target.disabled=true;await (window.SFTest&&window.SFTest());e.target.disabled=false;paint()}}
+ try{prefMount()}catch(e){console.error(e)}
  try{pfMount()}catch(e){console.error(e)}
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
