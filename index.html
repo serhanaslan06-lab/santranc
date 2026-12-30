@@ -3385,7 +3385,7 @@ function curCfg(mode){const ev=id=>Math.max(100,Math.min(3200,+$(id).value||100)
  return{elo:el,persona:pe}}
 function resolveMode(){return $('who').value}
 function rollSide(){if(SEL.tab=='vs')return;if(SEL.as=='r')$('who').value=Math.random()<.5?'w':'b';setFlip($('who').value=='b')}
-function stOppSync(){const g=document.getElementById('stOppG');if(!g)return;if(!g.children.length){const av=b=>b.img?'<img src="'+b.img+'" alt="" draggable="false">':'';g.innerHTML='<button type="button" class="st-ob" data-v="e"><span class="st-av">'+ENG_AV+'</span><b>Engine</b></button>'+OTHERBOTS.map((b,k)=>'<button type="button" class="st-ob" data-v="o'+k+'"><span class="st-av">'+av(b)+'</span><b>'+b.name+'</b></button>').join('')}
+function stOppSync(){const g=document.getElementById('stOppG');if(!g)return;if(!g.children.length){const av=b=>b.img?'<img src="'+b.img+'" alt="" draggable="false">':'';g.innerHTML='<button type="button" class="st-ob" data-v="e"><span class="st-av">'+ENG_AV+'</span><b>Engine</b></button>'}
  {const es=document.getElementById('stEloSec');if(es){es.hidden=SEL.tab!='eng';const v=Math.max(100,Math.min(3200,+document.getElementById('eloN').value||1200));document.getElementById('stER').value=v;document.getElementById('stEN').value=v}}
  const cur=SEL.tab=='evil'?'o'+Math.max(0,OTHERBOTS.indexOf(SEL.ob||EVIL)):'e';g.querySelectorAll('.st-ob').forEach(x=>x.classList.toggle('on',x.dataset.v==cur))}
 function syncSel(){const m=SEL.tab=='vs'?SEL.vs.mode:(SEL.as=='b'?'b':'w');$('who').value=m;uiMode();
