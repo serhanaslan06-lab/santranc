@@ -900,9 +900,9 @@ body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VI
 .ps-search{flex:1 1 140px;min-width:0;background:var(--box3c,#33312d);border:1px solid rgba(255,255,255,.08);border-radius:9px;color:#fff;padding:9px 12px;font:600 14px inherit;font-family:inherit}
 .ps-chip{background:var(--btnc,#3d3a37);color:#e6e6e6;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 12px;font:700 12.5px/1 inherit;font-family:inherit;cursor:pointer}.ps-chip.on{background:var(--green,#81b64c);color:#fff;border-color:transparent}
 .ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px;max-height:460px;overflow:auto;padding:3px}
-.ps-card{position:relative;background:var(--box3c,#33312d);border:2px solid transparent;border-radius:11px;padding:9px 6px 8px;cursor:pointer;text-align:center;font:inherit;color:#fff;transition:background .12s,transform .12s}
+.ps-card{position:relative;overflow:hidden;background:var(--box3c,#33312d);border:2px solid transparent;border-radius:11px;padding:9px 6px 8px;cursor:pointer;text-align:center;font:inherit;color:#fff;transition:background .12s,transform .12s}
 .ps-card:hover{background:var(--btn2c,#4b4946);transform:translateY(-1px)}.ps-card.on{border-color:var(--green,#81b64c);background:var(--btn2c,#4b4946)}
-.ps-pv{display:flex;justify-content:center;align-items:center;height:76px}.ps-pv img{width:70px;height:70px;display:block;transition:opacity .16s,transform .16s}.ps-pv img.sw{opacity:0;transform:scale(.86)}
+.ps-pv{position:relative;overflow:hidden;height:78px;margin:-9px -6px 0}.ps-pv img{position:absolute;left:50%;top:4px;width:70px;height:70px;margin-left:-35px;display:block;transform:translateX(0);transition:transform .42s cubic-bezier(.45,0,.2,1);will-change:transform}.ps-pv img.in{transform:translateX(150px)}.ps-pv img.out{transform:translateX(-150px)}
 .ps-card b{display:block;font-size:13px;margin-top:6px;line-height:1.15}.ps-card small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .ps-nc{position:absolute;top:5px;right:5px;font:800 9.5px/1 inherit;font-family:inherit;letter-spacing:.4px;background:#c98a1b;color:#1a1200;border-radius:5px;padding:3px 4px}
 .ps-empty{opacity:.7;text-align:center;padding:18px 0;font-weight:600}
@@ -4931,24 +4931,26 @@ const PS_SEQ=['wK','bK','wQ','bQ','wR','bR','wB','bB','wN','bN','wP','bP'];
 /* each set card shows one piece at a time and steps through all twelve, so every set can be compared piece by piece */
 function psCycle(){
  clearInterval(psCycle.t);if((window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.classList.contains('pf-na'))return;
- let i=0;const pre=k=>document.querySelectorAll('#psGrid img[data-set]').forEach(im=>{const u=new Image();u.src=psUrl(im.dataset.set,PS_SEQ[k])});
- psCycle.t=setInterval(()=>{const imgs=document.querySelectorAll('#psGrid img[data-set]');if(!imgs.length){clearInterval(psCycle.t);return}
+ let i=0;const pre=k=>document.querySelectorAll('#psGrid .ps-pv').forEach(w=>{const u=new Image();u.src=psUrl(w.dataset.set,PS_SEQ[k])});
+ /* the next piece slides in from the right while the old one slides out to the left; the card edge clips both */
+ psCycle.t=setInterval(()=>{const ws=document.querySelectorAll('#psGrid .ps-pv');if(!ws.length){clearInterval(psCycle.t);return}
   if(document.hidden)return;i=(i+1)%PS_SEQ.length;const k=PS_SEQ[i];
-  imgs.forEach(im=>{im.classList.add('sw');setTimeout(()=>{im.src=psUrl(im.dataset.set,k);im.classList.remove('sw')},160)});pre((i+1)%PS_SEQ.length)},1400);
+  ws.forEach(w=>{const cur=w.querySelector('img:not(.out)');if(!cur)return;const nx=new Image();nx.alt='';nx.className='in';nx.src=psUrl(w.dataset.set,k);w.appendChild(nx);
+   void nx.offsetWidth;cur.classList.add('out');nx.classList.remove('in');setTimeout(()=>{if(cur.parentNode)cur.remove()},480)});pre((i+1)%PS_SEQ.length)},1400);
  pre(1)}
 /* all piece pictures are fetched in small batches when Settings opens (first pieces first) and released when you leave */
 function psPreload(){
- psFree();const L=psPreload.l=[],seq=PS_SEQ,ids=PSETS.map(x=>x[0]),cur=LOOK.set||'cburnett';
+ psFree(1);const L=psPreload.l=[],seq=PS_SEQ,ids=PSETS.map(x=>x[0]),cur=LOOK.set||'cburnett';
  const q=[];for(const k of seq)for(const id of[cur].concat(ids.filter(x=>x!==cur)))q.push([id,k]);
  let i=0;const tick=()=>{if(psPreload.l!==L)return;for(let n=0;n<16&&i<q.length;n++,i++){const im=new Image();im.decoding='async';im.src=psUrl(q[i][0],q[i][1]);L.push(im)}if(i<q.length)psPreload.t=setTimeout(tick,50)};
  tick()}
-function psFree(){clearTimeout(psPreload.t);clearInterval(psCycle.t);(psPreload.l||[]).forEach(im=>{im.src=''});psPreload.l=null}
+function psFree(keepCycle){clearTimeout(psPreload.t);if(!keepCycle)clearInterval(psCycle.t);(psPreload.l||[]).forEach(im=>{im.src=''});psPreload.l=null}
 function psMount(){
  const root=document.getElementById('psBox');if(!root)return;
  let tab=psMount.tab||'sets',flt=psMount.flt||'all',q=psMount.q||'';
  const TABS=[['sets','Piece sets'],['board','Board'],['custom','Customize'],['cred','Credits']];
  const prev=id=>'<img alt="" data-set="'+id+'" src="'+psUrl(id,PS_SEQ[0])+'">';
- const card=(id,nm,sub,nc)=>'<button type="button" class="ps-card'+((LOOK.set||'cburnett')===id?' on':'')+'" data-id="'+id+'" title="'+esc(nm+' · '+sub)+'">'+'<div class="ps-pv">'+prev(id)+'</div><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></button>';
+ const card=(id,nm,sub,nc)=>'<button type="button" class="ps-card'+((LOOK.set||'cburnett')===id?' on':'')+'" data-id="'+id+'" title="'+esc(nm+' · '+sub)+'">'+'<div class="ps-pv" data-set="'+id+'">'+prev(id)+'</div><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></button>';
  const draw=()=>{
   psMount.tab=tab;root.innerHTML='<div class="ps-tabs" role="tablist">'+TABS.map(x=>'<button type="button" role="tab" class="ps-tab'+(tab==x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="ps-body" id="psBody"></div>';
   const body=document.getElementById('psBody');lkPanel.mount=null;
