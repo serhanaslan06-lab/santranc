@@ -895,13 +895,14 @@ body{top:0!important}.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VI
 .ps-tab{flex:1 0 auto;white-space:nowrap;background:none;border:0;color:#cfcfcf;padding:9px 14px;border-radius:8px;font:700 13.5px/1.1 inherit;font-family:inherit;cursor:pointer;transition:background .12s,color .12s}
 .ps-tab:hover{background:var(--btn2c,#4b4946);color:#fff}.ps-tab.on{background:var(--green,#81b64c);color:#fff}
 @media(max-width:480px){.ps-tab{padding:9px 8px;font-size:12.5px}.ps-body{padding:12px 10px}}
-.ps-body{padding:14px}.ps-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ps-body{padding:14px}.ps-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--box3c,#33312d);border-radius:12px;padding:10px 14px;margin-bottom:12px}.ps-sn b{display:block;color:#fff;font-size:15px}.ps-sn small{opacity:.7;font-size:12px}.ps-sp{display:flex;flex-wrap:wrap;gap:2px;flex:1 1 260px}.ps-sp img{width:clamp(30px,7.5vw,46px);height:clamp(30px,7.5vw,46px);display:block}
+.ps-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .ps-search{flex:1 1 140px;min-width:0;background:var(--box3c,#33312d);border:1px solid rgba(255,255,255,.08);border-radius:9px;color:#fff;padding:9px 12px;font:600 14px inherit;font-family:inherit}
 .ps-chip{background:var(--btnc,#3d3a37);color:#e6e6e6;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 12px;font:700 12.5px/1 inherit;font-family:inherit;cursor:pointer}.ps-chip.on{background:var(--green,#81b64c);color:#fff;border-color:transparent}
-.ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;max-height:360px;overflow:auto;padding:3px}
+.ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px;max-height:460px;overflow:auto;padding:3px}
 .ps-card{position:relative;background:var(--box3c,#33312d);border:2px solid transparent;border-radius:11px;padding:9px 6px 8px;cursor:pointer;text-align:center;font:inherit;color:#fff;transition:background .12s,transform .12s}
 .ps-card:hover{background:var(--btn2c,#4b4946);transform:translateY(-1px)}.ps-card.on{border-color:var(--green,#81b64c);background:var(--btn2c,#4b4946)}
-.ps-pv{display:flex;justify-content:center;gap:0}.ps-pv img{width:34px;height:34px;display:block;margin:0 -3px}
+.ps-pv{display:flex;justify-content:center;align-items:center;height:76px}.ps-pv img{width:70px;height:70px;display:block;transition:opacity .16s,transform .16s}.ps-pv img.sw{opacity:0;transform:scale(.86)}
 .ps-card b{display:block;font-size:13px;margin-top:6px;line-height:1.15}.ps-card small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .ps-nc{position:absolute;top:5px;right:5px;font:800 9.5px/1 inherit;font-family:inherit;letter-spacing:.4px;background:#c98a1b;color:#1a1200;border-radius:5px;padding:3px 4px}
 .ps-empty{opacity:.7;text-align:center;padding:18px 0;font-weight:600}
@@ -4926,33 +4927,43 @@ function lkCommit(part){
 }
 const lkHex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#808080';
 /* ---- Settings: tabbed box under the board preview (piece sets / board / customise / credits) ---- */
+const PS_SEQ=['wK','bK','wQ','bQ','wR','bR','wB','bB','wN','bN','wP','bP'];
+/* each set card shows one piece at a time and steps through all twelve, so every set can be compared piece by piece */
+function psCycle(){
+ clearInterval(psCycle.t);if((window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.classList.contains('pf-na'))return;
+ let i=0;const pre=k=>document.querySelectorAll('#psGrid img[data-set]').forEach(im=>{const u=new Image();u.src=psUrl(im.dataset.set,PS_SEQ[k])});
+ psCycle.t=setInterval(()=>{const imgs=document.querySelectorAll('#psGrid img[data-set]');if(!imgs.length){clearInterval(psCycle.t);return}
+  if(document.hidden)return;i=(i+1)%PS_SEQ.length;const k=PS_SEQ[i];
+  imgs.forEach(im=>{im.classList.add('sw');setTimeout(()=>{im.src=psUrl(im.dataset.set,k);im.classList.remove('sw')},160)});pre((i+1)%PS_SEQ.length)},1400);
+ pre(1)}
 function psMount(){
  const root=document.getElementById('psBox');if(!root)return;
  let tab=psMount.tab||'sets',flt=psMount.flt||'all',q=psMount.q||'';
  const TABS=[['sets','Piece sets'],['board','Board'],['custom','Customize'],['cred','Credits']];
- const prev=id=>['wK','bQ','wN'].map(k=>'<img loading="lazy" alt="" src="'+psUrl(id,k)+'">').join('');
+ const prev=id=>'<img alt="" data-set="'+id+'" src="'+psUrl(id,PS_SEQ[0])+'">';
  const card=(id,nm,sub,nc)=>'<button type="button" class="ps-card'+((LOOK.set||'cburnett')===id?' on':'')+'" data-id="'+id+'" title="'+esc(nm+' · '+sub)+'">'+(nc?'<span class="ps-nc" title="Non-commercial licence">NC</span>':'')+'<div class="ps-pv">'+prev(id)+'</div><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></button>';
  const draw=()=>{
   psMount.tab=tab;root.innerHTML='<div class="ps-tabs" role="tablist">'+TABS.map(x=>'<button type="button" role="tab" class="ps-tab'+(tab==x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="ps-body" id="psBody"></div>';
   const body=document.getElementById('psBody');lkPanel.mount=null;
   if(tab=='sets'){
-   const cur=LOOK.set&&PS_BY[LOOK.set];
-   body.innerHTML='<div class="ps-top"><input type="search" class="ps-search" id="psQ" placeholder="Search sets" value="'+esc(q)+'">'+[['all','All'],['free','Any use'],['nc','Non-commercial']].map(x=>'<button type="button" class="ps-chip'+(flt==x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="ps-grid" id="psGrid"></div>';
+   const cur=PS_BY[LOOK.set||'cburnett'];
+   body.innerHTML='<div class="ps-strip" id="psStrip"></div><div class="ps-top"><input type="search" class="ps-search" id="psQ" placeholder="Search sets" value="'+esc(q)+'">'+'</div><div class="ps-grid" id="psGrid"></div>';
    const list=()=>{const g=document.getElementById('psGrid'),qq=q.trim().toLowerCase();
-    let h=PSETS.filter(x=>(flt=='all'||(flt=='nc')==!!x[4])&&(!qq||(x[1]+' '+x[2]).toLowerCase().includes(qq))).map(x=>card(x[0],x[1],x[2],x[4])).join('');
-    g.innerHTML=h||'<div class="ps-empty" style="grid-column:1/-1">No sets match</div>'};
-   list();
+    let h=PSETS.filter(x=>(!qq||(x[1]+' '+x[2]).toLowerCase().includes(qq))).map(x=>card(x[0],x[1],x[2],x[4])).join('');
+    g.innerHTML=h||'<div class="ps-empty" style="grid-column:1/-1">No sets match</div>';psCycle()};
+   const strip=()=>{const c=PS_BY[LOOK.set||'cburnett'];document.getElementById('psStrip').innerHTML='<div class="ps-sn"><b>'+esc(c[1])+'</b><small>'+esc(c[2])+'</small></div><div class="ps-sp">'+['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP'].map(k=>'<img alt="" src="'+psUrl(c[0],k)+'">').join('')+'</div>'};
+   strip();list();
    document.getElementById('psQ').oninput=e=>{q=psMount.q=e.target.value;list()};
-   body.querySelectorAll('.ps-chip').forEach(b=>b.onclick=()=>{flt=psMount.flt=b.dataset.f;draw()});
-   document.getElementById('psGrid').onclick=e=>{const c=e.target.closest('.ps-card');if(!c)return;LOOK.set=c.dataset.id;lkCommit();document.querySelectorAll('#psGrid .ps-card').forEach(x=>x.classList.toggle('on',x===c))};
+   document.getElementById('psGrid').onclick=e=>{const c=e.target.closest('.ps-card');if(!c)return;LOOK.set=c.dataset.id;lkCommit();strip();document.querySelectorAll('#psGrid .ps-card').forEach(x=>x.classList.toggle('on',x===c))};
   }else if(tab=='board'){
    const m=document.createElement('div');m.className='lk-panel';m.style.cssText='margin:0;border:0;border-left:0;padding:0;background:none';body.appendChild(m);lkPanel.mount=m;lkPanel(null,'board');
   }else if(tab=='custom'){
    const z=Math.round(+LOOK.psz||100);
-   body.innerHTML='<div class="ps-row"><span>Piece size<small>Shrink or grow the pieces inside their squares</small></span><div style="display:flex;align-items:center;gap:10px"><input type="range" id="psZ" min="70" max="110" step="1" value="'+z+'"><b id="psZv" style="min-width:46px;text-align:right">'+z+'%</b></div></div>'
+   body.innerHTML=(psMount.sel?'<div id="psPieceEd" class="lk-panel" style="margin:0 0 6px"></div>':'')+'<div class="ps-row"><span>Piece size<small>Shrink or grow the pieces inside their squares</small></span><div style="display:flex;align-items:center;gap:10px"><input type="range" id="psZ" min="70" max="110" step="1" value="'+z+'"><b id="psZv" style="min-width:46px;text-align:right">'+z+'%</b></div></div>'
     +'<div class="ps-row"><span>Piece shadow<small>A soft shadow under every piece</small></span><input type="checkbox" class="sx-tog" id="psSh" '+(LOOK.psh?'checked':'')+'></div>'
     +'<div class="ps-row"><span>Your own pictures<small>Tap any piece on the board above to replace it with your own image. That works on top of the chosen set.</small></span></div>'
     +'<div class="ps-row" style="justify-content:flex-start;gap:10px"><button type="button" class="lk-btn r" id="psR1">Reset size and shadow</button><button type="button" class="lk-btn r" id="psR2">Back to the default set</button></div>';
+   if(psMount.sel){lkPanel.mount=document.getElementById('psPieceEd');lkPanel(psMount.sel,'piece')}
    const zi=document.getElementById('psZ');zi.oninput=()=>{LOOK.psz=+zi.value;document.getElementById('psZv').textContent=zi.value+'%';applyPieces()};zi.onchange=()=>lkCommit();
    document.getElementById('psSh').onchange=e=>{LOOK.psh=e.target.checked;lkCommit()};
    document.getElementById('psR1').onclick=()=>{LOOK.psz=100;LOOK.psh=false;lkCommit();draw()};
@@ -4963,8 +4974,9 @@ function psMount(){
     +'Piece artwork comes from the <a href="https://github.com/lichess-org/lila/tree/master/public/piece" target="_blank" rel="noopener">Lichess project</a> and keeps its authors licences. Sets marked <b>NC</b> are free for non-commercial use only.<table><tr><th>Set</th><th>Author</th><th>Licence</th></tr>'
     +PSETS.map(x=>'<tr><td>'+esc(x[1])+(x[4]?' <span class="ps-nc" style="position:static;display:inline-block">NC</span>':'')+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td></tr>').join('')+'</table></div>';
   }
-  root.querySelectorAll('.ps-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+  root.querySelectorAll('.ps-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;psMount.sel=null;draw()});
  };
+ psMount.go=(t,sel)=>{tab=t;psMount.sel=sel||null;draw();try{root.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}};
  draw();
 }
 function lkPanel(sel,mode){
@@ -5039,7 +5051,7 @@ R.settings=()=>{
   +((hasPic||hasVid)?'<div class="bgx-blur"><div class="bgx-bh"><b>Blur behind panels and text</b><span class="bgx-pill" id="lkBlurV">'+blV+' px</span></div><input type="range" id="lkBlur" min="0" max="60" step="1" value="'+blV+'"><small>Computers only. Phones and tablets use a dark tint instead of blur.</small></div>':'')+'</div>';
  $('#pg-settings').innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:16px">'+t('set_title')+'</h1><div class="sx-card lk-card"><h3 class="lk-h">🌐 '+t('langs')+'</h3>'+
   '<div class="sx-set-row" style="padding:0;border:0"><select id="sxGT" class="sx-sel" style="width:100%" translate="no"><option value="">English</option>'+GT_LANGS.map(x=>'<option value="'+x[0]+'"'+(prefs.gt===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
-  '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">♟ '+t('lk_title')+'</h3><div class="lk-board" id="lkBoard" translate="no">'+cells+'</div><p class="lk-hint">'+t('lk_hint')+'</p><div class="ps-box" id="psBox"></div><div id="lkPanel" class="lk-panel"></div><div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="lkRP">'+t('lk_reset_pieces')+'</button></div>'+
+  '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h">♟ '+t('lk_title')+'</h3><div class="lk-board" id="lkBoard" translate="no">'+cells+'</div><p class="lk-hint">'+t('lk_hint')+'</p><div class="ps-box" id="psBox"></div><div style="text-align:center;margin-top:10px"><button type="button" class="lk-btn r" id="lkRP">'+t('lk_reset_pieces')+'</button></div>'+
   '</div><div class="sx-card lk-card" style="margin-top:14px"><h3 class="lk-h"><span class="ic-w"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-1 1.600-2.100-.4-1.100.2-2.400 1.600-2.400H17a4 4 0 0 0 4-4c0-5-4-9.500-9-9.500z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10" cy="7" r="1.200"/><circle cx="15" cy="7" r="1.200"/></svg></span> '+t('lk_theme')+'</h3>'+
    '<div class="th-stage" aria-label="Preview"><span class="th-cap">Preview · tap a part to change its colour</span><div class="th-box" data-for="box" tabindex="0" role="button" aria-label="'+t('lk_box')+'"><span class="th-tag">'+t('lk_box')+'</span><b class="th-t">ChessPuzzles</b><small class="th-s">Boxes and panels look like this</small><div class="th-bs"><div class="th-b th-b1" data-for="acc" tabindex="0" role="button" aria-label="'+t('lk_acc')+'"><span class="th-tag">'+t('lk_acc')+'</span>Play</div><div class="th-b th-b2" data-for="btn" tabindex="0" role="button" aria-label="'+t('lk_btn')+'"><span class="th-tag">'+t('lk_btn')+'</span>Analysis</div><div class="th-b th-b2" data-for="btn" tabindex="0" role="button" aria-label="'+t('lk_btn')+'"><span class="th-tag">'+t('lk_btn')+'</span>Friends</div></div></div></div>'+
    '<div class="th-rows">'+[['acc',t('lk_acc'),'#81b64c'],['btn',t('lk_btn'),'#3d3a37'],['box',t('lk_box'),'#262421']].map(x=>'<div class="lk-row th-row" data-k="'+x[0]+'"><b>'+x[1]+'</b><code class="th-hex" data-k="'+x[0]+'">'+lkHex(LOOK[x[0]]||x[2]).toUpperCase()+'</code><input type="color" data-th="'+x[0]+'" value="'+lkHex(LOOK[x[0]]||x[2])+'"'+(x[0]==='acc'?' data-noalpha="1"':' data-alpha="'+(LOOK[x[0]+'A']==null?1:LOOK[x[0]+'A'])+'"')+'></div>').join('')+'</div>'+
@@ -5068,11 +5080,11 @@ R.settings=()=>{
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
  {let selSq=null,boardSel=false;const hl=()=>{$$('#lkBoard .ob-s').forEach(c=>c.classList.toggle('lk-sel',!boardSel&&c.dataset.i===selSq));$('#lkBoard').classList.toggle('lk-selb',boardSel)};
   $('#lkBoard').onclick=e=>{const c=e.target.closest('.ob-s');if(!c)return;const p=LK_START[+c.dataset.i];selSq=c.dataset.i;boardSel=!p;hl();
-   if(p){lkPanel(p,'piece');lkPick(d=>{LOOK.p[p]=d;lkCommit();lkPanel(p,'piece')},256,'image/png')}else lkPanel(null,'board')};
+   if(p)psMount.go('custom',p);else psMount.go('board')};
   $$('#pg-settings [data-th]').forEach(i=>{const hx=()=>{const e=document.querySelector('.th-hex[data-k="'+i.dataset.th+'"]');if(e)e.textContent=i.value.toUpperCase()+(i.dataset.th!=='acc'&&i.dataset.alpha!==undefined&&+i.dataset.alpha<1?' · '+Math.round(+i.dataset.alpha*100)+'%':'')};const sv=()=>{LOOK[i.dataset.th]=i.value;if(i.dataset.th!=='acc')LOOK[i.dataset.th+'A']=i.dataset.alpha===undefined?1:+i.dataset.alpha;hx()};i.oninput=()=>{sv();applyColours()};i.onchange=()=>{sv();lkCommit('colours')};hx();new MutationObserver(hx).observe(i,{attributes:true,attributeFilter:['data-alpha','value']})});
   $$('#pg-settings .th-stage [data-for]').forEach(el=>{const go=e=>{e.stopPropagation();const sw=document.querySelector('#pg-settings .th-row[data-k="'+el.dataset.for+'"] .lk-sw');if(sw)sw.click()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}}});
   $('#lkThR').onclick=()=>{LOOK.acc=LOOK.box=LOOK.btn='';LOOK.boxA=LOOK.btnA=1;lkCommit();R.settings()};
-  $('#lkRP').onclick=()=>{LOOK.p={};lkCommit();lkPanel(null,'')};
+  $('#lkRP').onclick=()=>{LOOK.p={};lkCommit();psMount.go(psMount.tab||'sets')};
   {const ct=$('.bgx-c');if(ct)ct.onclick=e=>{const b=ct.querySelector('.lk-sw');if(b&&!e.target.closest('.lk-sw'))b.click()}}
   {const bl=$('#lkBlur');if(bl)bl.oninput=e=>{LOOK.blur=+e.target.value;$('#lkBlurV').textContent=LOOK.blur+' px';lkCommit('colours')}}
   $('#lkBgC').oninput=e=>{LOOK.bg=e.target.value;applyBg()};$('#lkBgC').onchange=e=>{LOOK.bg=e.target.value;lkCommit('bg');setTimeout(()=>{if(location.hash==='#/settings')R.settings()},30)};
