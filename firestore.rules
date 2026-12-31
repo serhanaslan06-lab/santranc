@@ -619,6 +619,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- unban requests: one document per banned player (id = their uid), so only one can ever exist; players cannot edit it ----
+    match /unbans/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isMod());
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && exists(/databases/$(database)/documents/bans/$(uid))
+                    && request.resource.data.keys().hasOnly(['by','byName','msg','at','status'])
+                    && request.resource.data.by == request.auth.uid
+                    && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
+                    && request.resource.data.msg is string
+                    && request.resource.data.msg.size() >= 5 && request.resource.data.msg.size() <= 800
+                    && request.resource.data.status == 'open'
+                    && request.resource.data.at is int
+                    && request.resource.data.at > request.time.toMillis() - 120000
+                    && request.resource.data.at < request.time.toMillis() + 120000;
+      allow update: if isMod()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','handledBy','handledByName','handledAt'])
+                    && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isMod();
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

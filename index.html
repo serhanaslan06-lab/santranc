@@ -1539,6 +1539,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
  <section class="sx-page" id="pg-leaders" hidden></section>
  <section class="sx-page" id="pg-gallery" hidden></section>
  <section class="sx-page" id="pg-contact" hidden></section>
+ <section class="sx-page" id="pg-unban" hidden></section>
  <section class="sx-page" id="pg-piece" hidden></section>
 </div>
 <div id="sxBan" role="alert" hidden></div>
@@ -4680,6 +4681,10 @@ const FBK={
  async getMyGames(){const f=await loadFB(),F=f.F,u=this.user;if(!u)return[];let sn;try{sn=await F.getDocs(F.query(F.collection(f.db,'games'),F.where('users','array-contains',u.uid),F.limit(200)))}catch(e){throw wrap(e)}
   return sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(d=>d.status==='done'&&Array.isArray(d.moves)&&d.moves.length)},
  async sendReport(target,reason,detail,game){const f=await loadFB(),m=this.user;if(!m)throw{code:'auth'};const d={by:m.uid,byName:m.username,target:target.uid,targetName:target.username,reason:reason,detail:String(detail||'').slice(0,300),status:'open',at:Date.now()};if(game)d.game=String(game).slice(0,40);try{await f.F.addDoc(f.F.collection(f.db,'reports'),d)}catch(e){throw wrap(e)}},
+ async sendUnban(msg){const f=await loadFB(),m=this.user;if(!m)throw{code:'auth'};try{await f.F.setDoc(f.F.doc(f.db,'unbans',m.uid),{by:m.uid,byName:m.username,msg:String(msg||'').trim().slice(0,800),at:Date.now(),status:'open'})}catch(e){throw wrap(e)}},
+ async getMyUnban(){const f=await loadFB(),m=this.user;if(!m)return null;try{const d=await f.F.getDoc(f.F.doc(f.db,'unbans',m.uid));return d.exists()?d.data():null}catch(e){return null}},
+ async getUnbans(){const f=await loadFB(),F=f.F;let sn;try{sn=await F.getDocs(F.query(F.collection(f.db,'unbans'),F.where('status','==','open'),F.limit(100)))}catch(e){throw wrap(e)}return sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0))},
+ async handleUnban(uid,status){const f=await loadFB(),m=this.user;try{await f.F.updateDoc(f.F.doc(f.db,'unbans',uid),{status:status,handledBy:m.uid,handledByName:m.username,handledAt:Date.now()})}catch(e){throw wrap(e)}},
  async getReports(open){const f=await loadFB(),F=f.F;let sn;try{sn=await F.getDocs(F.query(F.collection(f.db,'reports'),open?F.where('status','==','open'):F.where('status','in',['resolved','dismissed']),F.limit(100)))}catch(e){throw wrap(e)}
   return sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.at||0)-(a.at||0))},
  async handleReport(id,status){const f=await loadFB(),m=this.user;try{await f.F.updateDoc(f.F.doc(f.db,'reports',id),{status:status,handledBy:m.uid,handledByName:m.username,handledAt:Date.now()})}catch(e){throw wrap(e)}},
@@ -4705,8 +4710,8 @@ const FBK={
   return{players:sn.docs.map(d=>profFrom(d.id,d.data())),last:sn.docs.length?sn.docs[sn.docs.length-1]:null,full:sn.docs.length>=25};
  },
  async getBan(uid){return fetchBan(uid)},
- async setBan(uid,until){const f=await loadFB(),m=this.user;try{await f.F.setDoc(f.F.doc(f.db,'bans',uid),{until:until,by:m.uid,at:Date.now()})}catch(e){throw wrap(e)}},
- async clearBan(uid){const f=await loadFB();try{await f.F.deleteDoc(f.F.doc(f.db,'bans',uid))}catch(e){throw wrap(e)}},
+ async setBan(uid,until){const f=await loadFB(),m=this.user;try{await f.F.setDoc(f.F.doc(f.db,'bans',uid),{until:until,by:m.uid,at:Date.now()})}catch(e){throw wrap(e)}try{await f.F.deleteDoc(f.F.doc(f.db,'unbans',uid))}catch(e){}},
+ async clearBan(uid){const f=await loadFB();try{await f.F.deleteDoc(f.F.doc(f.db,'bans',uid))}catch(e){throw wrap(e)}try{await f.F.deleteDoc(f.F.doc(f.db,'unbans',uid))}catch(e){}},
  async setMyStats(uid,v){const f=await loadFB();try{await f.F.updateDoc(f.F.doc(f.db,'users',uid),v)}catch(e){throw wrap(e)}},
  async setRating(uid,r){const f=await loadFB();try{await f.F.updateDoc(f.F.doc(f.db,'users',uid),{rating:r})}catch(e){throw wrap(e)}},
  subscribeFriends(cb){
@@ -4822,7 +4827,7 @@ const errText=e=>{const k='e_'+((e&&e.code)||'gen'),m=t(k);return m===k?t('e_gen
 const errHtml=e=>esc(errText(e))+(e&&e.raw?'<span class="sx-code">('+esc(e.raw)+')</span>':'');
 
 /* ---------- pages ---------- */
-const PAGES=['staff','home','bots','versus','coach','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis','invite','leaders','gallery','piece','contact'];
+const PAGES=['staff','home','bots','versus','coach','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis','invite','leaders','gallery','piece','contact','unban'];
 const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
 const R={};
 let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
@@ -5310,6 +5315,15 @@ async function stfReports(){
    b.disabled=true;try{await Auth.handleReport(id,st);Auth.logAct('report',{uid:rep.target,username:rep.targetName},(st==='resolved'?'resolved':'dismissed')+' report: '+(REP_R[rep.reason]||rep.reason)+' (from '+(rep.byName||'?')+')');toast(t('mod_done'));stfReports()}catch(er){b.disabled=false;toast('Could not update the report')}};
  }catch(e){if(STF===g)box.innerHTML='<div class="sx-err-box">'+errHtml(e)+'</div>'}
 }
+async function stfUnbans(){
+ const box=$('#stfPUnb');if(!box)return;box.innerHTML='<div class="sx-loading">'+t('loading')+'</div>';
+ let L;try{L=await Auth.getUnbans()}catch(e){box.innerHTML='<p class="an-hint">Could not load. If this is new, publish the updated database rules.</p>';return}
+ const uc=$('#stfUc');if(uc)uc.textContent=L.length?' ('+L.length+')':'';
+ const ago2=ms=>ms?ago(ms):'';
+ box.innerHTML='<h3 style="margin:0 0 4px">Unban requests</h3><p class="an-hint" style="margin:0 0 8px">Each banned player can send one request. Unbanning removes the ban and clears the request.</p>'+(L.length?L.map(r=>'<div class="ct-msg"><div class="ct-mh"><a class="u-link" href="#/user/'+encodeURIComponent(r.byName)+'"><b translate="no" class="notranslate">'+esc(r.byName)+'</b></a><span style="opacity:.6">'+esc(ago2(r.at))+'</span></div><p class="ct-mb">'+esc(r.msg)+'</p><div class="ct-ma"><button type="button" class="lk-btn" data-ua="'+esc(r.id)+'">Unban</button><button type="button" class="lk-btn r" data-ur="'+esc(r.id)+'">Decline</button></div></div>').join(''):'<p class="an-hint">No open requests.</p>');
+ const find=id=>L.find(x=>x.id===id);
+ $$('[data-ua]',box).forEach(b=>b.onclick=async()=>{const r=find(b.dataset.ua);b.disabled=true;try{await Auth.clearBan(r.id);Auth.logAct('unban',{uid:r.id,username:r.byName},'unbanned after an appeal');toast('Unbanned '+r.byName);stfUnbans()}catch(e){b.disabled=false;toast('Could not unban')}});
+ $$('[data-ur]',box).forEach(b=>b.onclick=async()=>{const r=find(b.dataset.ur);b.disabled=true;try{await Auth.handleUnban(r.id,'rejected');Auth.logAct('unban',{uid:r.id,username:r.byName},'declined an unban request');stfUnbans()}catch(e){b.disabled=false;toast('Could not save')}})}
 R.staff=async()=>{
  const box=$('#pg-staff'),m=me();
  if(!Auth.social||!m){location.replace('#/home');return}
@@ -5319,12 +5333,13 @@ R.staff=async()=>{
  const staff=[...modMap.entries()].sort((a,b)=>(a[1]==='admin'?0:1)-(b[1]==='admin'?0:1));
  box.innerHTML='<div class="sx-wrap pl-wrap"><div class="pl-head"><h1>Staff</h1></div>'+
   '<div class="sx-card" style="margin-bottom:14px"><h3>Team</h3><div class="stf-team" id="stfTeam"></div></div>'+
-  '<div class="stf-tabs"><button type="button" data-tb="rep" class="on">Reports<span id="stfRc"></span></button><button type="button" data-tb="post">Announcements</button><button type="button" data-tb="log">Logs</button></div>'+
+  '<div class="stf-tabs"><button type="button" data-tb="rep" class="on">Reports<span id="stfRc"></span></button><button type="button" data-tb="unb">Unban requests<span id="stfUc"></span></button><button type="button" data-tb="post">Announcements</button><button type="button" data-tb="log">Logs</button></div>'+
   '<div class="sx-card" id="stfPRep"><div id="stfRep"></div></div>'+
+  '<div class="sx-card" id="stfPUnb" hidden></div>'+
   '<div class="sx-card" id="stfPPost" hidden></div>'+
   '<div class="sx-card" id="stfPLog" hidden><div class="pl-head" style="margin-bottom:8px"><h3 style="margin:0">Action log</h3><select class="pl-sort" id="stfF" translate="no"><option value="">All actions</option>'+Object.keys(STF_T).map(k=>'<option value="'+k+'">'+STF_T[k]+'</option>').join('')+'</select></div><p class="an-hint" style="margin-bottom:10px">Every ban, Elo change, rank change and handled report is recorded here and cannot be edited or deleted.</p><div id="stfList"></div><div class="pl-foot" id="stfFoot"></div></div></div>';
  $('#stfF').onchange=e=>{STF.f=e.target.value;stfPaint()};ddEnhance($('#stfF'));
- $$('.stf-tabs button').forEach(b=>b.onclick=()=>{$$('.stf-tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#stfPRep').hidden=b.dataset.tb!=='rep';$('#stfPLog').hidden=b.dataset.tb!=='log';$('#stfPPost').hidden=b.dataset.tb!=='post';if(b.dataset.tb==='post'&&hooks.staffPosts)hooks.staffPosts($('#stfPPost'))});
+ $$('.stf-tabs button').forEach(b=>b.onclick=()=>{$$('.stf-tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#stfPRep').hidden=b.dataset.tb!=='rep';$('#stfPLog').hidden=b.dataset.tb!=='log';$('#stfPPost').hidden=b.dataset.tb!=='post';$('#stfPUnb').hidden=b.dataset.tb!=='unb';if(b.dataset.tb==='unb')stfUnbans();if(b.dataset.tb==='post'&&hooks.staffPosts)hooks.staffPosts($('#stfPPost'))});
  stfReports();
  stfLoad();
  try{const pr=await Auth.getProfiles(staff.map(x=>x[0]));if(!$('#stfTeam'))return;$('#stfTeam').innerHTML=staff.map(x=>{const p=pr[x[0]];return'<a class="stf-m" href="#/user/'+encodeURIComponent(p?p.username:'')+'"><span class="sx-av">'+avH(p)+'</span><span translate="no" class="notranslate">'+esc(p?p.username:'?')+'</span>'+modH(x[0])+'</a>'}).join('')}catch(e){}
@@ -5551,7 +5566,7 @@ function route(){
  $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&r.sub==='analysis'&&a.dataset.r==='analysis')||(r.page==='play'&&r.sub!=='analysis'&&a.dataset.r===(window.CoachSess?'coach':'bots')&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
  {const sd=$('#sxSide'),cu=sd&&$('[aria-current=page]',sd);if(cu&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=Math.max(0,cu.offsetLeft-70)}
- document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',coach:'Coach',staff:'Staff',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),invite:'Invite',leaders:'Leaderboard',gallery:'Piece gallery',piece:'Custom piece',contact:'Contact',notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',coach:'Coach',staff:'Staff',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),invite:'Invite',leaders:'Leaderboard',gallery:'Piece gallery',piece:'Custom piece',contact:'Contact',unban:'Unban request',notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
 }
 window.addEventListener('hashchange',route);
 
@@ -5838,7 +5853,7 @@ const tcLabel=(b,i)=>i?(b/60)+' | '+i:(b/60)+' min';
 const NEOS=X.NEOS,GLY=X.GLY,Board=X.Board;
 const snd=(n,d)=>{try{window.SXSnd&&window.SXSnd.play(n,d)}catch(e){}};
 const sndMove=(st,m,ns)=>{try{const l=window.SXSnd.forMove(st,m,ns,Rules);l.forEach((n,i)=>snd(n,i*.1))}catch(e){}};
-const banBox=id=>{$('#'+id).innerHTML='<div class="sx-wrap sx-narrow"><div class="sx-err-box">⛔ '+esc(X.me().ban.until===0?t('ban_perm_you'):t('ban_until_you',{d:new Date(X.me().ban.until).toLocaleString()}))+'</div></div>'};
+const banBox=id=>{$('#'+id).innerHTML='<div class="sx-wrap sx-narrow"><div class="sx-err-box">⛔ '+esc(X.me().ban.until===0?t('ban_perm_you'):t('ban_until_you',{d:new Date(X.me().ban.until).toLocaleString()}))+'<div style="margin-top:12px"><a class="sx-btn s" href="#/unban">Request an unban</a></div></div></div>'};
 const fmt=ms=>{ms=Math.max(0,ms);if(ms<10000)return(ms/1000).toFixed(1);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
 /* Glicko rating (what chess.com uses): new players have a high rating deviation (RD) so their rating moves fast, and it settles as they play.
    The same formula and constants are checked by firestore.rules, so a changed browser cannot award itself points. */
@@ -8273,7 +8288,8 @@ function paintGallery(){
 const CT_CATS=[['bug','Bug report'],['idea','Suggestion'],['account','Account help'],['other','Something else']];
 let CTI=[],ctFlt='new';
 R.contact=()=>{
- const box=$('#pg-contact'),u=X.me(),adm=!!(u&&X.isAdmin(u.uid)),can=!!(X.Auth.social&&u);let cat='bug';
+ const box=$('#pg-contact'),u=X.me();if(u&&X.banned()){box.innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1>Contact</h1><div class="sx-card ct-card"><h3>Your account is banned</h3><p class="ct-sub">Banned accounts cannot use the contact form. You can send one unban request instead.</p><a class="ct-btn" style="display:inline-block;text-decoration:none" href="#/unban">Request an unban</a></div></div>';return}
+ const adm=!!(u&&X.isAdmin(u.uid)),can=!!(X.Auth.social&&u);let cat='bug';
  let last=0;try{last=+localStorage.getItem('cs_ct_last')||0}catch(e){}
  box.innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:6px">Contact</h1><p class="ct-sub">Found a bug, have an idea, or need help with your account? Write to us here. We read every message.</p>'
   +'<div class="sx-card ct-card" id="ctForm">'+(can?
@@ -8309,6 +8325,24 @@ async function ctInbox(box){
  try{const f=await X.loadFB(),F=f.F,sn=await F.getDocs(F.query(F.collection(f.db,'contact'),F.orderBy('at','desc'),F.limit(100)));CTI=sn.docs.map(d=>Object.assign({id:d.id},d.data()))}
  catch(e){L.innerHTML='<p class="ct-sub" style="margin-top:12px">Could not load the inbox. If this is new, publish the updated database rules.</p>';return}
  paint()}
+
+/* ---------- unban request: a banned player may send exactly one ---------- */
+R.unban=async()=>{
+ const box=$('#pg-unban'),u=X.me();
+ const wrap=h=>box.innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:6px">Unban request</h1>'+h+'</div>';
+ if(!X.Auth.social||!u){wrap('<div class="sx-card ct-card"><p class="ct-sub">Sign in to the banned account first.</p><a class="ct-btn" style="display:inline-block;text-decoration:none" href="#/account/login">Sign in</a></div>');return}
+ if(!X.banned()){wrap('<div class="sx-card ct-card"><h3>This account is not banned</h3><p class="ct-sub">Nothing to appeal. If you have a question, use the <a class="u-link" href="#/contact">contact page</a>.</p></div>');return}
+ wrap('<div class="sx-loading">'+esc(t('loading'))+'</div>');
+ const ex=await X.Auth.getMyUnban();if(location.hash.indexOf('#/unban')!==0)return;
+ const bt=u.ban.until===0?'permanently':'until '+new Date(u.ban.until).toLocaleString();
+ if(ex){wrap('<div class="sx-card ct-card"><h3>'+(ex.status==='rejected'?'Your request was declined':'Your request was sent')+'</h3><p class="ct-sub">'+(ex.status==='rejected'?'A moderator reviewed it and the ban stays. Each player can send only one request.':'A moderator will look at it. You can only send one request, so there is nothing more to do right now.')+'</p><div class="ct-msg"><div class="ct-mh"><b>Your message</b></div><p class="ct-mb">'+esc(ex.msg)+'</p></div></div>');return}
+ wrap('<p class="ct-sub">Your account is banned '+esc(bt)+'. You can send <b>one</b> request asking for the ban to be lifted, so take a moment to write it well. Explain what happened and why you should be unbanned.</p><div class="sx-card ct-card"><label class="ct-lab" for="ubMsg" style="margin-top:0">Your request</label><textarea class="ct-ta" id="ubMsg" maxlength="800" placeholder="Why do you think the ban should be lifted?"></textarea><div class="ct-cnt"><span id="ubN">0</span> / 800</div><div class="ct-err" id="ubErr"></div><div class="ct-send"><button type="button" class="ct-btn" id="ubGo">Send my one request</button></div></div>');
+ const ta=$('#ubMsg',box);ta.oninput=()=>{$('#ubN',box).textContent=ta.value.length};
+ $('#ubGo',box).onclick=async()=>{const err=$('#ubErr',box),btn=$('#ubGo',box),m=ta.value.trim();err.textContent='';
+  if(m.length<5){err.textContent='Please write a little more.';return}
+  if(!await sxConfirm('You can only send this request once. Send it now?','Send',false))return;
+  btn.disabled=true;btn.textContent='Sending…';
+  try{await X.Auth.sendUnban(m);R.unban()}catch(e){btn.disabled=false;btn.textContent='Send my one request';err.textContent=(e&&e.code==='perm')?'You already sent a request, or sending is not switched on yet.':'Could not send. Try again.'}}};
 
 /* ---------- leaderboards ---------- */
 const LB={tab:'week',cache:{}};
