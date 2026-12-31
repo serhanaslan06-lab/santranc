@@ -1397,6 +1397,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
  <a class="sx-nl" href="#/play" data-tab="pieces"><i>✨</i><span class="sx-nt" data-i18n="nv_pieces">Pieces</span></a>
  <span id="sxBadge" hidden style="display:none!important"></span>
  <a class="sx-nl" href="#/info" data-r="info"><i>ℹ</i><span class="sx-nt" data-i18n="nv_info">Info</span></a>
+ <a class="sx-nl" href="#/contact" data-r="contact"><i>✉</i><span class="sx-nt">Contact</span></a>
 </nav>
 </header>
 
@@ -1537,6 +1538,7 @@ window.addEventListener('load',function(){ld=true;go()});document.addEventListen
  <section class="sx-page" id="pg-invite" hidden></section>
  <section class="sx-page" id="pg-leaders" hidden></section>
  <section class="sx-page" id="pg-gallery" hidden></section>
+ <section class="sx-page" id="pg-contact" hidden></section>
  <section class="sx-page" id="pg-piece" hidden></section>
 </div>
 <div id="sxBan" role="alert" hidden></div>
@@ -4820,7 +4822,7 @@ const errText=e=>{const k='e_'+((e&&e.code)||'gen'),m=t(k);return m===k?t('e_gen
 const errHtml=e=>esc(errText(e))+(e&&e.raw?'<span class="sx-code">('+esc(e.raw)+')</span>':'');
 
 /* ---------- pages ---------- */
-const PAGES=['staff','home','bots','versus','coach','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis','invite','leaders','gallery','piece'];
+const PAGES=['staff','home','bots','versus','coach','play','profile','friends','user','notifications','info','settings','account','online','game','messages','players','puzzles','analysis','invite','leaders','gallery','piece','contact'];
 const AVATARS=['🙂','😎','🤓','🦊','🐼','🦁','🐯','🐸','🦉','🚀','👑','♞'];
 const R={};
 let curUser=null,userSeq=0,profCache={},capObj=null,flash='';
@@ -5549,7 +5551,7 @@ function route(){
  $$('#sxh [data-r]').forEach(a=>{const on=a.dataset.r===r.page||(r.page==='account'&&a.dataset.r==='profile')||(r.page==='play'&&r.sub==='analysis'&&a.dataset.r==='analysis')||(r.page==='play'&&r.sub!=='analysis'&&a.dataset.r===(window.CoachSess?'coach':'bots')&&!pendingTab);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  closeMenus();updateHeader();
  {const sd=$('#sxSide'),cu=sd&&$('[aria-current=page]',sd);if(cu&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=Math.max(0,cu.offsetLeft-70)}
- document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',coach:'Coach',staff:'Staff',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),invite:'Invite',leaders:'Leaderboard',gallery:'Piece gallery',piece:'Custom piece',notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
+ document.title=(CFG.siteName||'Chess')+' – '+({online:t('o_play'),game:t('o_play'),home:t('home'),bots:'Bots',versus:'Versus',coach:'Coach',staff:'Staff',play:t('m_play'),profile:t('profile'),friends:t('friends'),user:t('profile'),messages:t('messages'),players:t('pl_all'),analysis:t('an_t'),puzzles:t('pz_title'),invite:'Invite',leaders:'Leaderboard',gallery:'Piece gallery',piece:'Custom piece',contact:'Contact',notifications:t('notifications'),info:t('info'),settings:t('settings'),account:t('signin')}[r.page]);
 }
 window.addEventListener('hashchange',route);
 
@@ -7415,6 +7417,7 @@ const I={
  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
  trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
  stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
  info:F+'<path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8M12 13v4M8.5 20h7M10 17h4"/>',
  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2-.5-1.3.3-2.4 1.7-2.4H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor" stroke="none"/>',
@@ -7425,7 +7428,7 @@ const I={
  p_n:'<path d="M7 20h11M8 20c0-4 1-6 3-8-2 .5-4 1-5 3l-2-2 6-8c3-1 7 1 7 6 0 3-1 6-1 9"/>',
  p_p:'<circle cx="12" cy="6.5" r="2.6"/><path d="M10 10.5h4l.8 4.5H9.2zM7 20h10M8.5 17.5h7"/>'
 };
-const M={'🧑':'person','🏰':'rookol','🏆':'trophy','🎨':'palette','ℹ':'info','🙂':'smile','😎':'cool','🤔':'think','😏':'smirk','😮':'wow','😵':'dizzy','😋':'yum','😈':'devil','🤩':'star','😬':'grimace','😐':'neutral','🥱':'sleepy','🤨':'brow','🤪':'zany','🤓':'nerd','🤖':'robot','🐣':'chick','🦊':'fox','🐼':'panda','🦁':'lion','🐯':'tiger','🐸':'frog','🦉':'owl','🚀':'rocket','👑':'crown','💬':'chat','🔍':'search','🔧':'wrench','🔗':'link','⚔':'swords','🧩':'puzzle','🌐':'globe','📷':'camera','📊':'chart','👥':'users','👤':'user','⏮':'first','⏭':'last','🗑':'trash','⬇':'download','🎯':'target','✨':'sparkles','⛶':'full','🎲':'dice','⛔':'ban','👁':'eye','⇅':'swapv','⇄':'swaph','⚙':'gear','☰':'menu','🏠':'home','✏':'pencil','👋':'wave','⏰':'alarm','⏱':'timer','⚑':'flag','🏳':'flag','🔔':'bell','🖼':'image','🔊':'volume','🔒':'lock','➕':'plus','🔑':'key','⚡':'bolt','📈':'trend','⏹':'stop','♔':'p_k','♚':'p_k','♕':'p_q','♛':'p_q','♖':'p_r','♜':'p_r','♗':'p_b','♝':'p_b','♘':'p_n','♞':'p_n','♙':'p_p','♟':'p_p'};
+const M={'🧑':'person','🏰':'rookol','🏆':'trophy','🎨':'palette','ℹ':'info','✉':'mail','🙂':'smile','😎':'cool','🤔':'think','😏':'smirk','😮':'wow','😵':'dizzy','😋':'yum','😈':'devil','🤩':'star','😬':'grimace','😐':'neutral','🥱':'sleepy','🤨':'brow','🤪':'zany','🤓':'nerd','🤖':'robot','🐣':'chick','🦊':'fox','🐼':'panda','🦁':'lion','🐯':'tiger','🐸':'frog','🦉':'owl','🚀':'rocket','👑':'crown','💬':'chat','🔍':'search','🔧':'wrench','🔗':'link','⚔':'swords','🧩':'puzzle','🌐':'globe','📷':'camera','📊':'chart','👥':'users','👤':'user','⏮':'first','⏭':'last','🗑':'trash','⬇':'download','🎯':'target','✨':'sparkles','⛶':'full','🎲':'dice','⛔':'ban','👁':'eye','⇅':'swapv','⇄':'swaph','⚙':'gear','☰':'menu','🏠':'home','✏':'pencil','👋':'wave','⏰':'alarm','⏱':'timer','⚑':'flag','🏳':'flag','🔔':'bell','🖼':'image','🔊':'volume','🔒':'lock','➕':'plus','🔑':'key','⚡':'bolt','📈':'trend','⏹':'stop','♔':'p_k','♚':'p_k','♕':'p_q','♛':'p_q','♖':'p_r','♜':'p_r','♗':'p_b','♝':'p_b','♘':'p_n','♞':'p_n','♙':'p_p','♟':'p_p'};
 const rx=new RegExp('('+Object.keys(M).map(k=>k.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')).join('|')+')\\uFE0F?','g');
 const rxs=new RegExp('(?:'+Object.keys(M).map(k=>k.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')).join('|')+')\\uFE0F?\\s?','g');
 const svg=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(I[n]||'')+'</svg>';
@@ -8252,6 +8255,60 @@ function paintGallery(){
  $$('[data-use]',g).forEach(b=>b.onclick=()=>{const d=GAL[+b.dataset.use];useDef({n:d.name,g:d.g,v:d.v,mv:mvParse(d.mv),img:d.img||''})});
  $$('[data-sh]',g).forEach(b=>b.onclick=()=>{const d=GAL[+b.dataset.sh];X.sharePiece({n:d.name,g:d.g,v:d.v,mv:mvParse(d.mv),img:d.img||''})});
  $$('[data-del]',g).forEach(b=>b.onclick=async()=>{const d=GAL[+b.dataset.del];if(!await sxConfirm('Delete "'+d.name+'" from the gallery?','Delete',true))return;try{const f=await X.loadFB();await f.F.deleteDoc(f.F.doc(f.db,'pieces',d.id));GAL=GAL.filter(x=>x!==d);paintGallery();X.toast('Deleted')}catch(e){X.toast('Could not delete')}})}
+
+/* ---------- contact page: anyone signed in writes to the staff, admins read the inbox ---------- */
+{const st=document.createElement('style');st.textContent=`
+.ct-card{padding:20px}.ct-card h3{margin:0 0 6px;color:#fff;font-size:17px}.ct-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+.ct-lab{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:#e6e6e6}
+.ct-in,.ct-ta{width:100%;box-sizing:border-box;background:var(--box3c,#33312d);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:#fff;padding:11px 13px;font:600 15px/1.4 inherit;font-family:inherit}
+.ct-in:focus,.ct-ta:focus{outline:2px solid var(--green,#81b64c);outline-offset:0}.ct-ta{min-height:150px;resize:vertical}
+.ct-cnt{text-align:right;font-size:12px;opacity:.65;margin-top:4px}.ct-err{color:#ff8a80;font-weight:600;margin-top:10px;min-height:1em}
+.ct-ok{background:rgba(var(--accrgb,129,182,76),.18);border:1px solid var(--green,#81b64c);border-radius:12px;padding:16px;font-weight:700;line-height:1.5}
+.ct-send{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ct-btn{background:var(--green,#81b64c);color:#fff;border:0;border-radius:10px;padding:12px 22px;font:800 15px/1 inherit;font-family:inherit;cursor:pointer;transition:transform .12s,filter .12s}.ct-btn:hover{filter:brightness(1.08)}.ct-btn:active{transform:scale(.97)}.ct-btn:disabled{opacity:.5;cursor:default}
+.ct-msg{background:var(--box2c,#1d1c1a);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--green,#81b64c);border-radius:10px;padding:12px 14px;margin-top:10px}.ct-msg.done{opacity:.55;border-left-color:#777}
+.ct-mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.ct-mh b{color:#fff}.ct-tag{background:var(--btnc,#3d3a37);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}
+.ct-mb{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.5;font-size:14.5px}.ct-ma{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+`;document.head.appendChild(st)}
+const CT_CATS=[['bug','Bug report'],['idea','Suggestion'],['account','Account help'],['other','Something else']];
+let CTI=[],ctFlt='new';
+R.contact=()=>{
+ const box=$('#pg-contact'),u=X.me(),adm=!!(u&&X.isAdmin(u.uid)),can=!!(X.Auth.social&&u);let cat='bug';
+ let last=0;try{last=+localStorage.getItem('cs_ct_last')||0}catch(e){}
+ box.innerHTML='<div class="sx-wrap sx-narrow" style="max-width:720px"><h1 style="margin-bottom:6px">Contact</h1><p class="ct-sub">Found a bug, have an idea, or need help with your account? Write to us here. We read every message.</p>'
+  +'<div class="sx-card ct-card" id="ctForm">'+(can?
+   '<div class="gx-tabs" id="ctCat" style="margin-bottom:0">'+CT_CATS.map(c=>'<button type="button" data-c="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'
+   +'<label class="ct-lab" for="ctMail">Your email <span style="opacity:.6;font-weight:600">(optional, only if you want a reply by email)</span></label><input class="ct-in" id="ctMail" type="email" maxlength="120" autocomplete="email" value="'+esc(u.email||'')+'">'
+   +'<label class="ct-lab" for="ctMsg">Message</label><textarea class="ct-ta" id="ctMsg" maxlength="1500" placeholder="Tell us what happened or what you would like to see. For a bug, say what you did and what you expected."></textarea><div class="ct-cnt"><span id="ctN">0</span> / 1500</div>'
+   +'<div class="ct-err" id="ctErr"></div><div class="ct-send"><button type="button" class="ct-btn" id="ctGo">Send message</button><small style="opacity:.65">Sent as <b>'+esc(u.username)+'</b></small></div>'
+   :'<h3>Sign in to write to us</h3><p class="ct-sub" style="margin:8px 0 14px">Messages are tied to an account so we can stop spam and reply to you.</p>'+(X.Auth.social?'<a class="ct-btn" style="display:inline-block;text-decoration:none" href="#/account/login">Sign in</a>':'<p class="ct-sub">Contact needs the online account system.</p>'))
+  +'</div>'+(adm?'<div class="sx-card ct-card" style="margin-top:16px"><h3>Inbox <small style="opacity:.6;font-weight:600">(admins only)</small></h3><div class="gx-tabs" id="ctFlt" style="margin:10px 0 0"><button type="button" data-f="new">New</button><button type="button" data-f="done">Done</button><button type="button" data-f="all">All</button></div><div id="ctList"><div class="sx-loading">Loading…</div></div></div>':'')+'</div>';
+ if(can){
+  const paint=()=>$$('#ctCat button',box).forEach(b=>b.classList.toggle('on',b.dataset.c===cat));paint();
+  $$('#ctCat button',box).forEach(b=>b.onclick=()=>{cat=b.dataset.c;paint()});
+  const ta=$('#ctMsg',box),n=$('#ctN',box);ta.oninput=()=>{n.textContent=ta.value.length};
+  $('#ctGo',box).onclick=async()=>{const err=$('#ctErr',box),btn=$('#ctGo',box),msg=ta.value.trim(),mail=$('#ctMail',box).value.trim();err.textContent='';
+   if(msg.length<5){err.textContent='Please write a little more.';return}
+   if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){err.textContent='That email does not look right.';return}
+   const wait=60000-(Date.now()-last);if(wait>0){err.textContent='Please wait '+Math.ceil(wait/1000)+' seconds before sending another message.';return}
+   btn.disabled=true;btn.textContent='Sending…';
+   try{const f=await X.loadFB();await f.F.addDoc(f.F.collection(f.db,'contact'),{by:u.uid,byName:u.username,cat:cat,email:mail,msg:msg,at:Date.now(),status:'new'});
+    try{localStorage.setItem('cs_ct_last',String(Date.now()))}catch(e){}
+    $('#ctForm',box).innerHTML='<div class="ct-ok">Thank you! Your message was sent. 💌<br><span style="font-weight:600;opacity:.8">We will look at it soon.</span></div><div class="ct-send"><button type="button" class="ct-btn" id="ctAgain">Write another</button></div>';
+    $('#ctAgain',box).onclick=()=>R.contact()}
+   catch(e){btn.disabled=false;btn.textContent='Send message';err.textContent=(e&&e.code==='permission-denied')?'Sending is not switched on yet. The site owner needs to publish the new database rules.':'Could not send. Check your connection and try again.'}}}
+ if(adm)ctInbox(box)};
+async function ctInbox(box){
+ const L=$('#ctList',box);if(!L)return;
+ const paint=()=>{$$('#ctFlt button',box).forEach(b=>{b.classList.toggle('on',b.dataset.f===ctFlt);b.onclick=()=>{ctFlt=b.dataset.f;paint()}});
+  const list=CTI.filter(m=>ctFlt=='all'||(ctFlt=='done')===(m.status=='done'));
+  L.innerHTML=list.length?list.map(m=>'<div class="ct-msg'+(m.status=='done'?' done':'')+'"><div class="ct-mh"><b>'+X.unm(m.byName||'?')+'</b><span class="ct-tag">'+esc((CT_CATS.find(c=>c[0]==m.cat)||['',m.cat])[1])+'</span><span style="opacity:.6">'+esc(X.ago?X.ago(m.at):new Date(m.at).toLocaleString())+'</span>'+(m.email?'<a class="u-link" href="mailto:'+esc(m.email)+'">'+esc(m.email)+'</a>':'')+'</div><p class="ct-mb">'+esc(m.msg)+'</p><div class="ct-ma">'
+   +'<button type="button" class="lk-btn" data-d="'+m.id+'">'+(m.status=='done'?'Mark as new':'Mark as done')+'</button><button type="button" class="lk-btn r" data-x="'+m.id+'">Delete</button></div></div>').join(''):'<p class="ct-sub" style="margin-top:12px">Nothing here.</p>';
+  $$('[data-d]',L).forEach(b=>b.onclick=async()=>{const m=CTI.find(x=>x.id===b.dataset.d),ns=m.status=='done'?'new':'done';try{const f=await X.loadFB(),u=X.me();await f.F.updateDoc(f.F.doc(f.db,'contact',m.id),{status:ns,doneBy:u.uid,doneAt:Date.now()});m.status=ns;paint()}catch(e){X.toast('Could not update')}});
+  $$('[data-x]',L).forEach(b=>b.onclick=async()=>{if(!await sxConfirm('Delete this message for good?','Delete',true))return;try{const f=await X.loadFB();await f.F.deleteDoc(f.F.doc(f.db,'contact',b.dataset.x));CTI=CTI.filter(x=>x.id!==b.dataset.x);paint()}catch(e){X.toast('Could not delete')}})};
+ try{const f=await X.loadFB(),F=f.F,sn=await F.getDocs(F.query(F.collection(f.db,'contact'),F.orderBy('at','desc'),F.limit(100)));CTI=sn.docs.map(d=>Object.assign({id:d.id},d.data()))}
+ catch(e){L.innerHTML='<p class="ct-sub" style="margin-top:12px">Could not load the inbox. If this is new, publish the updated database rules.</p>';return}
+ paint()}
 
 /* ---------- leaderboards ---------- */
 const LB={tab:'week',cache:{}};

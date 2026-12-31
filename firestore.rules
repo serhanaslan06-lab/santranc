@@ -598,6 +598,27 @@ service cloud.firestore {
                     && request.resource.data.n == resource.data.n + 1;
     }
 
+    // ---- contact form: any signed-in, non-banned user may write one message; only admins read, mark or delete them ----
+    match /contact/{id} {
+      allow read: if isAdmin();
+      allow create: if request.auth != null && notBanned()
+                    && request.resource.data.keys().hasOnly(['by','byName','cat','email','msg','at','status'])
+                    && request.resource.data.by == request.auth.uid
+                    && request.resource.data.byName is string && request.resource.data.byName.size() <= 40
+                    && request.resource.data.cat in ['bug','idea','account','other']
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 120
+                    && request.resource.data.msg is string
+                    && request.resource.data.msg.size() >= 5 && request.resource.data.msg.size() <= 1500
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.at is int
+                    && request.resource.data.at > request.time.toMillis() - 120000
+                    && request.resource.data.at < request.time.toMillis() + 120000;
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','doneBy','doneAt'])
+                    && request.resource.data.status in ['new','done'];
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
