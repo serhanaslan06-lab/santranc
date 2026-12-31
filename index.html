@@ -4936,12 +4936,19 @@ function psCycle(){
   if(document.hidden)return;i=(i+1)%PS_SEQ.length;const k=PS_SEQ[i];
   imgs.forEach(im=>{im.classList.add('sw');setTimeout(()=>{im.src=psUrl(im.dataset.set,k);im.classList.remove('sw')},160)});pre((i+1)%PS_SEQ.length)},1400);
  pre(1)}
+/* all piece pictures are fetched in small batches when Settings opens (first pieces first) and released when you leave */
+function psPreload(){
+ psFree();const L=psPreload.l=[],seq=PS_SEQ,ids=PSETS.map(x=>x[0]),cur=LOOK.set||'cburnett';
+ const q=[];for(const k of seq)for(const id of[cur].concat(ids.filter(x=>x!==cur)))q.push([id,k]);
+ let i=0;const tick=()=>{if(psPreload.l!==L)return;for(let n=0;n<16&&i<q.length;n++,i++){const im=new Image();im.decoding='async';im.src=psUrl(q[i][0],q[i][1]);L.push(im)}if(i<q.length)psPreload.t=setTimeout(tick,50)};
+ tick()}
+function psFree(){clearTimeout(psPreload.t);clearInterval(psCycle.t);(psPreload.l||[]).forEach(im=>{im.src=''});psPreload.l=null}
 function psMount(){
  const root=document.getElementById('psBox');if(!root)return;
  let tab=psMount.tab||'sets',flt=psMount.flt||'all',q=psMount.q||'';
  const TABS=[['sets','Piece sets'],['board','Board'],['custom','Customize'],['cred','Credits']];
  const prev=id=>'<img alt="" data-set="'+id+'" src="'+psUrl(id,PS_SEQ[0])+'">';
- const card=(id,nm,sub,nc)=>'<button type="button" class="ps-card'+((LOOK.set||'cburnett')===id?' on':'')+'" data-id="'+id+'" title="'+esc(nm+' · '+sub)+'">'+(nc?'<span class="ps-nc" title="Non-commercial licence">NC</span>':'')+'<div class="ps-pv">'+prev(id)+'</div><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></button>';
+ const card=(id,nm,sub,nc)=>'<button type="button" class="ps-card'+((LOOK.set||'cburnett')===id?' on':'')+'" data-id="'+id+'" title="'+esc(nm+' · '+sub)+'">'+'<div class="ps-pv">'+prev(id)+'</div><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></button>';
  const draw=()=>{
   psMount.tab=tab;root.innerHTML='<div class="ps-tabs" role="tablist">'+TABS.map(x=>'<button type="button" role="tab" class="ps-tab'+(tab==x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="ps-body" id="psBody"></div>';
   const body=document.getElementById('psBody');lkPanel.mount=null;
@@ -4970,9 +4977,9 @@ function psMount(){
    document.getElementById('psR2').onclick=()=>{LOOK.set='cburnett';lkCommit();draw()};
   }else{
    const cur=LOOK.set&&PS_BY[LOOK.set];
-   body.innerHTML='<div class="ps-cred">'+(cur?'<div class="ps-cur"><b>'+esc(cur[1])+'</b> by '+esc(cur[2])+'<br>Licence: '+esc(cur[3])+(cur[4]?' <span class="ps-nc" style="position:static;display:inline-block">NC</span>':'')+'</div>':'<div class="ps-cur">The default set is Cburnett by Colin M.L. Burnett (GPLv2+).</div>')
-    +'Piece artwork comes from the <a href="https://github.com/lichess-org/lila/tree/master/public/piece" target="_blank" rel="noopener">Lichess project</a> and keeps its authors licences. Sets marked <b>NC</b> are free for non-commercial use only.<table><tr><th>Set</th><th>Author</th><th>Licence</th></tr>'
-    +PSETS.map(x=>'<tr><td>'+esc(x[1])+(x[4]?' <span class="ps-nc" style="position:static;display:inline-block">NC</span>':'')+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td></tr>').join('')+'</table></div>';
+   body.innerHTML='<div class="ps-cred">'+(cur?'<div class="ps-cur"><b>'+esc(cur[1])+'</b> by '+esc(cur[2])+'<br>Licence: '+esc(cur[3])+'</div>':'<div class="ps-cur">The default set is Cburnett by Colin M.L. Burnett (GPLv2+).</div>')
+    +'Piece artwork comes from the <a href="https://github.com/lichess-org/lila/tree/master/public/piece" target="_blank" rel="noopener">Lichess project</a> and keeps its authors licences.<table><tr><th>Set</th><th>Author</th><th>Licence</th></tr>'
+    +PSETS.map(x=>'<tr><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td></tr>').join('')+'</table></div>';
   }
   root.querySelectorAll('.ps-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;psMount.sel=null;draw()});
  };
@@ -5074,7 +5081,7 @@ R.settings=()=>{
     +'\nThe node counts and the "id name" line come straight from the engine, so they cannot come from the built-in one. Play a bot or run an analysis (standard chess), then watch the search counter go up.';return true};
   paint();const iv=setInterval(()=>{if(!paint())clearInterval(iv)},700);
   document.getElementById('sfDbgGo').onclick=async e=>{e.target.disabled=true;await (window.SFTest&&window.SFTest());e.target.disabled=false;paint()}}
- try{psMount()}catch(e){console.error(e)}
+ try{psMount();psPreload()}catch(e){console.error(e)}
  try{prefMount()}catch(e){console.error(e)}
  try{pfMount()}catch(e){console.error(e)}
  $('#sxGT').onchange=e=>{const v=e.target.value;if(!v){if(prefs.gt)gtOff();return}gtActivate(v)};
@@ -5551,7 +5558,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected)return;if(!e.targ
 
 /* ---------- router ---------- */
 const app=$('#app'),pagesBox=$('#pages');
-let pendingTab=null,lastPage=null;const leave={};
+let pendingTab=null,lastPage=null;const leave={};leave.settings=()=>psFree();
 const afterAuth=()=>{let n='';try{n=sessionStorage.getItem('cs_invite')||'';sessionStorage.removeItem('cs_invite')}catch(e){}return /^[A-Za-z0-9_.-]{1,24}$/.test(n)?'#/invite/'+encodeURIComponent(n):'#/profile'};
 function parse(){const h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/');const p=h[0];let sub=h[1]||'';try{sub=decodeURIComponent(sub)}catch(e){}return{page:PAGES.indexOf(p)>=0?p:'home',sub:sub}}
 function closeMenus(){$('#sxdd').classList.remove('open');$('#sxMenuBtn').setAttribute('aria-expanded','false');$('#sxh').classList.remove('open','sxs');$('#sxBurger').setAttribute('aria-expanded','false')}
